@@ -873,11 +873,21 @@
 
                     </h4>
 
-                    <span id="badgeEstadoTrend" class="badge-estado-critica">
+                    <div style="display: flex; align-items: center; gap: 8px;">
 
-                        <i class="fa fa-exclamation-triangle"></i> Crítica
+                        <span id="badgeEstadoTrend" class="badge-estado-critica">
 
-                    </span>
+                            <i class="fa fa-exclamation-triangle"></i> Crítica
+
+                        </span>
+
+                        <a class="btn-ampliar" data-toggle="tooltip" data-placement="top" title="Ampliar gráfico" href="javascript:abrirModalTendencia()" style="cursor: pointer;">
+
+                            <i class="fa fa-line-chart"></i> Ampliar
+
+                        </a>
+
+                    </div>
 
                 </div>
 
@@ -1023,7 +1033,41 @@
 
     </div>
 
+
+    <!-- MODAL GRÁFICO DE TENDENCIA AMPLIADO -->
+    <div class="modal fade" id="modalTendenciaAmpliada" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg" style="width: 92%; max-width: 1200px; margin: 25px auto;">
+            <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.18);">
+                <div class="modal-header" style="background: linear-gradient(135deg, #143750 0%, #0071AD 100%); color: #ffffff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fa fa-line-chart" style="font-size: 20px;"></i>
+                        <div>
+                            <h4 class="modal-title" id="modalTrendTitulo" style="margin: 0; font-weight: 700; font-size: 16px; color: #ffffff;">Tendencia del Indicador</h4>
+                            <div id="modalTrendSubtitulo" style="font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 2px;">Histórico de 12 meses y evaluación de límite interno</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span id="modalTrendBadge" class="badge-estado-critica" style="font-size: 12px; padding: 4px 10px;">Crítica</span>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ffffff; opacity: 0.9; font-size: 24px; line-height: 1;"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-around; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Valor Actual (@Model.PeriodoActual):</span> <strong id="modalKpiActual" style="font-size: 14px; color: #143750;">--</strong></div>
+                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Valor Anterior (@Model.PeriodoAnterior):</span> <strong id="modalKpiAnterior" style="font-size: 14px; color: #143750;">--</strong></div>
+                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Límite Interno:</span> <strong id="modalKpiLimite" style="font-size: 14px; color: #ea580c;">--</strong></div>
+                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Familia:</span> <strong id="modalKpiFamilia" style="font-size: 13px; color: #0071AD;">--</strong></div>
+                    </div>
+                    <div id="chartTendenciaAmpliada" style="height: 440px; width: 100%;"></div>
+                </div>
+                <div class="modal-footer" style="padding: 10px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                    <button type="button" class="btn btn-default" data-dismiss="modal" style="font-weight: 600; border-radius: 6px;"><i class="fa fa-times" style="margin-right: 4px;"></i> Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
+
 
 
 
@@ -1525,6 +1569,8 @@
 
                     credits: { enabled: false },
 
+                    exporting: { enabled: false },
+
                     series: [{
 
                         name: ind.Nombre,
@@ -1697,7 +1743,90 @@
 
 
 
+        
+        function abrirModalTendencia() {
+            var cod = $('#selIndicadorTrend').val();
+            var ind = catalogoAlertas.find(function (x) { return x.Codigo === cod; });
+            if (!ind) return;
+
+            $('#modalTrendTitulo').text('[' + ind.Codigo + '] ' + ind.Nombre);
+            $('#modalTrendSubtitulo').text('Fórmula: ' + ind.Formula);
+            $('#modalKpiActual').text(ind.ValorActualFormateado);
+            $('#modalKpiAnterior').text(ind.ValorAnteriorFormateado);
+            $('#modalKpiLimite').text(ind.LimiteTexto);
+            $('#modalKpiFamilia').text(ind.Tipo);
+
+            var $mBadge = $('#modalTrendBadge');
+            $mBadge.removeClass('badge-estado-critica badge-estado-advertencia badge-estado-rango');
+            if (ind.Estado === 'Critica') {
+                $mBadge.addClass('badge-estado-critica').html('<i class="fa fa-exclamation-triangle"></i> Crítica');
+            } else if (ind.Estado === 'Advertencia') {
+                $mBadge.addClass('badge-estado-advertencia').html('<i class="fa fa-exclamation-circle"></i> Advertencia');
+            } else {
+                $mBadge.addClass('badge-estado-rango').html('<i class="fa fa-check-circle"></i> En rango');
+            }
+
+            $('#modalTendenciaAmpliada').modal('show');
+
+            setTimeout(function () {
+                var dataValores = (seriesCache[cod] ? seriesCache[cod].valores : ind.HistoricoValores);
+                var dataMeses = (seriesCache[cod] ? seriesCache[cod].meses : ind.HistoricoMeses);
+
+                var plotLinesModal = [];
+                if (ind.LimiteValor !== null) {
+                    plotLinesModal.push({
+                        value: ind.LimiteValor,
+                        color: '#ea580c',
+                        dashStyle: 'ShortDash',
+                        width: 2.5,
+                        zIndex: 10,
+                        label: {
+                            text: '<span style="background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700;">Límite interno: ' + ind.LimiteTexto + '</span>',
+                            align: 'right',
+                            x: -10,
+                            y: -10,
+                            useHTML: true
+                        }
+                    });
+                }
+
+                Highcharts.chart('chartTendenciaAmpliada', {
+                    chart: { type: 'spline', spacingTop: 25 },
+                    title: { text: null },
+                    xAxis: { categories: dataMeses, labels: { style: { fontWeight: '600', color: '#334155' } } },
+                    yAxis: {
+                        title: { text: 'Porcentaje (%)', style: { fontWeight: '700', color: '#143750' } },
+                        plotLines: plotLinesModal
+                    },
+                    plotOptions: {
+                        spline: {
+                            dataLabels: {
+                                enabled: true,
+                                format: '{y:.1f}%',
+                                style: { fontWeight: '700', fontSize: '11px', color: '#1e3a8a' }
+                            }
+                        }
+                    },
+                    tooltip: {
+                        shared: true,
+                        valueSuffix: '%'
+                    },
+                    legend: { enabled: false },
+                    credits: { enabled: false },
+                    exporting: { enabled: true },
+                    series: [{
+                        name: ind.Nombre,
+                        data: dataValores,
+                        color: '#0071AD',
+                        lineWidth: 3.5,
+                        marker: { radius: 5 }
+                    }]
+                });
+            }, 250);
+        }
+
         $(document).ready(function () {
+
 
             if ($.fn.MonthPicker) {
                 $('#txtPeriodoCorte').MonthPicker({
