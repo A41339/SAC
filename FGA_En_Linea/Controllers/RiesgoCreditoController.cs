@@ -133,7 +133,7 @@ namespace FGA.Controllers
             DateTime dt;
             if (!string.IsNullOrEmpty(fechaCorte))
             {
-                if (DateTime.TryParseExact(fechaCorte, new[] { "yyyy-MM", "yyyy-MM-dd", "MM/yyyy", "dd/MM/yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
+                if (DateTime.TryParseExact(fechaCorte, new[] { "MM/yyyy", "yyyy-MM", "yyyy-MM-dd", "dd/MM/yyyy", "d/M/yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
                 {
                     return new DateTime(dt.Year, dt.Month, 1);
                 }
@@ -177,7 +177,7 @@ namespace FGA.Controllers
                 SegmentoSeleccionado = segmento,
                 PeriodoActual = strCorte,
                 PeriodoAnterior = strAnt,
-                PeriodoValorPicker = dtCorte.ToString("yyyy-MM"),
+                PeriodoValorPicker = dtCorte.ToString("MM/yyyy"),
                 Indicadores = new List<AlertaItemViewModel>(),
                 SegmentosDisponibles = new List<SelectListItem>
                 {
