@@ -81,6 +81,13 @@ BEGIN
     PRINT '   -> Permiso EXECUTE concedido en [FGA_Consultar_Serie_Alerta_Temprana].';
 END
 
+IF OBJECT_ID('[dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]', 'P') IS NOT NULL
+BEGIN
+    GRANT EXECUTE ON [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito] TO [FGA];
+    GRANT EXECUTE ON [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito] TO [public];
+    PRINT '   -> Permiso EXECUTE concedido en [FGA_Procesar_Historico_Alertas_Tempranas_Credito].';
+END
+
 -- C. Escenarios de Estrés de Liquidez
 IF OBJECT_ID('[dbo].[FGA_Consultar_Parametros_Liquidez]', 'P') IS NOT NULL
 BEGIN
