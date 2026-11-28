@@ -11,18 +11,54 @@
         flex-direction: column;
         height: 100%;
         background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
         padding: 26px 28px;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-        transition: all 0.25s ease;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         position: relative;
         overflow: hidden;
     }
     .liquidez-hub-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12) !important;
-        border-color: #94a3b8 !important;
+        box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12) !important;
+    }
+    .liquidez-hub-card.card-contractual:hover {
+        border-color: #38bdf8 !important;
+    }
+    .liquidez-hub-card.card-estres:hover {
+        border-color: #fb923c !important;
+    }
+    .hub-feature-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 6px;
+        transition: all 0.15s ease;
+    }
+    .hub-feature-pill-blue {
+        background: #f0f9ff;
+        color: #0369a1;
+        border: 1px solid #bae6fd;
+    }
+    .hub-feature-pill-orange {
+        background: #fff7ed;
+        color: #c2410c;
+        border: 1px solid #fed7aa;
+    }
+    .hub-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        font-size: 13px;
+        transition: gap 0.2s ease;
+    }
+    .liquidez-hub-card:hover .hub-action-btn {
+        gap: 10px;
     }
 </style>
 
@@ -34,7 +70,7 @@
                     <i class="fa fa-arrow-left"></i> Volver a Evaluación Riesgos
                 </a>
             </div>
-            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 8px;">
+            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 10px;">
                 <i class="fa fa-tint" style="color: #0284c7;"></i>
                 Submódulo de Liquidez
             </h1>
@@ -54,18 +90,18 @@
     <div class="row" style="margin-top: 6px; margin-bottom: 24px;">
         <div class="col-xs-12">
             <!-- Selector de Entidad para la vista Landing -->
-            <div class="modern-filter-card" style="margin-bottom: 24px; padding: 14px 20px; background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+            <div class="modern-filter-card" style="margin-bottom: 24px; padding: 14px 20px; background: #ffffff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <label for="ddlEntidadHub" style="margin: 0; font-size: 13px; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 6px;">
-                            <i class="fa fa-university" style="color: #2F5597;"></i> Entidad:
+                            <i class="fa fa-university" style="color: #0071AD;"></i> Entidad:
                         </label>
                         <div style="min-width: 280px;">
                             @Html.DropDownList("Entidades", null, new { @id = "ddlEntidadHub", @class = "form-control modern-select", style = "height: 36px; font-size: 13px; font-weight: 600; border-radius: 6px;", onchange = "cambiarEntidadHub(this.value)" })
                         </div>
                     </div>
                     <span style="font-size: 13px; color: #64748b; font-weight: 500;">
-                        Entidad activa: <strong>@Model.NombreEntidad</strong>
+                        Entidad activa: <strong style="color: #0f172a;">@Model.NombreEntidad</strong>
                     </span>
                 </div>
             </div>
@@ -74,50 +110,65 @@
             <div class="row">
                 <!-- TARJETA 1: LIQUIDEZ CONTRACTUAL -->
                 <div class="col-md-6 col-sm-6 col-xs-12" style="margin-bottom: 20px;">
-                    <a href="@Url.Action("Contractual", "Liquidez", new { idEntidad = Model.IdEntidad })" class="liquidez-hub-card" style="border-top: 4px solid #0284c7;">
+                    <a href="@Url.Action("Contractual", "Liquidez", new { idEntidad = Model.IdEntidad })" class="liquidez-hub-card card-contractual" style="border-top: 4px solid #0071AD;">
                         <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px;">
-                            <div style="width: 56px; height: 56px; border-radius: 12px; background: #e0f2fe; display: flex; align-items: center; justify-content: center; color: #0284c7; font-size: 26px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);">
+                            <div style="width: 56px; height: 56px; border-radius: 12px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); display: flex; align-items: center; justify-content: center; color: #0071AD; font-size: 26px; box-shadow: 0 4px 10px rgba(0, 113, 173, 0.2);">
                                 <i class="fa fa-book"></i>
                             </div>
-                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 4px 10px; border-radius: 20px;">
-                                <i class="fa fa-shield"></i> Normativo SUGEF
+                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 4px 12px; border-radius: 20px;">
+                                <i class="fa fa-shield"></i> Normativo SUGEF 17-23
                             </span>
                         </div>
-                        <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 700; color: #0f172a; display: flex; align-items: center; justify-content: space-between;">
+                        <h2 style="margin: 0 0 10px 0; font-size: 21px; font-weight: 700; color: #0f172a; display: flex; align-items: center; justify-content: space-between;">
                             Liquidez Contractual
-                            <i class="fa fa-arrow-circle-right" style="color: #0284c7; font-size: 22px;"></i>
+                            <i class="fa fa-arrow-circle-right" style="color: #0071AD; font-size: 22px; transition: transform 0.2s ease;"></i>
                         </h2>
-                        <p style="margin: 0 0 20px 0; font-size: 13.5px; line-height: 1.55; color: #475569; flex: 1;">
+                        <p style="margin: 0 0 18px 0; font-size: 13.5px; line-height: 1.55; color: #475569; flex: 1;">
                             Cálculo e insumos del Indicador de Riesgo de Liquidez: indicadores normativos (8 ratios clave), Índice de Cobertura de Liquidez (ICL en colones y dólares con evolución 12 meses), modelo de GAP Contractual por 7 bandas con drill-down a entradas y salidas, e IFNE.
                         </p>
-                        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 12.5px; font-weight: 600; color: #0284c7;">
-                            <span><i class="fa fa-check-circle" style="color: #0284c7; margin-right: 4px;"></i> 4 Componentes Activos</span>
-                            <span style="font-weight: 700;">Ingresar a Liquidez Contractual <i class="fa fa-chevron-right" style="font-size: 11px; margin-left: 3px;"></i></span>
+                        <!-- Chips de modelos incluidos -->
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;">
+                            <span class="hub-feature-pill hub-feature-pill-blue"><i class="fa fa-tachometer"></i> 8 Ratios Clave</span>
+                            <span class="hub-feature-pill hub-feature-pill-blue"><i class="fa fa-shield"></i> ICL Colones & Dólares</span>
+                            <span class="hub-feature-pill hub-feature-pill-blue"><i class="fa fa-exchange"></i> GAP 7 Bandas</span>
+                            <span class="hub-feature-pill hub-feature-pill-blue"><i class="fa fa-balance-scale"></i> Flujo Neto IFNE</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 12.5px; font-weight: 600; color: #0071AD;">
+                            <span><i class="fa fa-check-circle" style="color: #0071AD; margin-right: 4px;"></i> 4 Componentes Activos</span>
+                            <span class="hub-action-btn" style="color: #0071AD;">Ingresar a Liquidez Contractual <i class="fa fa-chevron-right" style="font-size: 11px;"></i></span>
                         </div>
                     </a>
                 </div>
 
                 <!-- TARJETA 2: ESCENARIOS DE ESTRÉS -->
                 <div class="col-md-6 col-sm-6 col-xs-12" style="margin-bottom: 20px;">
-                    <a href="@Url.Action("Estres", "Liquidez", new { idEntidad = Model.IdEntidad })" class="liquidez-hub-card" style="border-top: 4px solid #d97706;">
+                    <a href="@Url.Action("Estres", "Liquidez", new { idEntidad = Model.IdEntidad })" class="liquidez-hub-card card-estres" style="border-top: 4px solid #ea580c;">
                         <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px;">
-                            <div style="width: 56px; height: 56px; border-radius: 12px; background: #fef3c7; display: flex; align-items: center; justify-content: center; color: #d97706; font-size: 26px; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.2);">
+                            <div style="width: 56px; height: 56px; border-radius: 12px; background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); display: flex; align-items: center; justify-content: center; color: #ea580c; font-size: 26px; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.2);">
                                 <i class="fa fa-bolt"></i>
                             </div>
-                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; padding: 4px 10px; border-radius: 20px;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #c2410c; background: #fff7ed; border: 1px solid #fed7aa; padding: 4px 12px; border-radius: 20px;">
                                 <i class="fa fa-line-chart"></i> Sensibilización & VaR
                             </span>
                         </div>
-                        <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 700; color: #0f172a; display: flex; align-items: center; justify-content: space-between;">
+                        <h2 style="margin: 0 0 10px 0; font-size: 21px; font-weight: 700; color: #0f172a; display: flex; align-items: center; justify-content: space-between;">
                             Escenarios de Estrés
-                            <i class="fa fa-arrow-circle-right" style="color: #d97706; font-size: 22px;"></i>
+                            <i class="fa fa-arrow-circle-right" style="color: #ea580c; font-size: 22px; transition: transform 0.2s ease;"></i>
                         </h2>
-                        <p style="margin: 0 0 20px 0; font-size: 13.5px; line-height: 1.55; color: #475569; flex: 1;">
+                        <p style="margin: 0 0 18px 0; font-size: 13.5px; line-height: 1.55; color: #475569; flex: 1;">
                             Modelos proyectados de liquidez: Supuestos de sensibilización configurables (Manual, Histórico, VaR 95%/99% y crecimiento), Razón de Cobertura a 30 días, ICL Estresado (FAL y salida Top 20), Brechas de Liquidez estresadas y Horizonte de Supervivencia.
                         </p>
-                        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 12.5px; font-weight: 600; color: #d97706;">
-                            <span><i class="fa fa-sliders" style="color: #d97706; margin-right: 4px;"></i> 5 Modelos Proyectados</span>
-                            <span style="font-weight: 700;">Ingresar a Escenarios de Estrés <i class="fa fa-chevron-right" style="font-size: 11px; margin-left: 3px;"></i></span>
+                        <!-- Chips de modelos incluidos -->
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;">
+                            <span class="hub-feature-pill hub-feature-pill-orange"><i class="fa fa-sliders"></i> Sensibilización</span>
+                            <span class="hub-feature-pill hub-feature-pill-orange"><i class="fa fa-bar-chart"></i> Razón Cobertura 30d</span>
+                            <span class="hub-feature-pill hub-feature-pill-orange"><i class="fa fa-shield"></i> ICL Estresado</span>
+                            <span class="hub-feature-pill hub-feature-pill-orange"><i class="fa fa-area-chart"></i> Brechas bajo Estrés</span>
+                            <span class="hub-feature-pill hub-feature-pill-orange"><i class="fa fa-clock-o"></i> Supervivencia</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 12.5px; font-weight: 600; color: #ea580c;">
+                            <span><i class="fa fa-sliders" style="color: #ea580c; margin-right: 4px;"></i> 5 Modelos Proyectados</span>
+                            <span class="hub-action-btn" style="color: #ea580c;">Ingresar a Escenarios de Estrés <i class="fa fa-chevron-right" style="font-size: 11px;"></i></span>
                         </div>
                     </a>
                 </div>
