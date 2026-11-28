@@ -724,10 +724,12 @@
         }
 
         $(document).ready(function() {
-            renderGraficoCobertura();
-            renderGraficoICLEstresado();
-            renderGraficoBrechasEstres();
-            renderGraficoSupervivencia();
+            // Optimización: Lazy rendering de gráficos solo cuando su pestaña esté activa
+            var activeTab = $('.nav-tabs li.active a').attr('href') || '#tab-supuestos';
+            if (activeTab === '#tab-razon-cobertura') renderGraficoCobertura();
+            else if (activeTab === '#tab-icl-estresado') renderGraficoICLEstresado();
+            else if (activeTab === '#tab-brechas-estres') renderGraficoBrechasEstres();
+            else if (activeTab === '#tab-horizonte') renderGraficoSupervivencia();
 
             $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
                 var target = $(e.target).attr('href');

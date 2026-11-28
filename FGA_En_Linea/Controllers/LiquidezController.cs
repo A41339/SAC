@@ -548,58 +548,53 @@ namespace FGA.Controllers
 
 
 
-                // 3. Escenarios de Estrés: Modelos proyectados (omite indicadores históricos de 12 meses atrás)
-
-                var gapDatosEstres = ObtenerDatosGap(currentEntidad, p2Date);
-
+                // 3. Escenarios de Estrés: Modelos proyectados (optimizado: sin rondas redundantes de balance de 12 meses)
                 var saldos = ObtenerSaldosContables(currentEntidad, p2Date);
-
-                var supuestos = ObtenerSupuestosPorDefecto(currentEntidad, p2Date);
-
-                var iclEstres = ObtenerDatosICL(currentEntidad, p2Date);
-
-
+                var gapDatosEstres = ObtenerDatosGap(currentEntidad, p2Date);
+                var supuestos = ObtenerSupuestosPorDefecto(currentEntidad, p2Date, saldos);
+                var iclEstres = ObtenerDatosICL(currentEntidad, p2Date, false, saldos);
 
                 var razonCobertura = CalcularRazonCobertura(saldos, gapDatosEstres, supuestos);
-
                 var iclEstresado = CalcularICLEstresado(iclEstres, saldos, supuestos, razonCobertura);
-
                 var brechasEstres = CalcularBrechasEstres(gapDatosEstres, saldos, supuestos, razonCobertura);
-
                 var horizonte = CalcularHorizonteSupervivencia(brechasEstres, razonCobertura.ActivosLiquidos_Base);
 
-
-
-                // Calcular horizonte del mes anterior para comparativa y gobernanza de tendencia
-
+                // Calcular horizonte del mes anterior para comparativa y gobernanza de tendencia (con caché)
                 try
-
                 {
-
                     DateTime pAntDate = p2Date.AddMonths(-1);
+                    string cacheKeyHAnt = string.Format("HorizonteAnt_{0}_{1:yyyyMMdd}", currentEntidad, pAntDate);
+                    HorizonteSupervivenciaViewModel hAnt = null;
+                    if (System.Web.HttpRuntime.Cache != null)
+                    {
+                        hAnt = System.Web.HttpRuntime.Cache.Get(cacheKeyHAnt) as HorizonteSupervivenciaViewModel;
+                    }
 
-                    var saldosAnt = ObtenerSaldosContables(currentEntidad, pAntDate);
+                    if (hAnt == null)
+                    {
+                        var saldosAnt = ObtenerSaldosContables(currentEntidad, pAntDate);
+                        if (saldosAnt != null && saldosAnt.Count > 0)
+                        {
+                            var gapAnt = ObtenerDatosGap(currentEntidad, pAntDate, false);
+                            var supAnt = ObtenerSupuestosPorDefecto(currentEntidad, pAntDate, saldosAnt);
+                            var rcAnt = CalcularRazonCobertura(saldosAnt, gapAnt, supAnt);
+                            var beAnt = CalcularBrechasEstres(gapAnt, saldosAnt, supAnt, rcAnt);
+                            hAnt = CalcularHorizonteSupervivencia(beAnt, rcAnt.ActivosLiquidos_Base);
 
-                    var gapAnt = ObtenerDatosGap(currentEntidad, pAntDate, false);
+                            if (System.Web.HttpRuntime.Cache != null && hAnt != null)
+                            {
+                                System.Web.HttpRuntime.Cache.Insert(cacheKeyHAnt, hAnt, null, DateTime.Now.AddMinutes(30), System.Web.Caching.Cache.NoSlidingExpiration);
+                            }
+                        }
+                    }
 
-                    var supAnt = ObtenerSupuestosPorDefecto(currentEntidad, pAntDate);
-
-                    var rcAnt = CalcularRazonCobertura(saldosAnt, gapAnt, supAnt);
-
-                    var beAnt = CalcularBrechasEstres(gapAnt, saldosAnt, supAnt, rcAnt);
-
-                    var hAnt = CalcularHorizonteSupervivencia(beAnt, rcAnt.ActivosLiquidos_Base);
-
-
-
-                    horizonte.DiasSupervivenciaMesAnteriorBase = hAnt.DiasSupervivenciaBase;
-
-                    horizonte.DiasSupervivenciaMesAnteriorModerado = hAnt.DiasSupervivenciaModerado;
-
-                    horizonte.DiasSupervivenciaMesAnteriorSevero = hAnt.DiasSupervivenciaSevero;
-
+                    if (hAnt != null)
+                    {
+                        horizonte.DiasSupervivenciaMesAnteriorBase = hAnt.DiasSupervivenciaBase;
+                        horizonte.DiasSupervivenciaMesAnteriorModerado = hAnt.DiasSupervivenciaModerado;
+                        horizonte.DiasSupervivenciaMesAnteriorSevero = hAnt.DiasSupervivenciaSevero;
+                    }
                 }
-
                 catch { }
 
 
@@ -1660,11 +1655,10 @@ namespace FGA.Controllers
 
 
 
-        private ICLViewModel ObtenerDatosICL(string entidad, DateTime fecha)
-
+        private ICLViewModel ObtenerDatosICL(string entidad, DateTime fecha, bool incluirHistorico = true, Dictionary<string, decimal> saldos = null)
         {
-
-            var saldos = ObtenerSaldosContables(entidad, fecha);
+            if (saldos == null)
+                saldos = ObtenerSaldosContables(entidad, fecha);
 
             decimal disp = ObtenerSaldoCta(saldos, "11000000");
 
@@ -1746,70 +1740,46 @@ namespace FGA.Controllers
 
 
 
-            for (int m = 11; m >= 0; m--)
-
+            if (incluirHistorico)
             {
-
-                DateTime fM = fecha.AddMonths(-m);
-
-                icl.HistoricoMeses.Add(fM.ToString("MMM yy", new CultureInfo("es-CR")));
-
-                try
-
+                for (int m = 11; m >= 0; m--)
                 {
-
-                    var sM = ObtenerSaldosContables(entidad, fM);
-
-                    decimal dM = ObtenerSaldoCta(sM, "11000000");
-
-                    decimal iM = ObtenerSaldoCta(sM, "12000000");
-
-                    decimal fM_fal = dM + iM;
-
-                    decimal depVM = ObtenerSaldoCta(sM, "21100000");
-
-                    decimal topM = (depVM + ObtenerSaldoCta(sM, "21300000")) * 0.20m;
-
-                    decimal salM = (depVM * 0.10m) + (topM * 0.50m);
-
-                    decimal ratM = salM > 0 ? Math.Round((fM_fal / salM), 2) : 0m;
-
-                    icl.HistoricoValores.Add(ratM);
-
+                    DateTime fM = fecha.AddMonths(-m);
+                    icl.HistoricoMeses.Add(fM.ToString("MMM yy", new CultureInfo("es-CR")));
+                    try
+                    {
+                        var sM = ObtenerSaldosContables(entidad, fM);
+                        decimal dM = ObtenerSaldoCta(sM, "11000000");
+                        decimal iM = ObtenerSaldoCta(sM, "12000000");
+                        decimal fM_fal = dM + iM;
+                        decimal depVM = ObtenerSaldoCta(sM, "21100000");
+                        decimal topM = (depVM + ObtenerSaldoCta(sM, "21300000")) * 0.20m;
+                        decimal salM = (depVM * 0.10m) + (topM * 0.50m);
+                        decimal ratM = salM > 0 ? Math.Round((fM_fal / salM), 2) : 0m;
+                        icl.HistoricoValores.Add(ratM);
+                    }
+                    catch
+                    {
+                        icl.HistoricoValores.Add(0m);
+                    }
                 }
 
-                catch
-
+                if (icl.HistoricoValores.Count >= 2)
                 {
-
-                    icl.HistoricoValores.Add(0m);
-
+                    decimal valorMesAnterior = icl.HistoricoValores[icl.HistoricoValores.Count - 2];
+                    icl.VariacionMensual = Math.Round(iclRatio - valorMesAnterior, 2);
+                    icl.Minimo12Meses = icl.HistoricoValores.Where(x => x > 0).DefaultIfEmpty(iclRatio).Min();
                 }
-
+                else
+                {
+                    icl.Minimo12Meses = iclRatio;
+                    icl.VariacionMensual = 0m;
+                }
             }
-
-
-
-            if (icl.HistoricoValores.Count >= 2)
-
-            {
-
-                decimal valorMesAnterior = icl.HistoricoValores[icl.HistoricoValores.Count - 2];
-
-                icl.VariacionMensual = Math.Round(iclRatio - valorMesAnterior, 2);
-
-                icl.Minimo12Meses = icl.HistoricoValores.Where(x => x > 0).DefaultIfEmpty(iclRatio).Min();
-
-            }
-
             else
-
             {
-
                 icl.Minimo12Meses = iclRatio;
-
                 icl.VariacionMensual = 0m;
-
             }
 
 
@@ -2100,11 +2070,10 @@ namespace FGA.Controllers
 
 
 
-        private SupuestosSensibilizacionViewModel ObtenerSupuestosPorDefecto(string entidad, DateTime fecha)
-
+        private SupuestosSensibilizacionViewModel ObtenerSupuestosPorDefecto(string entidad, DateTime fecha, Dictionary<string, decimal> saldos = null)
         {
-
-            var saldos = ObtenerSaldosContables(entidad, fecha);
+            if (saldos == null)
+                saldos = ObtenerSaldosContables(entidad, fecha);
 
             decimal disp = ObtenerSaldoCta(saldos, "11000000");
 
