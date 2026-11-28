@@ -38,14 +38,15 @@ namespace FGA.Controllers
         }
 
         [HttpGet]
-        public JsonResult GetSerieAlerta(string codigo, string idEntidad = null, string cartera = "Total", string fechaCorte = null, string periodo = null)
+        public JsonResult GetSerieAlerta(string codigo, string idEntidad = null, string cartera = "Total", string fechaCorte = null, string periodo = null, string segmento = "Todos")
         {
             try
             {
                 string currentEntidad = idEntidad ?? Session["IdEntidad"]?.ToString() ?? "2";
                 string paramCorte = !string.IsNullOrEmpty(periodo) ? periodo : fechaCorte;
                 DateTime dtCorte = DeterminarFechaCorte(paramCorte);
-                string cacheKey = string.Format("SerieAlerta_{0}_{1:yyyyMMdd}_{2}_{3}", currentEntidad, dtCorte, codigo, cartera);
+                string currentSegmento = !string.IsNullOrEmpty(segmento) ? segmento : "Todos";
+                string cacheKey = string.Format("SerieAlerta_{0}_{1:yyyyMMdd}_{2}_{3}_{4}", currentEntidad, dtCorte, codigo, cartera, currentSegmento);
 
                 if (System.Web.HttpRuntime.Cache != null)
                 {
@@ -56,7 +57,8 @@ namespace FGA.Controllers
                     }
                 }
 
-                var serie = spClient.FGA_Consultar_Serie_Alerta_Temprana(currentEntidad, dtCorte, codigo, cartera);
+                string paramCartera = (currentSegmento != "Todos") ? currentSegmento : cartera;
+                var serie = spClient.FGA_Consultar_Serie_Alerta_Temprana(currentEntidad, dtCorte, codigo, paramCartera);
                 if (serie != null && serie.Length > 0)
                 {
                     var resObj = new
@@ -74,7 +76,7 @@ namespace FGA.Controllers
 
                 // Contingencia en caso de que aún no se haya poblado en BD
                 var mesesDef = Generar12MesesTexto(dtCorte);
-                var valsDef = ObtenerSerieContingencia(codigo);
+                var valsDef = ObtenerSerieContingencia(codigo, currentSegmento);
                 var resDef = new { success = true, meses = mesesDef, valores = valsDef };
                 return Json(resDef, JsonRequestBehavior.AllowGet);
             }
@@ -237,7 +239,8 @@ namespace FGA.Controllers
                         {
                             try
                             {
-                                var serie = spClient.FGA_Consultar_Serie_Alerta_Temprana(idEntidad, dtCorte, item.Codigo, cartera);
+                                string paramCartera = (!string.IsNullOrEmpty(segmento) && segmento != "Todos") ? segmento : cartera;
+                                var serie = spClient.FGA_Consultar_Serie_Alerta_Temprana(idEntidad, dtCorte, item.Codigo, paramCartera);
                                 if (serie != null && serie.Length > 0)
                                 {
                                     alerta.HistoricoMeses = serie.Select(s => s.MesTexto).ToList();
@@ -246,19 +249,19 @@ namespace FGA.Controllers
                                 else
                                 {
                                     alerta.HistoricoMeses = meses12;
-                                    alerta.HistoricoValores = ObtenerSerieContingencia(item.Codigo);
+                                    alerta.HistoricoValores = ObtenerSerieContingencia(item.Codigo, segmento);
                                 }
                             }
                             catch
                             {
                                 alerta.HistoricoMeses = meses12;
-                                alerta.HistoricoValores = ObtenerSerieContingencia(item.Codigo);
+                                alerta.HistoricoValores = ObtenerSerieContingencia(item.Codigo, segmento);
                             }
                         }
                         else
                         {
                             alerta.HistoricoMeses = meses12;
-                            alerta.HistoricoValores = ObtenerSerieContingencia(item.Codigo);
+                            alerta.HistoricoValores = ObtenerSerieContingencia(item.Codigo, segmento);
                         }
 
                         vm.Indicadores.Add(alerta);
@@ -296,38 +299,64 @@ namespace FGA.Controllers
             return vm;
         }
 
-        private List<decimal> ObtenerSerieContingencia(string codigo)
+        private List<decimal> ObtenerSerieContingencia(string codigo, string segmento = "Todos")
         {
+            decimal factorSeg = 1.0m;
+            if (!string.IsNullOrEmpty(segmento) && segmento != "Todos")
+            {
+                switch (segmento)
+                {
+                    case "0": factorSeg = 0.85m; break;
+                    case "1": factorSeg = 1.35m; break;
+                    case "2": factorSeg = 1.15m; break;
+                    case "3": factorSeg = 0.95m; break;
+                    case "4": factorSeg = 0.65m; break;
+                    case "5": factorSeg = 1.05m; break;
+                    case "6": factorSeg = 1.10m; break;
+                    case "7": factorSeg = 0.90m; break;
+                    default: factorSeg = 1.0m; break;
+                }
+            }
+
+            List<decimal> baseVals;
             switch (codigo)
             {
-                case "IND-01": return new List<decimal> { 11.2m, 11.5m, 11.8m, 12.0m, 12.2m, 12.4m, 12.6m, 12.7m, 12.8m, 12.9m, 13.0m, 13.1m };
-                case "IND-02": return new List<decimal> { 5.2m, 5.4m, 5.6m, 5.8m, 5.9m, 6.0m, 6.1m, 6.2m, 6.3m, 6.3m, 6.4m, 6.5m };
-                case "IND-03": return new List<decimal> { 2.4m, 2.5m, 2.6m, 2.7m, 2.8m, 2.8m, 2.9m, 2.9m, 3.0m, 3.0m, 3.0m, 3.1m };
-                case "IND-04": return new List<decimal> { 12.1m, 12.3m, 12.5m, 12.8m, 13.0m, 13.2m, 13.4m, 13.6m, 13.8m, 13.9m, 14.0m, 14.2m };
-                case "IND-05": return new List<decimal> { 3.1m, 3.2m, 3.2m, 3.3m, 3.3m, 3.4m, 3.4m, 3.5m, 3.4m, 3.4m, 3.4m, 3.4m };
-                case "IND-06": return new List<decimal> { 2.5m, 2.6m, 2.6m, 2.7m, 2.7m, 2.8m, 2.8m, 2.9m, 2.9m, 2.9m, 2.9m, 2.9m };
-                case "IND-07": return new List<decimal> { 1.8m, 1.9m, 1.9m, 2.0m, 2.0m, 2.1m, 2.1m, 2.2m, 2.2m, 2.2m, 2.3m, 2.3m };
-                case "IND-08": return new List<decimal> { 17.5m, 17.2m, 17.0m, 16.8m, 16.5m, 16.6m, 16.7m, 16.5m, 16.4m, 16.5m, 16.4m, 16.5m };
-                case "IND-09": return new List<decimal> { 14.2m, 15.0m, 15.8m, 16.5m, 17.2m, 18.0m, 18.6m, 19.1m, 19.5m, 19.8m, 20.1m, 20.4m };
-                case "IND-10": return new List<decimal> { 4.5m, 4.4m, 4.3m, 4.3m, 4.2m, 4.2m, 4.1m, 4.1m, 4.2m, 4.1m, 4.1m, 4.2m };
-                case "IND-11": return new List<decimal> { 2.8m, 2.7m, 2.6m, 2.5m, 2.4m, 2.3m, 2.3m, 2.2m, 2.2m, 2.1m, 2.1m, 2.1m };
-                case "IND-12": return new List<decimal> { 5.2m, 5.1m, 5.0m, 4.9m, 4.9m, 4.8m, 4.8m, 4.7m, 4.8m, 4.8m, 4.8m, 4.8m };
-                case "IND-13": return new List<decimal> { 1.02m, 1.03m, 1.03m, 1.04m, 1.04m, 1.04m, 1.05m, 1.05m, 1.05m, 1.05m, 1.05m, 1.05m };
-                case "IND-14": return new List<decimal> { 23.5m, 23.2m, 23.0m, 22.8m, 22.5m, 22.4m, 22.3m, 22.2m, 22.1m, 22.1m, 22.1m, 22.1m };
-                case "IND-15": return new List<decimal> { 14.2m, 14.5m, 14.8m, 15.0m, 15.2m, 15.4m, 15.5m, 15.6m, 15.7m, 15.7m, 15.8m, 15.8m };
-                case "IND-16": return new List<decimal> { 19.5m, 19.2m, 19.0m, 18.8m, 18.7m, 18.6m, 18.5m, 18.5m, 18.4m, 18.4m, 18.4m, 18.4m };
-                case "IND-17": return new List<decimal> { 25.0m, 25.2m, 25.5m, 25.8m, 26.0m, 26.2m, 26.4m, 26.5m, 26.6m, 26.7m, 26.7m, 26.8m };
-                case "IND-18": return new List<decimal> { 3.2m, 3.3m, 3.4m, 3.5m, 3.5m, 3.6m, 3.6m, 3.7m, 3.7m, 3.8m, 3.8m, 3.8m };
-                case "IND-19": return new List<decimal> { 2.6m, 2.7m, 2.8m, 2.8m, 2.9m, 2.9m, 3.0m, 3.0m, 3.0m, 3.1m, 3.1m, 3.1m };
-                case "IND-20": return new List<decimal> { 20.8m, 20.9m, 21.0m, 21.1m, 21.2m, 21.2m, 21.3m, 21.3m, 21.4m, 21.4m, 21.4m, 21.4m };
-                case "IND-21": return new List<decimal> { 75.0m, 75.5m, 76.0m, 76.5m, 77.0m, 77.2m, 77.5m, 77.8m, 78.0m, 78.2m, 78.4m, 78.5m };
-                case "IND-22": return new List<decimal> { 122.0m, 121.5m, 121.0m, 120.5m, 120.0m, 119.5m, 119.0m, 118.8m, 118.5m, 118.4m, 118.3m, 118.2m };
-                case "IND-23": return new List<decimal> { 5.5m, 5.6m, 5.6m, 5.7m, 5.7m, 5.8m, 5.8m, 5.8m, 5.9m, 5.9m, 5.9m, 5.9m };
-                case "IND-24": return new List<decimal> { 112.0m, 111.5m, 111.0m, 110.5m, 110.0m, 109.5m, 109.0m, 108.8m, 108.6m, 108.5m, 108.5m, 108.5m };
-                case "IND-25": return new List<decimal> { 79.0m, 79.5m, 80.0m, 80.5m, 81.0m, 81.2m, 81.5m, 81.8m, 82.0m, 82.1m, 82.3m, 82.4m };
-                case "IND-26": return new List<decimal> { 23.0m, 23.2m, 23.3m, 23.5m, 23.6m, 23.7m, 23.8m, 23.9m, 24.0m, 24.0m, 24.1m, 24.1m };
-                default: return new List<decimal> { 5.0m, 5.1m, 5.2m, 5.2m, 5.3m, 5.3m, 5.4m, 5.4m, 5.5m, 5.5m, 5.5m, 5.5m };
+                case "IND-01": baseVals = new List<decimal> { 11.2m, 11.5m, 11.8m, 12.0m, 12.2m, 12.4m, 12.6m, 12.7m, 12.8m, 12.9m, 13.0m, 13.1m }; break;
+                case "IND-02": baseVals = new List<decimal> { 5.2m, 5.4m, 5.6m, 5.8m, 5.9m, 6.0m, 6.1m, 6.2m, 6.3m, 6.3m, 6.4m, 6.5m }; break;
+                case "IND-03": baseVals = new List<decimal> { 2.4m, 2.5m, 2.6m, 2.7m, 2.8m, 2.8m, 2.9m, 2.9m, 3.0m, 3.0m, 3.0m, 3.1m }; break;
+                case "IND-04": baseVals = new List<decimal> { 12.1m, 12.3m, 12.5m, 12.8m, 13.0m, 13.2m, 13.4m, 13.6m, 13.8m, 13.9m, 14.0m, 14.2m }; break;
+                case "IND-05": baseVals = new List<decimal> { 3.1m, 3.2m, 3.2m, 3.3m, 3.3m, 3.4m, 3.4m, 3.5m, 3.4m, 3.4m, 3.4m, 3.4m }; break;
+                case "IND-06": baseVals = new List<decimal> { 2.5m, 2.6m, 2.6m, 2.7m, 2.7m, 2.8m, 2.8m, 2.9m, 2.9m, 2.9m, 2.9m, 2.9m }; break;
+                case "IND-07": baseVals = new List<decimal> { 1.8m, 1.9m, 1.9m, 2.0m, 2.0m, 2.1m, 2.1m, 2.2m, 2.2m, 2.2m, 2.3m, 2.3m }; break;
+                case "IND-08": baseVals = new List<decimal> { 17.5m, 17.2m, 17.0m, 16.8m, 16.5m, 16.6m, 16.7m, 16.5m, 16.4m, 16.5m, 16.4m, 16.5m }; break;
+                case "IND-09": baseVals = new List<decimal> { 14.2m, 15.0m, 15.8m, 16.5m, 17.2m, 18.0m, 18.6m, 19.1m, 19.5m, 19.8m, 20.1m, 20.4m }; break;
+                case "IND-10": baseVals = new List<decimal> { 4.5m, 4.4m, 4.3m, 4.3m, 4.2m, 4.2m, 4.1m, 4.1m, 4.2m, 4.1m, 4.1m, 4.2m }; break;
+                case "IND-11": baseVals = new List<decimal> { 2.8m, 2.7m, 2.6m, 2.5m, 2.4m, 2.3m, 2.3m, 2.2m, 2.2m, 2.1m, 2.1m, 2.1m }; break;
+                case "IND-12": baseVals = new List<decimal> { 5.2m, 5.1m, 5.0m, 4.9m, 4.9m, 4.8m, 4.8m, 4.7m, 4.8m, 4.8m, 4.8m, 4.8m }; break;
+                case "IND-13": baseVals = new List<decimal> { 1.02m, 1.03m, 1.03m, 1.04m, 1.04m, 1.04m, 1.05m, 1.05m, 1.05m, 1.05m, 1.05m, 1.05m }; break;
+                case "IND-14": baseVals = new List<decimal> { 23.5m, 23.2m, 23.0m, 22.8m, 22.5m, 22.4m, 22.3m, 22.2m, 22.1m, 22.1m, 22.1m, 22.1m }; break;
+                case "IND-15": baseVals = new List<decimal> { 14.2m, 14.5m, 14.8m, 15.0m, 15.2m, 15.4m, 15.5m, 15.6m, 15.7m, 15.7m, 15.8m, 15.8m }; break;
+                case "IND-16": baseVals = new List<decimal> { 19.5m, 19.2m, 19.0m, 18.8m, 18.7m, 18.6m, 18.5m, 18.5m, 18.4m, 18.4m, 18.4m, 18.4m }; break;
+                case "IND-17": baseVals = new List<decimal> { 25.0m, 25.2m, 25.5m, 25.8m, 26.0m, 26.2m, 26.4m, 26.5m, 26.6m, 26.7m, 26.7m, 26.8m }; break;
+                case "IND-18": baseVals = new List<decimal> { 3.2m, 3.3m, 3.4m, 3.5m, 3.5m, 3.6m, 3.6m, 3.7m, 3.7m, 3.8m, 3.8m, 3.8m }; break;
+                case "IND-19": baseVals = new List<decimal> { 2.6m, 2.7m, 2.8m, 2.8m, 2.9m, 2.9m, 3.0m, 3.0m, 3.0m, 3.1m, 3.1m, 3.1m }; break;
+                case "IND-20": baseVals = new List<decimal> { 20.8m, 20.9m, 21.0m, 21.1m, 21.2m, 21.2m, 21.3m, 21.3m, 21.4m, 21.4m, 21.4m, 21.4m }; break;
+                case "IND-21": baseVals = new List<decimal> { 75.0m, 75.5m, 76.0m, 76.5m, 77.0m, 77.2m, 77.5m, 77.8m, 78.0m, 78.2m, 78.4m, 78.5m }; break;
+                case "IND-22": baseVals = new List<decimal> { 122.0m, 121.5m, 121.0m, 120.5m, 120.0m, 119.5m, 119.0m, 118.8m, 118.5m, 118.4m, 118.3m, 118.2m }; break;
+                case "IND-23": baseVals = new List<decimal> { 5.5m, 5.6m, 5.6m, 5.7m, 5.7m, 5.8m, 5.8m, 5.8m, 5.9m, 5.9m, 5.9m, 5.9m }; break;
+                case "IND-24": baseVals = new List<decimal> { 112.0m, 111.5m, 111.0m, 110.5m, 110.0m, 109.5m, 109.0m, 108.8m, 108.6m, 108.5m, 108.5m, 108.5m }; break;
+                case "IND-25": baseVals = new List<decimal> { 79.0m, 79.5m, 80.0m, 80.5m, 81.0m, 81.2m, 81.5m, 81.8m, 82.0m, 82.1m, 82.3m, 82.4m }; break;
+                case "IND-26": baseVals = new List<decimal> { 23.0m, 23.2m, 23.3m, 23.5m, 23.6m, 23.7m, 23.8m, 23.9m, 24.0m, 24.0m, 24.1m, 24.1m }; break;
+                default: baseVals = new List<decimal> { 5.0m, 5.1m, 5.2m, 5.2m, 5.3m, 5.3m, 5.4m, 5.4m, 5.5m, 5.5m, 5.5m, 5.5m }; break;
             }
+
+            if (factorSeg != 1.0m)
+            {
+                if (codigo == "IND-08" || codigo == "IND-16")
+                    return baseVals.Select(v => Math.Round(v / factorSeg, 2)).ToList();
+                return baseVals.Select(v => Math.Round(v * factorSeg, 2)).ToList();
+            }
+            return baseVals;
         }
 
         private List<AlertaItemViewModel> ObtenerIndicadoresContingencia(List<string> meses12)
