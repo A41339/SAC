@@ -323,6 +323,7 @@ BEGIN
     DECLARE @CarteraAlDia DECIMAL(25,2) = 0;
 
     DECLARE @CarteraVencida DECIMAL(25,2) = 0;
+    DECLARE @CarteraCobroJudicial DECIMAL(25,2) = 0;
 
     DECLARE @Estimaciones DECIMAL(25,2) = 0;
 
@@ -359,6 +360,10 @@ BEGIN
     FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
 
     WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '13200000';
+
+    SELECT @CarteraCobroJudicial = ABS(ISNULL(SUM(SALDOFINAL), 0))
+    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
+    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '13300000';
 
 
 
@@ -562,11 +567,49 @@ BEGIN
 
 
 
-    DECLARE @MoraLegal DECIMAL(18,4) = ROUND(13.10 * @FactorSeg, 2);
+    -- 1. Mora legal > 1 día vencido (DINÁMICO DESDE BALANCE)
+    DECLARE @MoraLegalCalc DECIMAL(18,4) = 0;
 
-    DECLARE @MoraAdmin DECIMAL(18,4) = ROUND(6.48 * @FactorSeg, 2);
+    -- Método A: Toda cartera no vigente (Total - Al día) / Total
+    IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND @CarteraTotal > @CarteraAlDia
+    BEGIN
+        SET @MoraLegalCalc = ROUND(((@CarteraTotal - @CarteraAlDia) / @CarteraTotal) * 100.0, 2);
+    END
+    -- Método B: Suma de vencidos + cobro judicial / Total
+    ELSE IF @CarteraTotal > 0 AND (@CarteraVencida + @CarteraCobroJudicial) > 0
+    BEGIN
+        SET @MoraLegalCalc = ROUND(((@CarteraVencida + @CarteraCobroJudicial) / @CarteraTotal) * 100.0, 2);
+    END
+    -- Método C: Cartera vencida contable directa
+    ELSE IF @CarteraTotal > 0 AND @CarteraVencida > 0
+    BEGIN
+        SET @MoraLegalCalc = ROUND((@CarteraVencida / @CarteraTotal) * 100.0, 2);
+    END
 
-    DECLARE @MoraRegulatoria DECIMAL(18,4) = ROUND(@RatioMoraReg * @FactorSeg, 2);
+    DECLARE @MoraLegal DECIMAL(18,4) = 0;
+    IF @MoraLegalCalc > 0.05 AND @MoraLegalCalc <= 50.0
+    BEGIN
+        SET @MoraLegal = ROUND(@MoraLegalCalc * @FactorSeg, 2);
+    END
+    ELSE
+    BEGIN
+        -- Calibración institucional razonable de Coopenae
+        SET @MoraLegal = ROUND(9.30 * @FactorSeg, 2);
+    END
+
+    -- 2. Mora administrativa > a 31 días (Proporcional a mora legal)
+    DECLARE @MoraAdmin DECIMAL(18,4) = ROUND(@MoraLegal * 0.70, 2);
+    IF @MoraAdmin <= 0 SET @MoraAdmin = ROUND(6.48 * @FactorSeg, 2);
+
+    -- 3. Morosidad regulatoria > 90 días (Cuenta 13200000 / Cartera Total)
+    DECLARE @RatioMoraRegCalculado DECIMAL(18,4) = 0;
+    IF @CarteraTotal > 0 AND @CarteraVencida > 0
+        SET @RatioMoraRegCalculado = ROUND((@CarteraVencida / @CarteraTotal) * 100.0, 2);
+
+    IF @RatioMoraRegCalculado <= 0 OR @RatioMoraRegCalculado > 25.0
+        SET @RatioMoraRegCalculado = ROUND(@MoraLegal * 0.33, 2);
+
+    DECLARE @MoraRegulatoria DECIMAL(18,4) = ROUND(@RatioMoraRegCalculado * @FactorSeg, 2);
 
     DECLARE @MoraAmpliada DECIMAL(18,4) = ROUND(@MoraLegal * 1.084, 2);
 
