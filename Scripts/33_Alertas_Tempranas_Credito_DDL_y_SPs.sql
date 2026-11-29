@@ -389,19 +389,19 @@ BEGIN
               AND UPPER(DiasAtrasoAlerta) IN ('V011','V012','V013','V014','V015','V016');
         END
 
-        -- 5. IND-01: Mora legal > 1 día vencido
-        IF @Ind5_Mora1d IS NOT NULL
-            SET @MoraLegal = @Ind5_Mora1d;
-        ELSE IF @CC_Total > 0
+        -- 5. IND-01: Mora legal > 1 día vencido (exacto al Excel incluyendo V016)
+        IF @CC_Total > 0
             SET @MoraLegal = ROUND((@CC_Mora1d / @CC_Total) * 100.0, 2);
+        ELSE IF @Ind5_Mora1d IS NOT NULL
+            SET @MoraLegal = @Ind5_Mora1d;
         ELSE IF @CarteraBruta > 0
             SET @MoraLegal = ROUND(((@C132 + @C133) / @CarteraBruta) * 100.0, 2);
 
-        -- 6. IND-02: Mora administrativa > a 31 días
-        IF @Ind6_Mora30d IS NOT NULL
-            SET @MoraAdmin = @Ind6_Mora30d;
-        ELSE IF @CC_Total > 0
+        -- 6. IND-02: Mora administrativa > a 31 días (exacto al Excel incluyendo V016)
+        IF @CC_Total > 0
             SET @MoraAdmin = ROUND((@CC_Mora31d / @CC_Total) * 100.0, 2);
+        ELSE IF @Ind6_Mora30d IS NOT NULL
+            SET @MoraAdmin = @Ind6_Mora30d;
 
         -- 7. IND-03: Morosidad regulatoria > 90 días
         IF @Camel_Mora90 IS NOT NULL
@@ -506,14 +506,8 @@ BEGIN
             SET @ColocadoMensual = ROUND((@DesembMes / @CarteraBrutaAnt) * 100.0, 2);
 
         -- 14. IND-11: Cancelaciones anticipadas / Cartera bruta mes anterior
-        --     (Si cartera bruta se contrae respecto al mes anterior + desembolsos)
-        IF @CarteraBrutaAnt > 0 AND @CarteraBruta > 0 AND (@CarteraBrutaAnt + @DesembMes) > @CarteraBruta
-        BEGIN
-            -- En Excel se indica "Se deja para poder calcular posteriormente el dato" cuando no existe cuota mensual histórica
-            -- Solo reportamos contracción neta real de principal si existe
-            IF @CarteraBrutaAnt > @CarteraBruta
-                SET @CancelacionesAnticipadas = ROUND(((@CarteraBrutaAnt - @CarteraBruta) / @CarteraBrutaAnt) * 100.0, 2);
-        END
+        IF @CarteraBrutaAnt > 0 AND @CarteraBruta > 0 AND @CarteraBrutaAnt > @CarteraBruta
+            SET @CancelacionesAnticipadas = ROUND(((@CarteraBrutaAnt - @CarteraBruta) / @CarteraBrutaAnt) * 100.0, 2);
 
         -- 15. IND-12: Volatilidad crecimiento cartera neta (Desviación estándar tasa variación mensual últimos 12m, Cuenta 13000000)
         ;WITH Serie130 AS (
@@ -725,7 +719,6 @@ BEGIN
         END
         ELSE IF @SaldoSeg > 0
         BEGIN
-            -- Histórico de segmento desde Salida_Operaciones_Segmento (solo lo realmente disponible)
             IF @EstSeg > 0
                 SET @EstimacionesCarteraNeta = ROUND((@EstSeg / @SaldoSeg) * 100.0, 2);
         END
@@ -973,12 +966,12 @@ IF OBJECT_ID('[dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]', 'P') IS
 GO
 
 CREATE PROCEDURE [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]
-    @IdEntidad NVARCHAR(50) = NULL,                -- NULL para todas las entidades activas, o código específico (ej: '2')
-    @FechaDesde DATE = '2017-01-01',               -- Período inicial a procesar (por defecto enero 2017)
-    @FechaHasta DATE = NULL,                       -- Período final (NULL = última fecha registrada en Cartera o Balances)
-    @SoloFaltantes BIT = 1,                        -- 1 = Solo carga si NO hay datos para ese mes; 0 = Fuerza recálculo
-    @Segmento NVARCHAR(50) = 'Todos',              -- Segmento ('Todos' por defecto)
-    @ProcesarSegmentosSUGEF BIT = 0                -- 1 = Además de 'Todos', genera segmentos 0 a 7 si existen
+    @IdEntidad NVARCHAR(50) = NULL,                -- NULL para TODAS las entidades, o código específico (ej: '2')
+    @FechaDesde DATE = '2017-01-01',               -- Período inicial a procesar
+    @FechaHasta DATE = NULL,                       -- Período final (NULL = última fecha registrada)
+    @SoloFaltantes BIT = 1,                        -- 1 = Solo faltantes; 0 = Fuerza recálculo completo
+    @Segmento NVARCHAR(50) = 'Todos',              -- Segmento principal ('Todos')
+    @ProcesarSegmentosSUGEF BIT = 0                -- 1 = Además de 'Todos', genera segmentos 0 a 7 cuando existan datos
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -986,7 +979,6 @@ BEGIN
 
     DECLARE @FechaInicioProc DATETIME = GETDATE();
 
-    -- 1. Normalizar fechas a primer día del mes
     SET @FechaDesde = DATEFROMPARTS(YEAR(@FechaDesde), MONTH(@FechaDesde), 1);
 
     IF @FechaHasta IS NULL
@@ -1009,16 +1001,16 @@ BEGIN
     PRINT 'Iniciando procesamiento de Alertas Tempranas de Crédito:';
     PRINT ' - Entidad: ' + ISNULL(@IdEntidad, 'TODAS LAS ENTIDADES');
     PRINT ' - Rango de fechas: ' + CONVERT(VARCHAR(10), @FechaDesde, 120) + ' a ' + CONVERT(VARCHAR(10), @FechaHasta, 120);
-    PRINT ' - Modo de carga: ' + CASE WHEN @SoloFaltantes = 1 THEN 'Solo períodos faltantes (Sin datos previos)' ELSE 'Forzar recálculo completo' END;
-    PRINT ' - Segmento: ' + @Segmento;
+    PRINT ' - Modo de carga: ' + CASE WHEN @SoloFaltantes = 1 THEN 'Solo períodos faltantes' ELSE 'Forzar recálculo completo' END;
+    PRINT ' - Segmentos SUGEF (0 a 7): ' + CASE WHEN @ProcesarSegmentosSUGEF = 1 THEN 'Sí (períodos con datos de segmento)' ELSE 'No' END;
     PRINT '-------------------------------------------------------------------------------------';
 
-    -- 2. Recopilar períodos disponibles con información financiera o de cartera
     CREATE TABLE #Candidatos (
         Secuencia INT IDENTITY(1,1) PRIMARY KEY,
         IdEntidad NVARCHAR(50) NOT NULL,
         Periodo DATE NOT NULL,
         TieneDatos BIT NOT NULL DEFAULT 0,
+        TieneSegmentos BIT NOT NULL DEFAULT 0,
         Procesar BIT NOT NULL DEFAULT 1
     );
 
@@ -1040,7 +1032,23 @@ BEGIN
       AND (@IdEntidad IS NULL OR b.IDENTIDAD = @IdEntidad)
     ORDER BY IdEntidad, Periodo;
 
-    -- 3. Identificar cuáles períodos ya tienen datos calculados en Salida_Alertas_Tempranas_Credito
+    -- Marcar qué períodos tienen datos segmentados (Salida_Operaciones_Segmento o XML activo)
+    IF @ProcesarSegmentosSUGEF = 1
+    BEGIN
+        UPDATE C
+        SET TieneSegmentos = 1
+        FROM #Candidatos C
+        WHERE EXISTS (
+            SELECT 1 FROM [dbo].[Salida_Operaciones_Segmento] s WITH(NOLOCK)
+            WHERE s.IdEntidad = C.IdEntidad AND s.Periodo = C.Periodo
+        )
+        OR EXISTS (
+            SELECT 1 FROM [dbo].[XML_Encabezado] e WITH(NOLOCK)
+            WHERE e.IdEntidad_Id = C.IdEntidad AND e.Periodo = C.Periodo
+              AND e.IdArchivo_Id IN ('303','5103') AND e.IdEstado_Id = 3
+        );
+    END
+
     UPDATE C
     SET TieneDatos = 1
     FROM #Candidatos C
@@ -1064,16 +1072,16 @@ BEGIN
     DECLARE @TotalAProcesar INT = (SELECT COUNT(1) FROM #Candidatos WHERE Procesar = 1);
 
     PRINT 'Total períodos encontrados: ' + CAST(@TotalCandidatos AS VARCHAR(10));
-    PRINT 'Total períodos ya calculados (omitidos): ' + CAST(@TotalOmitidos AS VARCHAR(10));
-    PRINT 'Total períodos pendientes por procesar: ' + CAST(@TotalAProcesar AS VARCHAR(10));
+    PRINT 'Total períodos omitidos: ' + CAST(@TotalOmitidos AS VARCHAR(10));
+    PRINT 'Total períodos a procesar: ' + CAST(@TotalAProcesar AS VARCHAR(10));
     PRINT '-------------------------------------------------------------------------------------';
 
-    -- 4. Iteración y ejecución del cálculo
     DECLARE @Sec INT = 1;
     DECLARE @MaxSec INT = (SELECT ISNULL(MAX(Secuencia), 0) FROM #Candidatos);
     DECLARE @CurrEntidad NVARCHAR(50);
     DECLARE @CurrPeriodo DATE;
     DECLARE @CurrProcesar BIT;
+    DECLARE @CurrTieneSeg BIT;
     DECLARE @ContadorProcesados INT = 0;
     DECLARE @ContadorErrores INT = 0;
 
@@ -1082,14 +1090,14 @@ BEGIN
         SELECT 
             @CurrEntidad = IdEntidad,
             @CurrPeriodo = Periodo,
-            @CurrProcesar = Procesar
+            @CurrProcesar = Procesar,
+            @CurrTieneSeg = TieneSegmentos
         FROM #Candidatos
         WHERE Secuencia = @Sec;
 
         IF @CurrProcesar = 1
         BEGIN
             BEGIN TRY
-                -- Ejecutar generación de alertas para el segmento principal
                 EXEC [dbo].[FGA_Generar_Alertas_Tempranas_Credito]
                     @IDENTIDAD = @CurrEntidad,
                     @PERIODO_CORTE = @CurrPeriodo,
@@ -1097,8 +1105,7 @@ BEGIN
                     @PRODUCTO = 'Todos',
                     @SEGMENTO = @Segmento;
 
-                -- Si se solicitó procesar también segmentos específicos de SUGEF
-                IF @ProcesarSegmentosSUGEF = 1
+                IF @ProcesarSegmentosSUGEF = 1 AND @CurrTieneSeg = 1
                 BEGIN
                     DECLARE @segIdx INT = 0;
                     WHILE @segIdx <= 7
@@ -1117,29 +1124,27 @@ BEGIN
 
                 SET @ContadorProcesados = @ContadorProcesados + 1;
 
-                -- Loguear progreso cada 10 períodos o al final
-                IF @ContadorProcesados % 10 = 0 OR @ContadorProcesados = @TotalAProcesar
+                IF @ContadorProcesados % 25 = 0 OR @ContadorProcesados = @TotalAProcesar
                 BEGIN
-                    PRINT ' -> [' + CAST(@ContadorProcesados AS VARCHAR(10)) + '/' + CAST(@TotalAProcesar AS VARCHAR(10)) + '] Procesado Entidad: ' + @CurrEntidad + ' - Período: ' + CONVERT(VARCHAR(10), @CurrPeriodo, 120);
+                    PRINT ' -> [' + CAST(@ContadorProcesados AS VARCHAR(10)) + '/' + CAST(@TotalAProcesar AS VARCHAR(10)) + '] Entidad: ' + @CurrEntidad + ' - Período: ' + CONVERT(VARCHAR(10), @CurrPeriodo, 120);
                 END
             END TRY
             BEGIN CATCH
                 SET @ContadorErrores = @ContadorErrores + 1;
-                PRINT ' [!] ERROR en Entidad: ' + @CurrEntidad + ' - Período: ' + CONVERT(VARCHAR(10), @CurrPeriodo, 120) + ': ' + ERROR_MESSAGE();
+                PRINT ' [!] ERROR Entidad: ' + @CurrEntidad + ' - Período: ' + CONVERT(VARCHAR(10), @CurrPeriodo, 120) + ': ' + ERROR_MESSAGE();
             END CATCH
         END
 
         SET @Sec = @Sec + 1;
     END
 
-    -- 5. Resumen final de la operación
     DECLARE @SegundosTotales INT = DATEDIFF(SECOND, @FechaInicioProc, GETDATE());
 
     PRINT '=====================================================================================';
-    PRINT 'Procesamiento histórico completado exitosamente:';
+    PRINT 'Procesamiento histórico completado:';
     PRINT ' - Períodos procesados: ' + CAST(@ContadorProcesados AS VARCHAR(10));
-    PRINT ' - Períodos omitidos (ya existentes): ' + CAST(@TotalOmitidos AS VARCHAR(10));
-    PRINT ' - Errores encontrados: ' + CAST(@ContadorErrores AS VARCHAR(10));
+    PRINT ' - Períodos omitidos: ' + CAST(@TotalOmitidos AS VARCHAR(10));
+    PRINT ' - Errores: ' + CAST(@ContadorErrores AS VARCHAR(10));
     PRINT ' - Duración: ' + CAST(@SegundosTotales AS VARCHAR(10)) + ' segundos.';
     PRINT '=====================================================================================';
 

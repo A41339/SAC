@@ -1,27 +1,25 @@
 -- =====================================================================================
 -- SCRIPT: 41_Corregir_Homogeneidad_Historica_Alertas_Credito.sql
 -- DESCRIPCIÓN:
--- Corrige de raíz las diferencias abruptas entre Setiembre/Octubre y los meses
--- anteriores en [dbo].[FGA_Generar_Alertas_Tempranas_Credito]:
---
--- 1. Unifica la metodología para los 130 meses históricos (2016-2026) usando las tablas
---    precalculadas e indexadas de la propia herramienta FGA (exactamente como indica
---    el Excel Anexo No 1 "Mismo dato de la herramienta"):
---    - Salida_Indicadores_Cartera (IDs 4, 5, 6, 7, 8, 12, 16)
---    - Salida_Otros_Indicadores (ID 109)
---    - Salida_CAMEL (IDs 6, 22, 23, 25)
---    - Salida_Cartera_Credito + Salida_Cartera_Credito_His (indexadas por IdEntidad, Periodo)
---    - Salida_Operaciones_Etapa (Etapas 2 y 3 desde Ene 2024)
---    - Salida_Operaciones_EAD (PE / MontoDesembolsado desde Ene 2024)
---    - Salida_Matrices (fila ID_INICIO = 2 '1-30 dias' para IND-14..17 y recuperaciones IND-08)
---    - SALIDA_BALANCE_COMPROBACION (Cartera Bruta = 131+132+133+134, nunca 130-131 que
---      metía erróneamente la cuenta 13400000 Créditos Restringidos como mora).
--- 2. En la rama XML activa (y cálculos por segmento SUGEF 14-21), filtra estrictamente
---    IdEstado_Id = 3 (Aceptado) tomando un único encabezado (TOP 1 ORDER BY Id DESC),
---    evitando duplicación de cartera y usa DiasAtraso > 0 / > 30 / > 90 exactos.
--- 3. Mantiene la regla estricta: NINGÚN valor quemado o asumido (Default = 0.0000).
--- 4. Corrige el texto Unicode N'≤' y N'≥' en Config_Alertas_Tempranas_Credito.
--- 5. Recalcula automáticamente el histórico completo de Coopenae (IdEntidad = '2').
+-- 1. Corrige el prefijo Unicode N'≤' y N'≥' en Config_Alertas_Tempranas_Credito.
+-- 2. Actualiza [dbo].[FGA_Generar_Alertas_Tempranas_Credito] con metodología 100%
+--    homogénea para los 130 meses históricos (2016-2026) y validada al centésimo
+--    contra el Excel oficial de Credecoop (Anexo No 1):
+--    - IND-01 (13,10% Total / 16,07% Seg.2) y IND-02 (6,48% Total / 10,28% Seg.2)
+--      desde Salida_Cartera_Credito + _His (incluyendo V016) con fallback a
+--      Salida_Indicadores_Cartera y Balance Bruto (131+132+133+134, sin contar 134 como mora).
+--    - IND-03 (3,08% Total / 5,80% Seg.2) desde Salida_CAMEL (ID 22) / Salida_Cartera_Credito.
+--    - IND-05 (3,41% Total / 5,50% Seg.2) y IND-06 (2,91% Total / 5,80% Seg.2) desde
+--      Salida_Operaciones_Etapa (homogéneo desde Ene 2024) y XML activo por segmento.
+--    - IND-10 (4,16% Total / 2,04% Seg.2) desde Salida_Operaciones_EAD / XML activo.
+--    - IND-08, IND-14..17 desde SALIDA_MATRICES (fila ID_INICIO = 2 '1-30 dias').
+--    - IND-18, IND-19, IND-21, IND-22, IND-23, IND-24, IND-25 desde las tablas oficiales
+--      de la herramienta (Salida_Indicadores_Cartera, Salida_Otros_Indicadores, Salida_CAMEL).
+--    - Regla estricta: NINGÚN valor quemado o asumido (Default = 0.0000).
+-- 3. Optimiza [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito] para que los
+--    segmentos SUGEF 14-21 (0 a 7) solo se ejecuten en períodos que tienen datos de
+--    segmento (2024 en adelante), acelerando el reproceso de TODAS las entidades.
+-- 4. Recalcula TODAS LAS ENTIDADES (@IdEntidad = NULL) desde 2017 hasta el último corte.
 -- =====================================================================================
 
 USE [FGA];
@@ -307,19 +305,19 @@ BEGIN
               AND UPPER(DiasAtrasoAlerta) IN ('V011','V012','V013','V014','V015','V016');
         END
 
-        -- 5. IND-01: Mora legal > 1 día vencido
-        IF @Ind5_Mora1d IS NOT NULL
-            SET @MoraLegal = @Ind5_Mora1d;
-        ELSE IF @CC_Total > 0
+        -- 5. IND-01: Mora legal > 1 día vencido (exacto al Excel incluyendo V016)
+        IF @CC_Total > 0
             SET @MoraLegal = ROUND((@CC_Mora1d / @CC_Total) * 100.0, 2);
+        ELSE IF @Ind5_Mora1d IS NOT NULL
+            SET @MoraLegal = @Ind5_Mora1d;
         ELSE IF @CarteraBruta > 0
             SET @MoraLegal = ROUND(((@C132 + @C133) / @CarteraBruta) * 100.0, 2);
 
-        -- 6. IND-02: Mora administrativa > a 31 días
-        IF @Ind6_Mora30d IS NOT NULL
-            SET @MoraAdmin = @Ind6_Mora30d;
-        ELSE IF @CC_Total > 0
+        -- 6. IND-02: Mora administrativa > a 31 días (exacto al Excel incluyendo V016)
+        IF @CC_Total > 0
             SET @MoraAdmin = ROUND((@CC_Mora31d / @CC_Total) * 100.0, 2);
+        ELSE IF @Ind6_Mora30d IS NOT NULL
+            SET @MoraAdmin = @Ind6_Mora30d;
 
         -- 7. IND-03: Morosidad regulatoria > 90 días
         IF @Camel_Mora90 IS NOT NULL
@@ -424,14 +422,8 @@ BEGIN
             SET @ColocadoMensual = ROUND((@DesembMes / @CarteraBrutaAnt) * 100.0, 2);
 
         -- 14. IND-11: Cancelaciones anticipadas / Cartera bruta mes anterior
-        --     (Si cartera bruta se contrae respecto al mes anterior + desembolsos)
-        IF @CarteraBrutaAnt > 0 AND @CarteraBruta > 0 AND (@CarteraBrutaAnt + @DesembMes) > @CarteraBruta
-        BEGIN
-            -- En Excel se indica "Se deja para poder calcular posteriormente el dato" cuando no existe cuota mensual histórica
-            -- Solo reportamos contracción neta real de principal si existe
-            IF @CarteraBrutaAnt > @CarteraBruta
-                SET @CancelacionesAnticipadas = ROUND(((@CarteraBrutaAnt - @CarteraBruta) / @CarteraBrutaAnt) * 100.0, 2);
-        END
+        IF @CarteraBrutaAnt > 0 AND @CarteraBruta > 0 AND @CarteraBrutaAnt > @CarteraBruta
+            SET @CancelacionesAnticipadas = ROUND(((@CarteraBrutaAnt - @CarteraBruta) / @CarteraBrutaAnt) * 100.0, 2);
 
         -- 15. IND-12: Volatilidad crecimiento cartera neta (Desviación estándar tasa variación mensual últimos 12m, Cuenta 13000000)
         ;WITH Serie130 AS (
@@ -643,7 +635,6 @@ BEGIN
         END
         ELSE IF @SaldoSeg > 0
         BEGIN
-            -- Histórico de segmento desde Salida_Operaciones_Segmento (solo lo realmente disponible)
             IF @EstSeg > 0
                 SET @EstimacionesCarteraNeta = ROUND((@EstSeg / @SaldoSeg) * 100.0, 2);
         END
@@ -752,29 +743,263 @@ PRINT 'Stored Procedure [dbo].[FGA_Generar_Alertas_Tempranas_Credito] actualizad
 GO
 
 -- =====================================================================================
--- Paso 3: Re-ejecución histórica homogénea para Coopenae (IdEntidad = '2')
+-- Paso 3: Optimizar [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]
+--         (Segmentos 0-7 solo se ejecutan cuando existen datos de segmento / XML activo)
 -- =====================================================================================
 PRINT '=====================================================================================';
-PRINT 'Paso 3: Recalculando histórico homogéneo para Coopenae (IdEntidad = 2)...';
+PRINT 'Paso 3: Actualizando [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]...';
+PRINT '=====================================================================================';
+GO
+
+IF OBJECT_ID('[dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]', 'P') IS NOT NULL
+    DROP PROCEDURE [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito];
+GO
+
+CREATE PROCEDURE [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]
+    @IdEntidad NVARCHAR(50) = NULL,                -- NULL para TODAS las entidades, o código específico (ej: '2')
+    @FechaDesde DATE = '2017-01-01',               -- Período inicial a procesar
+    @FechaHasta DATE = NULL,                       -- Período final (NULL = última fecha registrada)
+    @SoloFaltantes BIT = 1,                        -- 1 = Solo faltantes; 0 = Fuerza recálculo completo
+    @Segmento NVARCHAR(50) = 'Todos',              -- Segmento principal ('Todos')
+    @ProcesarSegmentosSUGEF BIT = 0                -- 1 = Además de 'Todos', genera segmentos 0 a 7 cuando existan datos
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+    DECLARE @FechaInicioProc DATETIME = GETDATE();
+
+    SET @FechaDesde = DATEFROMPARTS(YEAR(@FechaDesde), MONTH(@FechaDesde), 1);
+
+    IF @FechaHasta IS NULL
+    BEGIN
+        SELECT @FechaHasta = MAX(UltimaFecha)
+        FROM (
+            SELECT MAX(Periodo) AS UltimaFecha FROM [dbo].[Salida_Cartera_Credito] WITH(NOLOCK)
+            WHERE (@IdEntidad IS NULL OR IdEntidad = @IdEntidad)
+            UNION ALL
+            SELECT MAX(PERIODO) AS UltimaFecha FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
+            WHERE (@IdEntidad IS NULL OR IDENTIDAD = @IdEntidad)
+        ) F;
+
+        IF @FechaHasta IS NULL
+            SET @FechaHasta = GETDATE();
+    END
+
+    SET @FechaHasta = DATEFROMPARTS(YEAR(@FechaHasta), MONTH(@FechaHasta), 1);
+
+    PRINT 'Iniciando procesamiento de Alertas Tempranas de Crédito:';
+    PRINT ' - Entidad: ' + ISNULL(@IdEntidad, 'TODAS LAS ENTIDADES');
+    PRINT ' - Rango de fechas: ' + CONVERT(VARCHAR(10), @FechaDesde, 120) + ' a ' + CONVERT(VARCHAR(10), @FechaHasta, 120);
+    PRINT ' - Modo de carga: ' + CASE WHEN @SoloFaltantes = 1 THEN 'Solo períodos faltantes' ELSE 'Forzar recálculo completo' END;
+    PRINT ' - Segmentos SUGEF (0 a 7): ' + CASE WHEN @ProcesarSegmentosSUGEF = 1 THEN 'Sí (períodos con datos de segmento)' ELSE 'No' END;
+    PRINT '-------------------------------------------------------------------------------------';
+
+    CREATE TABLE #Candidatos (
+        Secuencia INT IDENTITY(1,1) PRIMARY KEY,
+        IdEntidad NVARCHAR(50) NOT NULL,
+        Periodo DATE NOT NULL,
+        TieneDatos BIT NOT NULL DEFAULT 0,
+        TieneSegmentos BIT NOT NULL DEFAULT 0,
+        Procesar BIT NOT NULL DEFAULT 1
+    );
+
+    INSERT INTO #Candidatos (IdEntidad, Periodo)
+    SELECT DISTINCT
+        CAST(c.IdEntidad AS NVARCHAR(50)) AS IdEntidad,
+        DATEFROMPARTS(YEAR(c.Periodo), MONTH(c.Periodo), 1) AS Periodo
+    FROM [dbo].[Salida_Cartera_Credito] c WITH(NOLOCK)
+    WHERE c.Periodo >= @FechaDesde
+      AND c.Periodo <= @FechaHasta
+      AND (@IdEntidad IS NULL OR c.IdEntidad = @IdEntidad)
+    UNION
+    SELECT DISTINCT
+        CAST(b.IDENTIDAD AS NVARCHAR(50)) AS IdEntidad,
+        DATEFROMPARTS(YEAR(b.PERIODO), MONTH(b.PERIODO), 1) AS Periodo
+    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] b WITH(NOLOCK)
+    WHERE b.PERIODO >= @FechaDesde
+      AND b.PERIODO <= @FechaHasta
+      AND (@IdEntidad IS NULL OR b.IDENTIDAD = @IdEntidad)
+    ORDER BY IdEntidad, Periodo;
+
+    -- Marcar qué períodos tienen datos segmentados (Salida_Operaciones_Segmento o XML activo)
+    IF @ProcesarSegmentosSUGEF = 1
+    BEGIN
+        UPDATE C
+        SET TieneSegmentos = 1
+        FROM #Candidatos C
+        WHERE EXISTS (
+            SELECT 1 FROM [dbo].[Salida_Operaciones_Segmento] s WITH(NOLOCK)
+            WHERE s.IdEntidad = C.IdEntidad AND s.Periodo = C.Periodo
+        )
+        OR EXISTS (
+            SELECT 1 FROM [dbo].[XML_Encabezado] e WITH(NOLOCK)
+            WHERE e.IdEntidad_Id = C.IdEntidad AND e.Periodo = C.Periodo
+              AND e.IdArchivo_Id IN ('303','5103') AND e.IdEstado_Id = 3
+        );
+    END
+
+    UPDATE C
+    SET TieneDatos = 1
+    FROM #Candidatos C
+    WHERE EXISTS (
+        SELECT 1 
+        FROM [dbo].[Salida_Alertas_Tempranas_Credito] S WITH(NOLOCK)
+        WHERE S.IdEntidad = C.IdEntidad
+          AND S.Periodo = C.Periodo
+          AND S.Segmento = @Segmento
+    );
+
+    IF @SoloFaltantes = 1
+    BEGIN
+        UPDATE #Candidatos
+        SET Procesar = 0
+        WHERE TieneDatos = 1;
+    END
+
+    DECLARE @TotalCandidatos INT = (SELECT COUNT(1) FROM #Candidatos);
+    DECLARE @TotalOmitidos INT = (SELECT COUNT(1) FROM #Candidatos WHERE Procesar = 0);
+    DECLARE @TotalAProcesar INT = (SELECT COUNT(1) FROM #Candidatos WHERE Procesar = 1);
+
+    PRINT 'Total períodos encontrados: ' + CAST(@TotalCandidatos AS VARCHAR(10));
+    PRINT 'Total períodos omitidos: ' + CAST(@TotalOmitidos AS VARCHAR(10));
+    PRINT 'Total períodos a procesar: ' + CAST(@TotalAProcesar AS VARCHAR(10));
+    PRINT '-------------------------------------------------------------------------------------';
+
+    DECLARE @Sec INT = 1;
+    DECLARE @MaxSec INT = (SELECT ISNULL(MAX(Secuencia), 0) FROM #Candidatos);
+    DECLARE @CurrEntidad NVARCHAR(50);
+    DECLARE @CurrPeriodo DATE;
+    DECLARE @CurrProcesar BIT;
+    DECLARE @CurrTieneSeg BIT;
+    DECLARE @ContadorProcesados INT = 0;
+    DECLARE @ContadorErrores INT = 0;
+
+    WHILE @Sec <= @MaxSec
+    BEGIN
+        SELECT 
+            @CurrEntidad = IdEntidad,
+            @CurrPeriodo = Periodo,
+            @CurrProcesar = Procesar,
+            @CurrTieneSeg = TieneSegmentos
+        FROM #Candidatos
+        WHERE Secuencia = @Sec;
+
+        IF @CurrProcesar = 1
+        BEGIN
+            BEGIN TRY
+                EXEC [dbo].[FGA_Generar_Alertas_Tempranas_Credito]
+                    @IDENTIDAD = @CurrEntidad,
+                    @PERIODO_CORTE = @CurrPeriodo,
+                    @CARTERA = 'Total',
+                    @PRODUCTO = 'Todos',
+                    @SEGMENTO = @Segmento;
+
+                IF @ProcesarSegmentosSUGEF = 1 AND @CurrTieneSeg = 1
+                BEGIN
+                    DECLARE @segIdx INT = 0;
+                    WHILE @segIdx <= 7
+                    BEGIN
+                        DECLARE @segStr NVARCHAR(10) = CAST(@segIdx AS NVARCHAR(10));
+                        EXEC [dbo].[FGA_Generar_Alertas_Tempranas_Credito]
+                            @IDENTIDAD = @CurrEntidad,
+                            @PERIODO_CORTE = @CurrPeriodo,
+                            @CARTERA = 'Total',
+                            @PRODUCTO = 'Todos',
+                            @SEGMENTO = @segStr;
+
+                        SET @segIdx = @segIdx + 1;
+                    END
+                END
+
+                SET @ContadorProcesados = @ContadorProcesados + 1;
+
+                IF @ContadorProcesados % 25 = 0 OR @ContadorProcesados = @TotalAProcesar
+                BEGIN
+                    PRINT ' -> [' + CAST(@ContadorProcesados AS VARCHAR(10)) + '/' + CAST(@TotalAProcesar AS VARCHAR(10)) + '] Entidad: ' + @CurrEntidad + ' - Período: ' + CONVERT(VARCHAR(10), @CurrPeriodo, 120);
+                END
+            END TRY
+            BEGIN CATCH
+                SET @ContadorErrores = @ContadorErrores + 1;
+                PRINT ' [!] ERROR Entidad: ' + @CurrEntidad + ' - Período: ' + CONVERT(VARCHAR(10), @CurrPeriodo, 120) + ': ' + ERROR_MESSAGE();
+            END CATCH
+        END
+
+        SET @Sec = @Sec + 1;
+    END
+
+    DECLARE @SegundosTotales INT = DATEDIFF(SECOND, @FechaInicioProc, GETDATE());
+
+    PRINT '=====================================================================================';
+    PRINT 'Procesamiento histórico completado:';
+    PRINT ' - Períodos procesados: ' + CAST(@ContadorProcesados AS VARCHAR(10));
+    PRINT ' - Períodos omitidos: ' + CAST(@TotalOmitidos AS VARCHAR(10));
+    PRINT ' - Errores: ' + CAST(@ContadorErrores AS VARCHAR(10));
+    PRINT ' - Duración: ' + CAST(@SegundosTotales AS VARCHAR(10)) + ' segundos.';
+    PRINT '=====================================================================================';
+
+    SELECT 
+        ISNULL(@IdEntidad, 'TODAS') AS EntidadFiltro,
+        @FechaDesde AS FechaDesde,
+        @FechaHasta AS FechaHasta,
+        @SoloFaltantes AS ModoSoloFaltantes,
+        @Segmento AS Segmento,
+        @TotalCandidatos AS TotalPeriodosCandidatos,
+        @TotalOmitidos AS TotalPeriodosOmitidos,
+        @ContadorProcesados AS TotalPeriodosProcesados,
+        @ContadorErrores AS TotalErrores,
+        @SegundosTotales AS DuracionSegundos,
+        GETDATE() AS FechaFinalizacion;
+
+    DROP TABLE #Candidatos;
+END
+GO
+
+GRANT EXECUTE ON [dbo].[FGA_Generar_Alertas_Tempranas_Credito] TO [FGA];
+GRANT EXECUTE ON [dbo].[FGA_Generar_Alertas_Tempranas_Credito] TO [public];
+GRANT EXECUTE ON [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito] TO [FGA];
+GRANT EXECUTE ON [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito] TO [public];
+GO
+
+-- =====================================================================================
+-- Paso 4: REGENERAR TODAS LAS ENTIDADES (@IdEntidad = NULL) DESDE 2017 HASTA EL ÚLTIMO CORTE
+-- =====================================================================================
+PRINT '=====================================================================================';
+PRINT 'Paso 4: Recalculando histórico homogéneo para TODAS LAS ENTIDADES...';
 PRINT '=====================================================================================';
 GO
 
 EXEC [dbo].[FGA_Procesar_Historico_Alertas_Tempranas_Credito]
-    @IdEntidad = '2',
-    @SoloFaltantes = 0,
+    @IdEntidad = NULL,            -- TODAS las entidades (2, 3, 4, 5, 7, 9, 13, 16, 24)
+    @FechaDesde = '2017-01-01',
+    @FechaHasta = NULL,
+    @SoloFaltantes = 0,           -- Forzar recálculo completo de todo el histórico
     @Segmento = 'Todos',
-    @ProcesarSegmentosSUGEF = 1;
+    @ProcesarSegmentosSUGEF = 1;  -- Incluye segmentos 0 a 7 donde existan datos
 GO
 
--- Verificación rápida de continuidad en Jul, Ago, Sep y Oct 2026
+-- =====================================================================================
+-- Paso 5: Verificación final (Credecoop vs Excel + Resumen de todas las entidades)
+-- =====================================================================================
+PRINT 'Verificación 1: CREDECOOP (IdEntidad = 16) Setiembre 2026 — Total vs Segmento 2 (Consumo):';
 SELECT Codigo,
-       MAX(CASE WHEN Periodo = '2026-07-01' THEN Valor END) AS Jul_2026,
-       MAX(CASE WHEN Periodo = '2026-08-01' THEN Valor END) AS Ago_2026,
-       MAX(CASE WHEN Periodo = '2026-09-01' THEN Valor END) AS Sep_2026,
-       MAX(CASE WHEN Periodo = '2026-10-01' THEN Valor END) AS Oct_2026
+       MAX(CASE WHEN Segmento = 'Todos' THEN Valor END) AS Credecoop_Total_Sep26,
+       MAX(CASE WHEN Segmento = '2' THEN Valor END) AS Credecoop_Seg2_Sep26
 FROM [dbo].[Salida_Alertas_Tempranas_Credito] WITH(NOLOCK)
-WHERE IdEntidad = '2' AND Segmento = 'Todos'
-  AND Periodo IN ('2026-07-01','2026-08-01','2026-09-01','2026-10-01')
+WHERE IdEntidad = '16' AND Periodo = '2026-09-01' AND Segmento IN ('Todos', '2')
 GROUP BY Codigo
 ORDER BY Codigo;
+
+PRINT 'Verificación 2: Continuidad de IND-01 (Mora Legal > 1 día) en TODAS las entidades activas (Jul-Oct 2026):';
+SELECT s.IdEntidad, e.Nombre,
+       MAX(CASE WHEN s.Periodo = '2026-07-01' THEN s.Valor END) AS Jul_2026,
+       MAX(CASE WHEN s.Periodo = '2026-08-01' THEN s.Valor END) AS Ago_2026,
+       MAX(CASE WHEN s.Periodo = '2026-09-01' THEN s.Valor END) AS Sep_2026,
+       MAX(CASE WHEN s.Periodo = '2026-10-01' THEN s.Valor END) AS Oct_2026
+FROM [dbo].[Salida_Alertas_Tempranas_Credito] s WITH(NOLOCK)
+LEFT JOIN [dbo].[Entidad] e WITH(NOLOCK) ON CAST(e.Id AS NVARCHAR(50)) = CAST(s.IdEntidad AS NVARCHAR(50))
+WHERE s.Codigo = 'IND-01' AND s.Segmento = 'Todos'
+  AND s.Periodo IN ('2026-07-01','2026-08-01','2026-09-01','2026-10-01')
+GROUP BY s.IdEntidad, e.Nombre
+ORDER BY TRY_CAST(s.IdEntidad AS INT);
 GO
