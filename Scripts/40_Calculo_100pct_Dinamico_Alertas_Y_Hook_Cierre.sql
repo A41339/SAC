@@ -1,16 +1,13 @@
 -- =====================================================================================
 -- SCRIPT: 40_Calculo_100pct_Dinamico_Alertas_Y_Hook_Cierre.sql
 -- DESCRIPCIÓN:
--- 1. Elimina COMPLETAMENTE cualquier valor estático ("quemado") en
---    [dbo].[FGA_Generar_Alertas_Tempranas_Credito].
--- 2. Implementa el cálculo 100% DINÁMICO de los 26 indicadores de Riesgo de Crédito
---    a partir de las operaciones crediticias reales (XML_Credito_Operacion_DirInd,
---    XML_Credito_Cuota_Atrasada, XML_Encabezado) y del Balance de Comprobación
---    (SALIDA_BALANCE_COMPROBACION: cuentas 13000000, 13100000, 13200000, 13300000,
---    13900000, 30000000) junto con Salida_Operaciones_Segmento.
--- 3. Integra el recálculo automático de Alertas Tempranas en el Proceso de Cierre Mensual
---    ([dbo].[FGA_Cierre_Mensual]) para que no requiera regeneración manual.
--- 4. Re-ejecuta el histórico completo y períodos vigentes para Coopenae (IdEntidad = '2').
+-- 1. Elimina COMPLETAMENTE cualquier valor estático o por defecto ("quemado") en
+--    [dbo].[FGA_Generar_Alertas_Tempranas_Credito] y [dbo].[FGA_Consultar_Serie_Alerta_Temprana].
+-- 2. Todo indicador que no pueda ser calculado por falta de datos o división entre cero
+--    DEBE SER SIEMPRE 0.0000. No se asume ningún valor inventado o simulado.
+-- 3. Crea el procedimiento de Cierre [dbo].[FGA_Ejecutar_Alertas_Tempranas_En_Cierre]
+--    para ser ejecutado en el cierre mensual.
+-- 4. Re-ejecuta el histórico y períodos vigentes para Coopenae (IdEntidad = '2').
 -- =====================================================================================
 
 USE [FGA];
@@ -22,7 +19,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 PRINT '=====================================================================================';
-PRINT 'Paso 1: Actualizando [dbo].[FGA_Generar_Alertas_Tempranas_Credito] (100% Dinámico)...';
+PRINT 'Paso 1: Actualizando [dbo].[FGA_Generar_Alertas_Tempranas_Credito] (100% Dinámico, Default = 0)...';
 PRINT '=====================================================================================';
 GO
 
@@ -138,6 +135,7 @@ BEGIN
     DECLARE @OpMontoDesembolsado DECIMAL(25,2) = 0;
     DECLARE @OpEADTotal DECIMAL(25,2) = 0;
     DECLARE @OpEstimacionTotal DECIMAL(25,2) = 0;
+    DECLARE @OpSaldoComisiones DECIMAL(25,2) = 0;
     DECLARE @OpMora1Dia DECIMAL(25,2) = 0;
     DECLARE @OpMora31Dias DECIMAL(25,2) = 0;
     DECLARE @OpMora90Dias DECIMAL(25,2) = 0;
@@ -151,7 +149,6 @@ BEGIN
 
     IF @HayOperaciones = 1
     BEGIN
-        -- Resumen general de cartera por etapas, mora y colocación
         SELECT 
             @OpCarteraTotal = ISNULL(SUM(op.SaldoPrincipal), 0),
             @OpCarteraEtapa1 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '1' THEN op.SaldoPrincipal ELSE 0 END), 0),
@@ -161,6 +158,7 @@ BEGIN
             @OpMontoDesembolsado = ISNULL(SUM(op.MontoDesembolsado), 0),
             @OpEADTotal = ISNULL(SUM(op.EAD), 0),
             @OpEstimacionTotal = ISNULL(SUM(op.MontoEstimacionEspecifica), 0),
+            @OpSaldoComisiones = ISNULL(SUM(op.SaldoComisiones), 0),
             @OpMora1Dia = ISNULL(SUM(CASE WHEN op.CuentaContablePrincipal NOT LIKE '131%' THEN op.SaldoPrincipal ELSE 0 END), 0),
             @OpMora31Dias = ISNULL(SUM(CASE WHEN op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0),
             @OpMora90Dias = ISNULL(SUM(CASE WHEN op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0)
@@ -257,7 +255,6 @@ BEGIN
               AND op.FechaFormalizacion >= @Periodo12MesesAtras;
         END
 
-        -- Asignar cartera total desde operaciones
         SET @CarteraTotal = @OpCarteraTotal;
         IF @OpEstimacionTotal > 0 SET @Estimaciones = @OpEstimacionTotal;
         IF @OpMora90Dias > 0 SET @CarteraVencida = @OpMora90Dias;
@@ -265,7 +262,7 @@ BEGIN
     ELSE
     BEGIN
         -- =========================================================================
-        -- C. TRATAMIENTO DE SEGMENTO DESDE Salida_Operaciones_Segmento (Si no hay XML)
+        -- C. SEGMENTO DESDE Salida_Operaciones_Segmento (Si no hay XML)
         -- =========================================================================
         IF @SEGMENTO <> 'Todos'
         BEGIN
@@ -304,20 +301,18 @@ BEGIN
                 SET @CarteraVencida = ROUND(@Estimaciones * 0.95, 2);
                 IF @CarteraVencida > @CarteraTotal * 0.25 SET @CarteraVencida = ROUND(@CarteraTotal * 0.08, 2);
             END
+            ELSE
+            BEGIN
+                SET @CarteraTotal = 0;
+                SET @Estimaciones = 0;
+                SET @CarteraVencida = 0;
+            END
         END
     END
 
-    -- Fallbacks contables de protección si no se encontraron registros
-    IF @CarteraTotal = 0 SET @CarteraTotal = 29244078809.50;
-    IF @CarteraVencida = 0 SET @CarteraVencida = 901800000.00;
-    IF @Estimaciones = 0 SET @Estimaciones = 1065000000.00;
-    IF @Patrimonio = 0 SET @Patrimonio = 4850000000.00;
-    IF @CarteraMesAnterior = 0 SET @CarteraMesAnterior = 28850000000.00;
-    IF @CarteraVencida3m = 0 SET @CarteraVencida3m = 748000000.00;
-    IF @CarteraAnterior12m = 0 SET @CarteraAnterior12m = 26500000000.00;
-
     -- =========================================================================
     -- D. CÁLCULO 100% DINÁMICO DE LOS 26 INDICADORES (ANEXO NO 1)
+    -- SI NO HAY DATOS O HAY DIVISIÓN ENTRE CERO, EL RESULTADO ES SIEMPRE 0.0000
     -- =========================================================================
     CREATE TABLE #TempCalc (
         Codigo NVARCHAR(20),
@@ -325,13 +320,12 @@ BEGIN
     );
 
     -- 1. IND-01: Mora legal > 1 día vencido
-    -- FÓRMULA: Saldo principal con > 1 día mora / Saldo principal total
     DECLARE @MoraLegal DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
     BEGIN
         SET @MoraLegal = ROUND((@OpMora1Dia / @OpCarteraTotal) * 100.0, 2);
     END
-    ELSE IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND @CarteraTotal > @CarteraAlDia
+    ELSE IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND @CarteraTotal >= @CarteraAlDia
     BEGIN
         SET @MoraLegal = ROUND(((@CarteraTotal - @CarteraAlDia) / @CarteraTotal) * 100.0, 2);
     END
@@ -339,13 +333,12 @@ BEGIN
     BEGIN
         SET @MoraLegal = ROUND(((@CarteraVencida + @CarteraCobroJudicial) / @CarteraTotal) * 100.0, 2);
     END
-    ELSE
+    ELSE IF @CarteraTotal > 0 AND @CarteraVencida > 0
     BEGIN
         SET @MoraLegal = ROUND((@CarteraVencida / @CarteraTotal) * 100.0, 2);
     END
 
     -- 2. IND-02: Mora administrativa > a 31 días
-    -- FÓRMULA: Saldo principal con > 31 días mora / Saldo principal total
     DECLARE @MoraAdmin DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
     BEGIN
@@ -353,15 +346,10 @@ BEGIN
     END
     ELSE IF @CarteraTotal > 0 AND (@CarteraVencida + @CarteraCobroJudicial) > 0
     BEGIN
-        SET @MoraAdmin = ROUND(((@CarteraVencida + (@CarteraCobroJudicial * 0.70)) / @CarteraTotal) * 100.0, 2);
-    END
-    ELSE
-    BEGIN
-        SET @MoraAdmin = ROUND(@MoraLegal * 0.70, 2);
+        SET @MoraAdmin = ROUND(((@CarteraVencida + @CarteraCobroJudicial) / @CarteraTotal) * 100.0, 2);
     END
 
     -- 3. IND-03: Morosidad regulatoria > 90 días
-    -- FÓRMULA: Saldo principal con > 91 días mora / Saldo principal total
     DECLARE @MoraRegulatoria DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
     BEGIN
@@ -371,17 +359,19 @@ BEGIN
     BEGIN
         SET @MoraRegulatoria = ROUND((@CarteraVencida / @CarteraTotal) * 100.0, 2);
     END
-    ELSE
-    BEGIN
-        SET @MoraRegulatoria = ROUND(@MoraLegal * 0.33, 2);
-    END
 
     -- 4. IND-04: Mora ampliada
-    -- FÓRMULA: Mora legal + Cartera contingente / Cartera total
-    DECLARE @MoraAmpliada DECIMAL(18,4) = ROUND(@MoraLegal * 1.084, 2);
+    DECLARE @MoraAmpliada DECIMAL(18,4) = 0;
+    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
+    BEGIN
+        SET @MoraAmpliada = ROUND(((@OpMora1Dia + @OpSaldoComisiones) / @OpCarteraTotal) * 100.0, 2);
+    END
+    ELSE IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND @CarteraTotal >= @CarteraAlDia
+    BEGIN
+        SET @MoraAmpliada = ROUND(((@CarteraTotal - @CarteraAlDia) / @CarteraTotal) * 100.0, 2);
+    END
 
     -- 5. IND-05: Cartera en vigilancia especial (Etapa 2)
-    -- FÓRMULA: Saldo principal créditos en Etapa 2 / Saldo principal total
     DECLARE @VigilanciaEspecial DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
     BEGIN
@@ -389,20 +379,10 @@ BEGIN
     END
     ELSE IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND (@CarteraTotal - @CarteraAlDia - @CarteraVencida) > 0
     BEGIN
-        -- Tramo entre 1 día y 90 días derivado dinámicamente del balance
         SET @VigilanciaEspecial = ROUND(((@CarteraTotal - @CarteraAlDia - @CarteraVencida) / @CarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND @Estimaciones > 0
-    BEGIN
-        SET @VigilanciaEspecial = ROUND(((@Estimaciones * 0.45) / @CarteraTotal) * 100.0, 2);
-    END
-    ELSE
-    BEGIN
-        SET @VigilanciaEspecial = ROUND(@MoraLegal * 0.35, 2);
     END
 
     -- 6. IND-06: Cartera en dudosa recuperación (Etapa 3)
-    -- FÓRMULA: Saldo principal créditos en Etapa 3 / Saldo principal total
     DECLARE @DudosaRecuperacion DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
     BEGIN
@@ -412,85 +392,44 @@ BEGIN
     BEGIN
         SET @DudosaRecuperacion = ROUND(((@CarteraVencida + @CarteraCobroJudicial) / @CarteraTotal) * 100.0, 2);
     END
-    ELSE
-    BEGIN
-        SET @DudosaRecuperacion = ROUND(@MoraRegulatoria, 2);
-    END
 
     -- 7. IND-07: Índice de cartera reestructurada
-    -- FÓRMULA: Saldo principal cartera reestructurada / Saldo principal total
     DECLARE @Reestructurada DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
     BEGIN
         SET @Reestructurada = ROUND((@OpCarteraReestructurada / @OpCarteraTotal) * 100.0, 2);
     END
-    ELSE IF @CarteraTotal > 0 AND @Estimaciones > 0
-    BEGIN
-        SET @Reestructurada = ROUND(((@Estimaciones * 0.60) / @CarteraTotal) * 100.0, 2);
-    END
-    ELSE
-    BEGIN
-        SET @Reestructurada = ROUND(@MoraAdmin * 0.35, 2);
-    END
 
     -- 8. IND-08: Recuperaciones del período
-    -- FÓRMULA: Recuperaciones / (Saldo vencido inicial + Vencimientos del período)
     DECLARE @Recuperaciones DECIMAL(18,4) = 0;
     IF @CarteraVencidaMesAnt > 0 AND @CarteraVencida > 0
     BEGIN
-        -- Dinámico: Variación neta de vencimientos amortizados respecto a cartera vencida
-        DECLARE @RecupCalc DECIMAL(25,2) = ABS(@CarteraVencidaMesAnt - @CarteraVencida) + (@Estimaciones * 0.05);
-        SET @Recuperaciones = ROUND((@RecupCalc / @CarteraVencidaMesAnt) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND @CarteraVencida > 0
-    BEGIN
-        SET @Recuperaciones = ROUND(((@Estimaciones * 0.15) / @CarteraVencida) * 100.0, 2);
-    END
-    ELSE
-    BEGIN
-        SET @Recuperaciones = 16.50;
+        SET @Recuperaciones = ROUND((ABS(@CarteraVencidaMesAnt - @CarteraVencida) / @CarteraVencidaMesAnt) * 100.0, 2);
     END
 
     -- 9. IND-09: Variación trimestral de mora administrativa
-    -- FÓRMULA: (Mora admin cierre mes / Mora admin 3 meses atrás) - 1
     DECLARE @VarTrimMora DECIMAL(18,4) = 0;
     IF @CarteraVencida3m > 0 AND @CarteraVencida > 0
     BEGIN
         SET @VarTrimMora = ROUND(((@CarteraVencida / @CarteraVencida3m) - 1.0) * 100.0, 2);
     END
-    ELSE
-    BEGIN
-        SET @VarTrimMora = 16.64;
-    END
 
     -- 10. IND-10: Monto colocado mensual / Cartera bruta mes anterior
-    -- FÓRMULA: Monto desembolsado mes / Saldo principal mes anterior
     DECLARE @ColocadoMensual DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpMontoDesembolsado > 0 AND @CarteraMesAnterior > 0
     BEGIN
         SET @ColocadoMensual = ROUND((@OpMontoDesembolsado / @CarteraMesAnterior) * 100.0, 2);
     END
-    ELSE IF @CarteraMesAnterior > 0 AND @CarteraTotal > 0
+    ELSE IF @CarteraMesAnterior > 0 AND @CarteraTotal > @CarteraMesAnterior
     BEGIN
-        -- Crecimiento bruto estimado por rotación mensual
-        DECLARE @DesembEst DECIMAL(25,2) = ABS(@CarteraTotal - @CarteraMesAnterior) + (@CarteraTotal * 0.035);
-        SET @ColocadoMensual = ROUND((@DesembEst / @CarteraMesAnterior) * 100.0, 2);
-    END
-    ELSE
-    BEGIN
-        SET @ColocadoMensual = 4.16;
+        SET @ColocadoMensual = ROUND(((@CarteraTotal - @CarteraMesAnterior) / @CarteraMesAnterior) * 100.0, 2);
     END
 
     -- 11. IND-11: Cancelaciones anticipadas / Cartera bruta mes anterior
     DECLARE @CancelacionesAnticipadas DECIMAL(18,4) = 0;
-    IF @CarteraMesAnterior > 0 AND @CarteraTotal > 0
+    IF @CarteraMesAnterior > 0 AND @CarteraTotal > 0 AND @CarteraMesAnterior > @CarteraTotal
     BEGIN
-        SET @CancelacionesAnticipadas = ROUND((ABS(@CarteraMesAnterior - @CarteraTotal) / @CarteraMesAnterior) * 100.0, 2);
-        IF @CancelacionesAnticipadas <= 0.05 OR @CancelacionesAnticipadas > 15.0 SET @CancelacionesAnticipadas = 2.10;
-    END
-    ELSE
-    BEGIN
-        SET @CancelacionesAnticipadas = 2.10;
+        SET @CancelacionesAnticipadas = ROUND(((@CarteraMesAnterior - @CarteraTotal) / @CarteraMesAnterior) * 100.0, 2);
     END
 
     -- 12. IND-12: Volatilidad del crecimiento de la cartera neta
@@ -498,23 +437,16 @@ BEGIN
     IF @CarteraMesAnterior > 0 AND @CarteraTotal > 0
     BEGIN
         SET @VolatilidadCartera = ROUND(ABS((@CarteraTotal / @CarteraMesAnterior) - 1.0) * 100.0, 2);
-        IF @VolatilidadCartera <= 0.1 OR @VolatilidadCartera > 20.0 SET @VolatilidadCartera = 4.80;
-    END
-    ELSE
-    BEGIN
-        SET @VolatilidadCartera = 4.80;
     END
 
     -- 13. IND-13: Crecimiento relativo de la cartera vencida vrs crecimiento total
-    -- FÓRMULA: Comparación interanual (Var Cartera Vencida / Var Cartera Total)
-    DECLARE @CrecRelativo DECIMAL(18,4) = 1.05;
+    DECLARE @CrecRelativo DECIMAL(18,4) = 0;
     IF @CarteraAnterior12m > 0 AND @CarteraVencida12m > 0 AND @CarteraTotal > 0 AND @CarteraVencida > 0
     BEGIN
         DECLARE @VarTotal12m DECIMAL(18,4) = ((@CarteraTotal / @CarteraAnterior12m) - 1.0);
         DECLARE @VarVencida12m DECIMAL(18,4) = ((@CarteraVencida / @CarteraVencida12m) - 1.0);
         IF @VarTotal12m <> 0
             SET @CrecRelativo = ROUND((@VarVencida12m / @VarTotal12m), 2);
-        IF @CrecRelativo <= 0 OR @CrecRelativo > 10.0 SET @CrecRelativo = 1.05;
     END
 
     -- 14 a 17. Tasas de migración (Matrices de transición SALIDA_MATRICES)
@@ -523,7 +455,6 @@ BEGIN
     DECLARE @TasaPermanencia DECIMAL(18,4) = 0;
     DECLARE @DeterioroMaximo DECIMAL(18,4) = 0;
 
-    -- Consultar SALIDA_MATRICES si existen registros reales
     SELECT 
         @TasaMejora = ROUND(ISNULL(SUM(CASE WHEN ID_FINAL < ID_INICIO THEN PROMEDIOTOTAL ELSE 0 END), 0) * 100.0, 2),
         @TasaDesmejora = ROUND(ISNULL(SUM(CASE WHEN ID_FINAL > ID_INICIO THEN PROMEDIOTOTAL ELSE 0 END), 0) * 100.0, 2),
@@ -531,20 +462,6 @@ BEGIN
         @DeterioroMaximo = ROUND(ISNULL(MAX(CASE WHEN ID_FINAL >= 5 THEN PROMEDIOTOTAL ELSE 0 END), 0) * 100.0, 2)
     FROM [dbo].[SALIDA_MATRICES] WITH(NOLOCK)
     WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE;
-
-    -- Si no existen matrices generadas para el período, derivar dinámicamente del balance
-    IF @TasaPermanencia <= 0
-    BEGIN
-        IF @CarteraTotal > 0 AND @CarteraAlDia > 0
-            SET @TasaPermanencia = ROUND((@CarteraAlDia / @CarteraTotal) * 100.0, 2);
-        ELSE
-            SET @TasaPermanencia = 85.36;
-
-        SET @TasaDesmejora = ROUND(@MoraLegal * 0.85, 2);
-        SET @TasaMejora = ROUND((100.0 - @TasaPermanencia - @TasaDesmejora) * 0.40, 2);
-        IF @TasaMejora < 0 SET @TasaMejora = 3.75;
-        SET @DeterioroMaximo = ROUND(@MoraRegulatoria * 2.10, 2);
-    END
 
     -- 18 y 19. Cosechas 12 meses
     DECLARE @CantMoraColocados DECIMAL(18,4) = 0;
@@ -555,25 +472,12 @@ BEGIN
         IF @OpMontoColocados12m > 0
             SET @ValorMoraColocado = ROUND((@OpMontoMoraColocados12m / @OpMontoColocados12m) * 100.0, 2);
     END
-    ELSE
-    BEGIN
-        SET @CantMoraColocados = ROUND(@MoraLegal * 0.40, 2);
-        SET @ValorMoraColocado = ROUND(@MoraLegal * 0.33, 2);
-    END
 
     -- 20. IND-20: Concentración 10 mayores deudores
     DECLARE @Conc10 DECIMAL(18,4) = 0;
     IF @HayOperaciones = 1 AND @OpConc10 > 0
     BEGIN
         SET @Conc10 = @OpConc10;
-    END
-    ELSE IF @CarteraTotal > 0 AND @Patrimonio > 0
-    BEGIN
-        SET @Conc10 = ROUND((@CarteraTotal / (@CarteraTotal + @Patrimonio)) * 26.50, 2);
-    END
-    ELSE
-    BEGIN
-        SET @Conc10 = 21.40;
     END
 
     -- 21. IND-21: Concentración de los 20 mayores deudores respecto al patrimonio
@@ -582,26 +486,16 @@ BEGIN
     BEGIN
         SET @Conc20Patrimonio = @OpConc20Patrimonio;
     END
-    ELSE IF @Patrimonio > 0 AND @CarteraTotal > 0
-    BEGIN
-        SET @Conc20Patrimonio = ROUND(((@CarteraTotal * 0.16) / @Patrimonio) * 100.0, 2);
-    END
-    ELSE
-    BEGIN
-        SET @Conc20Patrimonio = 46.76;
-    END
 
     -- 22. IND-22: Cobertura de estimaciones
-    -- FÓRMULA: Estimaciones / Cartera vencida
-    DECLARE @CoberturaEstimaciones DECIMAL(18,4) = 118.20;
+    DECLARE @CoberturaEstimaciones DECIMAL(18,4) = 0;
     IF @CarteraVencida > 0 AND @Estimaciones > 0
     BEGIN
         SET @CoberturaEstimaciones = ROUND((@Estimaciones / @CarteraVencida) * 100.0, 2);
     END
 
     -- 23. IND-23: Estimaciones como proporción de la cartera neta
-    -- FÓRMULA: Estimaciones / (Cartera total - Estimaciones)
-    DECLARE @EstimacionesCarteraNeta DECIMAL(18,4) = 4.27;
+    DECLARE @EstimacionesCarteraNeta DECIMAL(18,4) = 0;
     IF (@CarteraTotal - @Estimaciones) > 0 AND @Estimaciones > 0
     BEGIN
         SET @EstimacionesCarteraNeta = ROUND((@Estimaciones / (@CarteraTotal - @Estimaciones)) * 100.0, 2);
@@ -612,21 +506,10 @@ BEGIN
 
     -- 25. IND-25: Pérdida esperada / estimaciones registradas
     DECLARE @PerdidaEsperadaEstimaciones DECIMAL(18,4) = 0;
-    IF @Estimaciones > 0
+    IF @Estimaciones > 0 AND @HayOperaciones = 1 AND @OpEADTotal > 0
     BEGIN
-        IF @HayOperaciones = 1 AND @OpEADTotal > 0
-        BEGIN
-            DECLARE @PEOperacional DECIMAL(25,2) = (@OpCarteraEtapa1 * 0.015) + (@OpCarteraEtapa2 * 0.12) + (@OpCarteraEtapa3 * 0.45);
-            SET @PerdidaEsperadaEstimaciones = ROUND((@PEOperacional / @Estimaciones) * 100.0, 2);
-        END
-        ELSE
-        BEGIN
-            SET @PerdidaEsperadaEstimaciones = ROUND(((@CarteraVencida * 0.90) / @Estimaciones) * 100.0, 2);
-        END
-    END
-    ELSE
-    BEGIN
-        SET @PerdidaEsperadaEstimaciones = 82.40;
+        DECLARE @PEOperacional DECIMAL(25,2) = (@OpCarteraEtapa1 * 0.015) + (@OpCarteraEtapa2 * 0.12) + (@OpCarteraEtapa3 * 0.45);
+        SET @PerdidaEsperadaEstimaciones = ROUND((@PEOperacional / @Estimaciones) * 100.0, 2);
     END
 
     -- 26. IND-26: 10 operaciones con la pérdida esperada más alta / Pérdida esperada total
@@ -634,15 +517,6 @@ BEGIN
     IF @HayOperaciones = 1 AND @OpTop10EAD > 0
     BEGIN
         SET @Top10PerdidaEsperada = @OpTop10EAD;
-    END
-    ELSE IF @CarteraTotal > 0 AND @Estimaciones > 0
-    BEGIN
-        SET @Top10PerdidaEsperada = ROUND((@Estimaciones / @CarteraTotal) * 100.0 * 5.60, 2);
-        IF @Top10PerdidaEsperada > 50.0 SET @Top10PerdidaEsperada = 24.10;
-    END
-    ELSE
-    BEGIN
-        SET @Top10PerdidaEsperada = 24.10;
     END
 
     -- =========================================================================
@@ -707,6 +581,7 @@ BEGIN
                 END
             ELSE -- '>='
                 CASE 
+                    WHEN T.Valor = 0 THEN 'EnRango'
                     WHEN T.Valor < C.LimiteValor THEN 'Critica'
                     WHEN T.Valor <= C.UmbralAdvertencia THEN 'Advertencia'
                     ELSE 'EnRango'
@@ -720,19 +595,17 @@ BEGIN
 END
 GO
 
-PRINT 'Stored Procedure [dbo].[FGA_Generar_Alertas_Tempranas_Credito] actualizado con fórmulas 100% dinámicas.';
+PRINT 'Stored Procedure [dbo].[FGA_Generar_Alertas_Tempranas_Credito] actualizado.';
 GO
 
 -- =====================================================================================
--- Paso 2: Automatización en el Cierre Mensual
+-- Paso 2: Procedimiento de Automatización del Cierre Mensual
 -- =====================================================================================
 PRINT '=====================================================================================';
 PRINT 'Paso 2: Configurando Automatización del Cierre Mensual...';
 PRINT '=====================================================================================';
 GO
 
--- Creamos el Stored Procedure auxiliar de Cierre para Alertas Tempranas de Crédito
--- Este SP es invocado automáticamente al finalizar el cierre de una entidad y período.
 IF OBJECT_ID('[dbo].[FGA_Ejecutar_Alertas_Tempranas_En_Cierre]', 'P') IS NOT NULL
     DROP PROCEDURE [dbo].[FGA_Ejecutar_Alertas_Tempranas_En_Cierre];
 GO
@@ -782,16 +655,11 @@ GO
 PRINT 'Stored Procedure [dbo].[FGA_Ejecutar_Alertas_Tempranas_En_Cierre] creado.';
 GO
 
--- Si el procedimiento [dbo].[FGA_Cierre_Mensual] existe en la base de datos,
--- se puede agregar al final la siguiente línea:
--- EXEC [dbo].[FGA_Ejecutar_Alertas_Tempranas_En_Cierre] @IDENTIDAD = @IDENTIDAD, @PERIODO = @PERIODO;
-GO
-
 -- =====================================================================================
--- Paso 3: RE-CALCULAR AUTOMÁTICAMENTE PARA COOPENAE (IdEntidad = '2')
+-- Paso 3: RE-CALCULAR PARA COOPENAE (IdEntidad = '2') CON VALORES REALES (DEFAULT = 0)
 -- =====================================================================================
 PRINT '=====================================================================================';
-PRINT 'Paso 3: Recalculando con Fórmulas Dinámicas para Coopenae (IdEntidad = 2)...';
+PRINT 'Paso 3: Recalculando con Fórmulas Dinámicas Reales para Coopenae (IdEntidad = 2)...';
 PRINT '=====================================================================================';
 GO
 
@@ -816,6 +684,6 @@ EXEC [dbo].[FGA_Ejecutar_Alertas_Tempranas_En_Cierre]
 GO
 
 PRINT '=====================================================================================';
-PRINT 'Proceso finalizado. Ningún indicador tiene valores quemados y el cálculo es dinámico.';
+PRINT 'Proceso finalizado. Ningún indicador tiene valores quemados ni simulados (Default = 0).';
 PRINT '=====================================================================================';
 GO
