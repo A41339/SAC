@@ -1336,6 +1336,22 @@
 
 
 
+        function calcularRangoEjeY(valores, limiteValor) {
+            var nums = (valores || []).filter(function (v) { return typeof v === 'number' && !isNaN(v); });
+            if (limiteValor === null || limiteValor === undefined || isNaN(limiteValor)) {
+                return { min: null, max: null };
+            }
+            var lim = parseFloat(limiteValor);
+            var maxData = nums.length ? Math.max.apply(null, nums) : 0;
+            var minData = nums.length ? Math.min.apply(null, nums) : 0;
+            var topVal = Math.max(maxData, lim);
+            var botVal = Math.min(minData, lim);
+            var span = Math.max(topVal - botVal, Math.abs(topVal) * 0.2, 1);
+            var yMax = topVal + (span * 0.18);
+            var yMin = botVal < 0 ? (botVal - (span * 0.12)) : Math.max(0, botVal - (span * 0.12));
+            return { min: yMin, max: yMax };
+        }
+
         function actualizarGraficoTrend(cod) {
 
             var ind = catalogoAlertas.find(function(x) { return x.Codigo === cod; });
@@ -1404,6 +1420,8 @@
 
             function dibujarGrafico(meses, valores) {
 
+                var rangoY = calcularRangoEjeY(valores, ind.LimiteValor);
+
                 Highcharts.chart('chartTendenciaIndicador', {
 
                     chart: { 
@@ -1424,6 +1442,10 @@
 
                         title: { text: '%' },
 
+                        min: rangoY.min,
+                        max: rangoY.max,
+                        endOnTick: true,
+                        startOnTick: true,
                         plotLines: plotLines
 
                     },
@@ -1665,12 +1687,18 @@
                     });
                 }
 
+                var rangoYModal = calcularRangoEjeY(dataValores, ind.LimiteValor);
+
                 Highcharts.chart('chartTendenciaAmpliada', {
                     chart: { type: 'spline', spacingTop: 25 },
                     title: { text: null },
                     xAxis: { categories: dataMeses, labels: { style: { fontWeight: '600', color: '#334155' } } },
                     yAxis: {
                         title: { text: 'Porcentaje (%)', style: { fontWeight: '700', color: '#143750' } },
+                        min: rangoYModal.min,
+                        max: rangoYModal.max,
+                        endOnTick: true,
+                        startOnTick: true,
                         plotLines: plotLinesModal
                     },
                     plotOptions: {
