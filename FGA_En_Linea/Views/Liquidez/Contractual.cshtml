@@ -664,7 +664,7 @@
                     },
                     series: [
                         { name: 'Entradas', data: gapModelData.entradasTotales, color: '#2b579a' },
-                        { name: 'Salidas', data: gapModelData.salidasTotales, color: '#0071AD' }
+                        { name: 'Salidas', data: gapModelData.salidasTotales, color: '#ea580c' }
                     ],
                     exporting: { enabled: true },
                     credits: { enabled: false }
@@ -808,7 +808,7 @@
         function verDetalleEntradasSalidas(tipo, bandaSeleccionada) {
             var esEntradas = (tipo === 'entradas');
             var titulo = esEntradas ? 'Composición de Entradas de Efectivo Contractuales' : 'Composición de Salidas Contractuales';
-            $('#tituloModalEntradasSalidas').html('<i class="fa ' + (esEntradas ? 'fa-arrow-down' : 'fa-arrow-up') + '" style="margin-right: 6px;"></i> ' + titulo);
+            $('#tituloModalEntradasSalidas').html('<i class="fa ' + (esEntradas ? 'fa-arrow-down' : 'fa-arrow-up') + '" style="margin-right: 6px; color:' + (esEntradas ? '#2b579a' : '#ea580c') + ';"></i> ' + titulo);
             
             $('#modalDetalleEntradasSalidas').modal('show');
             setTimeout(function() {
@@ -859,15 +859,15 @@
                         { name: 'Otras Cuentas por Pagar', data: gapModelData.otrasCuentas, color: '#94a3b8' }
                     ];
 
-                    htmlTabla = '<div class="table-responsive" style="border: 1px solid #cbd5e1; border-radius: 6px; overflow-x: auto;">' +
-                        '<table class="table table-bordered table-striped tabla-liquidez-azul" style="width: 100%; font-size: 12px; margin-bottom: 0;">' +
+                    htmlTabla = '<div class="table-responsive" style="border: 1px solid #fed7aa; border-radius: 6px; overflow-x: auto;">' +
+                        '<table class="table table-bordered table-striped" style="width: 100%; font-size: 12px; margin-bottom: 0;">' +
                         '<thead><tr>' +
-                        '<th style="text-align: left; background: #2b579a !important; color: #fff !important; padding: 10px 14px; min-width: 190px;">Concepto</th>';
+                        '<th style="text-align: left; background: #ea580c !important; color: #fff !important; padding: 10px 14px; min-width: 190px;">Concepto</th>';
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
-                        htmlTabla += '<th style="text-align: right; background: #2b579a !important; color: #fff !important; padding: 10px 10px; min-width: 105px; white-space: nowrap;">' + gapModelData.bandas[i] + '</th>';
+                        htmlTabla += '<th style="text-align: right; background: #ea580c !important; color: #fff !important; padding: 10px 10px; min-width: 105px; white-space: nowrap;">' + gapModelData.bandas[i] + '</th>';
                     }
                     htmlTabla += '</tr></thead><tbody>' +
-                        '<tr><td style="font-weight: 600; color: #1e3a8a; white-space: nowrap;"><i class="fa fa-circle" style="color: #2b579a; font-size: 10px; margin-right: 6px;"></i> Vencimientos CDP\'s</td>';
+                        '<tr><td style="font-weight: 600; color: #c2410c; white-space: nowrap;"><i class="fa fa-circle" style="color: #ea580c; font-size: 10px; margin-right: 6px;"></i> Vencimientos CDP\'s</td>';
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
                         htmlTabla += '<td style="text-align: right; font-family: monospace; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.cdps[i]) + '</td>';
                     }
@@ -879,9 +879,9 @@
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
                         htmlTabla += '<td style="text-align: right; font-family: monospace; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.otrasCuentas[i]) + '</td>';
                     }
-                    htmlTabla += '</tr><tr style="background: #eff6ff; font-weight: 700; border-top: 2px solid #2b579a;"><td style="color: #1e3a8a; white-space: nowrap;">Total Salidas</td>';
+                    htmlTabla += '</tr><tr style="background: #fff7ed; font-weight: 700; border-top: 2px solid #ea580c;"><td style="color: #c2410c; white-space: nowrap;">Total Salidas</td>';
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
-                        htmlTabla += '<td style="text-align: right; font-family: monospace; color: #1e3a8a; font-weight: 800; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.salidasTotales[i]) + '</td>';
+                        htmlTabla += '<td style="text-align: right; font-family: monospace; color: #c2410c; font-weight: 800; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.salidasTotales[i]) + '</td>';
                     }
                     htmlTabla += '</tr></tbody></table></div>';
                 }
