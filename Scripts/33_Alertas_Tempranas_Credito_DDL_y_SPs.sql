@@ -55,38 +55,38 @@ GO
 MERGE INTO [dbo].[Config_Alertas_Tempranas_Credito] AS TARGET
 USING (VALUES
     -- FAMILIA 1: CALIDAD Y DETERIORO (8)
-    ('IND-01', 'Mora legal > 1 día vencido', 'Calidad y deterioro', 'El saldo de principal de los créditos con más de un día de mora / Saldo de principal total', '≤ 10,0%', 10.0000, '<=', 8.0000, 1),
-    ('IND-02', 'Mora administrativa > a 31 días', 'Calidad y deterioro', 'El saldo de principal de los créditos con más de 31 días de mora / Saldo de principal total', '≤ 8,0%', 8.0000, '<=', 6.5000, 2),
-    ('IND-03', 'Morosidad regulatoria > 90 días', 'Calidad y deterioro', 'El saldo de principal de los créditos con más de 91 días de mora / Saldo de principal total', '≤ 2,5%', 2.5000, '<=', 2.0000, 3),
-    ('IND-04', 'Mora ampliada', 'Calidad y deterioro', 'Saldo principal créditos con mora total / Saldo principal total', '≤ 12,0%', 12.0000, '<=', 10.0000, 4),
-    ('IND-05', 'Cartera en vigilancia especial', 'Calidad y deterioro', 'El saldo de principal de los créditos en etapa 2 / Saldo de principal total', '≤ 5,0%', 5.0000, '<=', 4.0000, 5),
-    ('IND-06', 'Cartera en dudosa recuperación', 'Calidad y deterioro', 'El saldo de principal de los créditos en etapa 3 / Saldo de principal total', '≤ 4,0%', 4.0000, '<=', 3.0000, 6),
-    ('IND-07', 'Índice de cartera reestructurada', 'Calidad y deterioro', 'Saldo principal cartera reestructurada / Saldo principal total', '≤ 3,0%', 3.0000, '<=', 2.4000, 7),
-    ('IND-08', 'Recuperaciones del período', 'Calidad y deterioro', 'Recuperaciones del período / (Saldo vencido inicial + Vencimientos)', '≥ 15,0%', 15.0000, '>=', 12.0000, 8),
+    ('IND-01', 'Mora legal > 1 día vencido', 'Calidad y deterioro', 'El saldo de principal de los créditos con más de un día de mora / Saldo de principal total', N'≤ 10,0%', 10.0000, '<=', 8.0000, 1),
+    ('IND-02', 'Mora administrativa > a 31 días', 'Calidad y deterioro', 'El saldo de principal de los créditos con más de 31 días de mora / Saldo de principal total', N'≤ 8,0%', 8.0000, '<=', 6.5000, 2),
+    ('IND-03', 'Morosidad regulatoria > 90 días', 'Calidad y deterioro', 'El saldo de principal de los créditos con más de 91 días de mora / Saldo de principal total', N'≤ 2,5%', 2.5000, '<=', 2.0000, 3),
+    ('IND-04', 'Mora ampliada', 'Calidad y deterioro', 'Saldo principal créditos con mora total / Saldo principal total', N'≤ 12,0%', 12.0000, '<=', 10.0000, 4),
+    ('IND-05', 'Cartera en vigilancia especial', 'Calidad y deterioro', 'El saldo de principal de los créditos en etapa 2 / Saldo de principal total', N'≤ 5,0%', 5.0000, '<=', 4.0000, 5),
+    ('IND-06', 'Cartera en dudosa recuperación', 'Calidad y deterioro', 'El saldo de principal de los créditos en etapa 3 / Saldo de principal total', N'≤ 4,0%', 4.0000, '<=', 3.0000, 6),
+    ('IND-07', 'Índice de cartera reestructurada', 'Calidad y deterioro', 'Saldo principal cartera reestructurada / Saldo principal total', N'≤ 3,0%', 3.0000, '<=', 2.4000, 7),
+    ('IND-08', 'Recuperaciones del período', 'Calidad y deterioro', 'Recuperaciones del período / (Saldo vencido inicial + Vencimientos)', N'≥ 15,0%', 15.0000, '>=', 12.0000, 8),
 
     -- FAMILIA 2: DINÁMICA Y COLOCACIÓN (5)
-    ('IND-09', 'Variación trimestral mora administrativa', 'Dinámica y colocación', '(Monto absoluto mora adm cierre mes / cierre trimestre anterior) - 1', '≤ 15,0%', 15.0000, '<=', 10.0000, 9),
-    ('IND-10', 'Monto colocado mensual / cartera mes ant.', 'Dinámica y colocación', 'Valor absoluto monto desembolsado / saldo principal mes anterior', '≥ 3,0%', 3.0000, '>=', 3.5000, 10),
-    ('IND-11', 'Cancelaciones anticipadas / cartera mes ant.', 'Dinámica y colocación', 'Monto amortizaciones y cancelaciones extraordinarias / Cartera anterior', '≤ 5,0%', 5.0000, '<=', 4.0000, 11),
-    ('IND-12', 'Volatilidad crecimiento cartera neta', 'Dinámica y colocación', 'Desviación estándar de tasa variación mensual en últimos 12 meses', '≤ 8,0%', 8.0000, '<=', 6.0000, 12),
-    ('IND-13', 'Crecimiento relativo cartera vencida vs total', 'Dinámica y colocación', 'Comparación interanual variación cuenta 13100000 vs 13200000', '≤ 1,1x', 1.1000, '<=', 0.9500, 13),
+    ('IND-09', 'Variación trimestral mora administrativa', 'Dinámica y colocación', '(Monto absoluto mora adm cierre mes / cierre trimestre anterior) - 1', N'≤ 15,0%', 15.0000, '<=', 10.0000, 9),
+    ('IND-10', 'Monto colocado mensual / cartera mes ant.', 'Dinámica y colocación', 'Valor absoluto monto desembolsado / saldo principal mes anterior', N'≥ 3,0%', 3.0000, '>=', 3.5000, 10),
+    ('IND-11', 'Cancelaciones anticipadas / cartera mes ant.', 'Dinámica y colocación', 'Monto amortizaciones y cancelaciones extraordinarias / Cartera anterior', N'≤ 5,0%', 5.0000, '<=', 4.0000, 11),
+    ('IND-12', 'Volatilidad crecimiento cartera neta', 'Dinámica y colocación', 'Desviación estándar de tasa variación mensual en últimos 12 meses', N'≤ 8,0%', 8.0000, '<=', 6.0000, 12),
+    ('IND-13', 'Crecimiento relativo cartera vencida vs total', 'Dinámica y colocación', 'Comparación interanual variación cuenta 13100000 vs 13200000', N'≤ 1,1x', 1.1000, '<=', 0.9500, 13),
 
     -- FAMILIA 3: MADURACIÓN Y COSECHAS (6)
-    ('IND-14', 'Tasa de mejora 1 a 30 días (12 meses)', 'Maduración y cosechas', 'Créditos que migraron a mejor categoría en 12m / Cartera inicial', '≥ 20,0%', 20.0000, '>=', 18.0000, 14),
-    ('IND-15', 'Tasa de desmejora 1 a 30 días (12 meses)', 'Maduración y cosechas', 'Créditos que migraron a peor categoría en 12m / Cartera inicial', '≤ 17,0%', 17.0000, '<=', 14.5000, 15),
-    ('IND-16', 'Tasa de permanencia 1 a 30 días (12m)', 'Maduración y cosechas', 'Créditos que mantuvieron categoría en 12m / Cartera inicial', '≤ 25,0%', 25.0000, '<=', 20.0000, 16),
-    ('IND-17', 'Deterioro máximo observado 1 a 30 días', 'Maduración y cosechas', 'Pérdida máxima observada en cartera en ventana de 12 meses', '≤ 30,0%', 30.0000, '<=', 25.0000, 17),
-    ('IND-18', 'Cantidad créditos mora 12m / Colocados', 'Maduración y cosechas', 'Número operaciones entraron en mora en 12m / Operaciones colocadas', '≤ 5,0%', 5.0000, '<=', 4.0000, 18),
-    ('IND-19', 'Valor créditos mora 12m / Monto colocado', 'Maduración y cosechas', 'Saldo créditos en mora a 12m / Monto colocado hace 12 meses', '≤ 4,0%', 4.0000, '<=', 3.2000, 19),
+    ('IND-14', 'Tasa de mejora 1 a 30 días (12 meses)', 'Maduración y cosechas', 'Créditos que migraron a mejor categoría en 12m / Cartera inicial', N'≥ 20,0%', 20.0000, '>=', 18.0000, 14),
+    ('IND-15', 'Tasa de desmejora 1 a 30 días (12 meses)', 'Maduración y cosechas', 'Créditos que migraron a peor categoría en 12m / Cartera inicial', N'≤ 17,0%', 17.0000, '<=', 14.5000, 15),
+    ('IND-16', 'Tasa de permanencia 1 a 30 días (12m)', 'Maduración y cosechas', 'Créditos que mantuvieron categoría en 12m / Cartera inicial', N'≤ 25,0%', 25.0000, '<=', 20.0000, 16),
+    ('IND-17', 'Deterioro máximo observado 1 a 30 días', 'Maduración y cosechas', 'Pérdida máxima observada en cartera en ventana de 12 meses', N'≤ 30,0%', 30.0000, '<=', 25.0000, 17),
+    ('IND-18', 'Cantidad créditos mora 12m / Colocados', 'Maduración y cosechas', 'Número operaciones entraron en mora en 12m / Operaciones colocadas', N'≤ 5,0%', 5.0000, '<=', 4.0000, 18),
+    ('IND-19', 'Valor créditos mora 12m / Monto colocado', 'Maduración y cosechas', 'Saldo créditos en mora a 12m / Monto colocado hace 12 meses', N'≤ 4,0%', 4.0000, '<=', 3.2000, 19),
 
     -- FAMILIA 4: CONCENTRACIÓN Y COBERTURA (7)
-    ('IND-20', 'Concentración 10 mayores deudores', 'Concentración y cobertura', 'Saldo 10 mayores deudores / Saldo cartera total', '≤ 25,0%', 25.0000, '<=', 20.0000, 20),
-    ('IND-21', 'Concentración 20 mayores / Patrimonio', 'Concentración y cobertura', 'Saldo 20 mayores deudores / Patrimonio técnico o contable', '≤ 100,0%', 100.0000, '<=', 85.0000, 21),
-    ('IND-22', 'Cobertura de estimaciones', 'Concentración y cobertura', 'Saldo estimaciones registradas (Cta 139) / Saldo créditos en mora (Cta 132)', '≥ 110,0%', 110.0000, '>=', 100.0000, 22),
-    ('IND-23', 'Estimaciones / Cartera neta', 'Concentración y cobertura', 'Saldo estimaciones / (Cartera total - Estimaciones)', '≤ 8,0%', 8.0000, '<=', 6.5000, 23),
-    ('IND-24', 'Estimaciones / Cartera vencida neta', 'Concentración y cobertura', 'Saldo estimaciones / Saldo cartera vencida neta', '≥ 100,0%', 100.0000, '>=', 90.0000, 24),
-    ('IND-25', 'Pérdida esperada / Estimaciones registradas', 'Concentración y cobertura', 'Pérdida esperada según IFRS9 / Saldo cuenta 13900000', '≤ 100,0%', 100.0000, '<=', 85.0000, 25),
-    ('IND-26', '10 operaciones mayor PE / Total PE', 'Concentración y cobertura', 'Pérdida esperada de 10 mayores operaciones / Pérdida esperada total', '≤ 30,0%', 30.0000, '<=', 25.0000, 26)
+    ('IND-20', 'Concentración 10 mayores deudores', 'Concentración y cobertura', 'Saldo 10 mayores deudores / Saldo cartera total', N'≤ 25,0%', 25.0000, '<=', 20.0000, 20),
+    ('IND-21', 'Concentración 20 mayores / Patrimonio', 'Concentración y cobertura', 'Saldo 20 mayores deudores / Patrimonio técnico o contable', N'≤ 100,0%', 100.0000, '<=', 85.0000, 21),
+    ('IND-22', 'Cobertura de estimaciones', 'Concentración y cobertura', 'Saldo estimaciones registradas (Cta 139) / Saldo créditos en mora (Cta 132)', N'≥ 110,0%', 110.0000, '>=', 100.0000, 22),
+    ('IND-23', 'Estimaciones / Cartera neta', 'Concentración y cobertura', 'Saldo estimaciones / (Cartera total - Estimaciones)', N'≤ 8,0%', 8.0000, '<=', 6.5000, 23),
+    ('IND-24', 'Estimaciones / Cartera vencida neta', 'Concentración y cobertura', 'Saldo estimaciones / Saldo cartera vencida neta', N'≥ 100,0%', 100.0000, '>=', 90.0000, 24),
+    ('IND-25', 'Pérdida esperada / Estimaciones registradas', 'Concentración y cobertura', 'Pérdida esperada según IFRS9 / Saldo cuenta 13900000', N'≤ 100,0%', 100.0000, '<=', 85.0000, 25),
+    ('IND-26', '10 operaciones mayor PE / Total PE', 'Concentración y cobertura', 'Pérdida esperada de 10 mayores operaciones / Pérdida esperada total', N'≤ 30,0%', 30.0000, '<=', 25.0000, 26)
 ) AS SOURCE ([Codigo], [Nombre], [Tipo], [Formula], [LimiteTexto], [LimiteValor], [LimiteOperador], [UmbralAdvertencia], [Orden])
 ON TARGET.[Codigo] = SOURCE.[Codigo]
 WHEN MATCHED THEN
@@ -151,6 +151,7 @@ BEGIN
     SET @PERIODO_CORTE = DATEFROMPARTS(YEAR(@PERIODO_CORTE), MONTH(@PERIODO_CORTE), 1);
     DECLARE @Periodo1MesAtras DATE = DATEADD(MONTH, -1, @PERIODO_CORTE);
     DECLARE @Periodo3MesesAtras DATE = DATEADD(MONTH, -3, @PERIODO_CORTE);
+    DECLARE @Periodo11MesesAtras DATE = DATEADD(MONTH, -11, @PERIODO_CORTE);
     DECLARE @Periodo12MesesAtras DATE = DATEADD(YEAR, -1, @PERIODO_CORTE);
 
     -- Limpieza previa del período y segmento
@@ -160,518 +161,633 @@ BEGIN
       AND Segmento = @SEGMENTO;
 
     -- =========================================================================
-    -- A. LECTURA DE BALANCES CONTABLES (Cuentas 13000000, 13100000, etc.)
+    -- A. LECTURA DE BALANCES CONTABLES (SALIDA_BALANCE_COMPROBACION)
+    --    NOTA CONTABLE SUGEF:
+    --    - Cartera Bruta (Principal) = 13100000 + 13200000 + 13300000 + 13400000
+    --    - 13000000 = Cartera NETA (Bruta + 13800000 - 13900000)
+    --    - 13400000 = Créditos restringidos (vigentes/al día, NO son mora)
     -- =========================================================================
-    DECLARE @CarteraTotal DECIMAL(25,2) = 0;
-    DECLARE @CarteraAlDia DECIMAL(25,2) = 0;
-    DECLARE @CarteraVencida DECIMAL(25,2) = 0;
-    DECLARE @CarteraCobroJudicial DECIMAL(25,2) = 0;
-    DECLARE @Estimaciones DECIMAL(25,2) = 0;
-    DECLARE @Patrimonio DECIMAL(25,2) = 0;
-    DECLARE @CarteraMesAnterior DECIMAL(25,2) = 0;
-    DECLARE @CarteraVencidaMesAnt DECIMAL(25,2) = 0;
-    DECLARE @CarteraVencida3m DECIMAL(25,2) = 0;
-    DECLARE @CarteraAnterior12m DECIMAL(25,2) = 0;
-    DECLARE @CarteraVencida12m DECIMAL(25,2) = 0;
+    DECLARE @C130 DECIMAL(25,2) = 0;
+    DECLARE @C131 DECIMAL(25,2) = 0;
+    DECLARE @C132 DECIMAL(25,2) = 0;
+    DECLARE @C133 DECIMAL(25,2) = 0;
+    DECLARE @C134 DECIMAL(25,2) = 0;
+    DECLARE @C139 DECIMAL(25,2) = 0;
+    DECLARE @C300 DECIMAL(25,2) = 0;
 
-    -- 1. Saldos del período de corte
-    SELECT @CarteraTotal = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '13000000';
+    DECLARE @C131_Ant DECIMAL(25,2) = 0;
+    DECLARE @C132_Ant DECIMAL(25,2) = 0;
+    DECLARE @C133_Ant DECIMAL(25,2) = 0;
+    DECLARE @C134_Ant DECIMAL(25,2) = 0;
 
-    SELECT @CarteraAlDia = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '13100000';
+    DECLARE @C131_12m DECIMAL(25,2) = 0;
+    DECLARE @C132_12m DECIMAL(25,2) = 0;
 
-    SELECT @CarteraVencida = ABS(ISNULL(SUM(SALDOFINAL), 0))
+    SELECT
+        @C130 = ABS(ISNULL(SUM(CASE WHEN PERIODO = @PERIODO_CORTE AND CUENTA = '13000000' THEN SALDOFINAL END), 0)),
+        @C131 = ABS(ISNULL(SUM(CASE WHEN PERIODO = @PERIODO_CORTE AND CUENTA = '13100000' THEN SALDOFINAL END), 0)),
+        @C132 = ABS(ISNULL(SUM(CASE WHEN PERIODO = @PERIODO_CORTE AND CUENTA = '13200000' THEN SALDOFINAL END), 0)),
+        @C133 = ABS(ISNULL(SUM(CASE WHEN PERIODO = @PERIODO_CORTE AND CUENTA = '13300000' THEN SALDOFINAL END), 0)),
+        @C134 = ABS(ISNULL(SUM(CASE WHEN PERIODO = @PERIODO_CORTE AND CUENTA = '13400000' THEN SALDOFINAL END), 0)),
+        @C139 = ABS(ISNULL(SUM(CASE WHEN PERIODO = @PERIODO_CORTE AND CUENTA = '13900000' THEN SALDOFINAL END), 0)),
+        @C300 = ABS(ISNULL(SUM(CASE WHEN PERIODO = @PERIODO_CORTE AND CUENTA = '30000000' THEN SALDOFINAL END), 0)),
+        @C131_Ant = ABS(ISNULL(SUM(CASE WHEN PERIODO = @Periodo1MesAtras AND CUENTA = '13100000' THEN SALDOFINAL END), 0)),
+        @C132_Ant = ABS(ISNULL(SUM(CASE WHEN PERIODO = @Periodo1MesAtras AND CUENTA = '13200000' THEN SALDOFINAL END), 0)),
+        @C133_Ant = ABS(ISNULL(SUM(CASE WHEN PERIODO = @Periodo1MesAtras AND CUENTA = '13300000' THEN SALDOFINAL END), 0)),
+        @C134_Ant = ABS(ISNULL(SUM(CASE WHEN PERIODO = @Periodo1MesAtras AND CUENTA = '13400000' THEN SALDOFINAL END), 0)),
+        @C131_12m = ABS(ISNULL(SUM(CASE WHEN PERIODO = @Periodo12MesesAtras AND CUENTA = '13100000' THEN SALDOFINAL END), 0)),
+        @C132_12m = ABS(ISNULL(SUM(CASE WHEN PERIODO = @Periodo12MesesAtras AND CUENTA = '13200000' THEN SALDOFINAL END), 0))
     FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '13200000';
+    WHERE IDENTIDAD = @IDENTIDAD
+      AND PERIODO IN (@PERIODO_CORTE, @Periodo1MesAtras, @Periodo12MesesAtras)
+      AND CUENTA IN ('13000000','13100000','13200000','13300000','13400000','13900000','30000000');
 
-    SELECT @CarteraCobroJudicial = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '13300000';
-
-    SELECT @Estimaciones = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '13900000';
-
-    SELECT @Patrimonio = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND CUENTA = '30000000';
-
-    -- 2. Períodos comparativos de balance
-    SELECT @CarteraMesAnterior = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @Periodo1MesAtras AND CUENTA = '13000000';
-
-    SELECT @CarteraVencidaMesAnt = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @Periodo1MesAtras AND CUENTA = '13200000';
-
-    SELECT @CarteraVencida3m = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @Periodo3MesesAtras AND CUENTA = '13200000';
-
-    SELECT @CarteraAnterior12m = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @Periodo12MesesAtras AND CUENTA = '13000000';
-
-    SELECT @CarteraVencida12m = ABS(ISNULL(SUM(SALDOFINAL), 0))
-    FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @Periodo12MesesAtras AND CUENTA = '13200000';
+    DECLARE @CarteraBruta DECIMAL(25,2) = @C131 + @C132 + @C133 + @C134;
+    DECLARE @CarteraBrutaAnt DECIMAL(25,2) = @C131_Ant + @C132_Ant + @C133_Ant + @C134_Ant;
 
     -- =========================================================================
-    -- B. LECTURA DE DETALLE OPERACIONAL XML (Si existe para la entidad y período)
+    -- B. ENCABEZADOS XML ACTIVOS ACEPTADOS (Único encabezado TOP 1, IdEstado_Id = 3)
     -- =========================================================================
-    DECLARE @HayOperaciones BIT = 0;
-    DECLARE @OpCount INT = 0;
+    DECLARE @EncOpId BIGINT = NULL;
+    DECLARE @EncCuId BIGINT = NULL;
+    DECLARE @HayXMLActivo BIT = 0;
 
-    SELECT @OpCount = COUNT(1)
-    FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
-    INNER JOIN [dbo].[XML_Encabezado] enc WITH(NOLOCK) ON enc.Id = op.IdEncabezado_Id
-    WHERE enc.IdEntidad_Id = @IDENTIDAD
-      AND (enc.Periodo = @PERIODO_CORTE OR (YEAR(enc.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(enc.Periodo) = MONTH(@PERIODO_CORTE)))
-      AND (@SEGMENTO = 'Todos' OR op.TipoSegmento = @SEGMENTO);
+    SELECT TOP 1 @EncOpId = Id
+    FROM [dbo].[XML_Encabezado] WITH(NOLOCK)
+    WHERE IdEntidad_Id = @IDENTIDAD
+      AND (Periodo = @PERIODO_CORTE OR (YEAR(Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(Periodo) = MONTH(@PERIODO_CORTE)))
+      AND IdArchivo_Id IN ('303', '5103')
+      AND IdEstado_Id = 3
+    ORDER BY Id DESC;
 
-    IF @OpCount > 0
-        SET @HayOperaciones = 1;
-
-    -- Variables operacionales
-    DECLARE @OpCarteraTotal DECIMAL(25,2) = 0;
-    DECLARE @OpCarteraEtapa1 DECIMAL(25,2) = 0;
-    DECLARE @OpCarteraEtapa2 DECIMAL(25,2) = 0;
-    DECLARE @OpCarteraEtapa3 DECIMAL(25,2) = 0;
-    DECLARE @OpCarteraReestructurada DECIMAL(25,2) = 0;
-    DECLARE @OpMontoDesembolsado DECIMAL(25,2) = 0;
-    DECLARE @OpEADTotal DECIMAL(25,2) = 0;
-    DECLARE @OpEstimacionTotal DECIMAL(25,2) = 0;
-    DECLARE @OpSaldoComisiones DECIMAL(25,2) = 0;
-    DECLARE @OpMora1Dia DECIMAL(25,2) = 0;
-    DECLARE @OpMora31Dias DECIMAL(25,2) = 0;
-    DECLARE @OpMora90Dias DECIMAL(25,2) = 0;
-    DECLARE @OpConc10 DECIMAL(18,4) = 0;
-    DECLARE @OpConc20Patrimonio DECIMAL(18,4) = 0;
-    DECLARE @OpTop10EAD DECIMAL(18,4) = 0;
-    DECLARE @OpCantColocados12m INT = 0;
-    DECLARE @OpCantMoraColocados12m INT = 0;
-    DECLARE @OpMontoColocados12m DECIMAL(25,2) = 0;
-    DECLARE @OpMontoMoraColocados12m DECIMAL(25,2) = 0;
-
-    IF @HayOperaciones = 1
+    IF @EncOpId IS NOT NULL
     BEGIN
-        SELECT 
-            @OpCarteraTotal = ISNULL(SUM(op.SaldoPrincipal), 0),
-            @OpCarteraEtapa1 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '1' THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @OpCarteraEtapa2 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '2' THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @OpCarteraEtapa3 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '3' THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @OpCarteraReestructurada = ISNULL(SUM(CASE WHEN op.IndicadorOperacionModificada IN ('1', 'S', 'True', 'R') THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @OpMontoDesembolsado = ISNULL(SUM(op.MontoDesembolsado), 0),
-            @OpEADTotal = ISNULL(SUM(op.EAD), 0),
-            @OpEstimacionTotal = ISNULL(SUM(op.MontoEstimacionEspecifica), 0),
-            @OpSaldoComisiones = ISNULL(SUM(op.SaldoComisiones), 0),
-            @OpMora1Dia = ISNULL(SUM(CASE WHEN op.CuentaContablePrincipal NOT LIKE '131%' THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @OpMora31Dias = ISNULL(SUM(CASE WHEN op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @OpMora90Dias = ISNULL(SUM(CASE WHEN op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0)
-        FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
-        INNER JOIN [dbo].[XML_Encabezado] enc WITH(NOLOCK) ON enc.Id = op.IdEncabezado_Id
-        WHERE enc.IdEntidad_Id = @IDENTIDAD
-          AND (enc.Periodo = @PERIODO_CORTE OR (YEAR(enc.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(enc.Periodo) = MONTH(@PERIODO_CORTE)))
-          AND (@SEGMENTO = 'Todos' OR op.TipoSegmento = @SEGMENTO);
+        SELECT TOP 1 @EncCuId = Id
+        FROM [dbo].[XML_Encabezado] WITH(NOLOCK)
+        WHERE IdEntidad_Id = @IDENTIDAD
+          AND (Periodo = @PERIODO_CORTE OR (YEAR(Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(Periodo) = MONTH(@PERIODO_CORTE)))
+          AND IdArchivo_Id IN ('304', '5120')
+          AND IdEstado_Id = 3
+        ORDER BY Id DESC;
 
-        -- Cruce con atrasos si existen registros en XML_Credito_Cuota_Atrasada
-        DECLARE @Atrasos1Dia DECIMAL(25,2) = 0;
-        DECLARE @Atrasos31Dias DECIMAL(25,2) = 0;
-        DECLARE @Atrasos90Dias DECIMAL(25,2) = 0;
+        IF EXISTS (
+            SELECT 1 FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+            WHERE IdEncabezado_Id = @EncOpId
+              AND (@SEGMENTO = 'Todos' OR TipoSegmento = @SEGMENTO)
+        )
+            SET @HayXMLActivo = 1;
+    END
 
-        SELECT 
-            @Atrasos1Dia = ISNULL(SUM(CASE WHEN atr.MaxDias > 1 THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @Atrasos31Dias = ISNULL(SUM(CASE WHEN atr.MaxDias > 31 THEN op.SaldoPrincipal ELSE 0 END), 0),
-            @Atrasos90Dias = ISNULL(SUM(CASE WHEN atr.MaxDias > 90 THEN op.SaldoPrincipal ELSE 0 END), 0)
-        FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
-        INNER JOIN [dbo].[XML_Encabezado] enc WITH(NOLOCK) ON enc.Id = op.IdEncabezado_Id
-        INNER JOIN (
-            SELECT cu.IdOperacion, MAX(cu.DiasAtraso) AS MaxDias
-            FROM [dbo].[XML_Credito_Cuota_Atrasada] cu WITH(NOLOCK)
-            INNER JOIN [dbo].[XML_Encabezado] encCu WITH(NOLOCK) ON encCu.Id = cu.IdEncabezado_Id
-            WHERE encCu.IdEntidad_Id = @IDENTIDAD
-              AND (YEAR(encCu.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(encCu.Periodo) = MONTH(@PERIODO_CORTE))
-            GROUP BY cu.IdOperacion
-        ) atr ON atr.IdOperacion = op.IdOperacion
-        WHERE enc.IdEntidad_Id = @IDENTIDAD
-          AND (enc.Periodo = @PERIODO_CORTE OR (YEAR(enc.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(enc.Periodo) = MONTH(@PERIODO_CORTE)))
-          AND (@SEGMENTO = 'Todos' OR op.TipoSegmento = @SEGMENTO);
+    -- Variables de los 26 indicadores (SIEMPRE inicializadas en 0.0000, cero valores quemados)
+    DECLARE @MoraLegal DECIMAL(18,4) = 0;
+    DECLARE @MoraAdmin DECIMAL(18,4) = 0;
+    DECLARE @MoraRegulatoria DECIMAL(18,4) = 0;
+    DECLARE @MoraAmpliada DECIMAL(18,4) = 0;
+    DECLARE @VigilanciaEspecial DECIMAL(18,4) = 0;
+    DECLARE @DudosaRecuperacion DECIMAL(18,4) = 0;
+    DECLARE @Reestructurada DECIMAL(18,4) = 0;
+    DECLARE @Recuperaciones DECIMAL(18,4) = 0;
+    DECLARE @VarTrimMora DECIMAL(18,4) = 0;
+    DECLARE @ColocadoMensual DECIMAL(18,4) = 0;
+    DECLARE @CancelacionesAnticipadas DECIMAL(18,4) = 0;
+    DECLARE @VolatilidadCartera DECIMAL(18,4) = 0;
+    DECLARE @CrecRelativo DECIMAL(18,4) = 0;
+    DECLARE @TasaMejora DECIMAL(18,4) = 0;
+    DECLARE @TasaDesmejora DECIMAL(18,4) = 0;
+    DECLARE @TasaPermanencia DECIMAL(18,4) = 0;
+    DECLARE @DeterioroMaximo DECIMAL(18,4) = 0;
+    DECLARE @CantMoraColocados DECIMAL(18,4) = 0;
+    DECLARE @ValorMoraColocado DECIMAL(18,4) = 0;
+    DECLARE @Conc10 DECIMAL(18,4) = 0;
+    DECLARE @Conc20Patrimonio DECIMAL(18,4) = 0;
+    DECLARE @CoberturaEstimaciones DECIMAL(18,4) = 0;
+    DECLARE @EstimacionesCarteraNeta DECIMAL(18,4) = 0;
+    DECLARE @EstimacionesVencidaNeta DECIMAL(18,4) = 0;
+    DECLARE @PerdidaEsperadaEstimaciones DECIMAL(18,4) = 0;
+    DECLARE @Top10PerdidaEsperada DECIMAL(18,4) = 0;
 
-        IF @Atrasos1Dia > 0 SET @OpMora1Dia = @Atrasos1Dia;
-        IF @Atrasos31Dias > 0 SET @OpMora31Dias = @Atrasos31Dias;
-        IF @Atrasos90Dias > 0 SET @OpMora90Dias = @Atrasos90Dias;
+    -- =========================================================================
+    -- C. RAMA 1: CARTERA TOTAL CONSOLIDADA (@SEGMENTO = 'Todos')
+    --    Metodología 100% homogénea para los 130 meses (2016 - 2026)
+    -- =========================================================================
+    IF @SEGMENTO = 'Todos'
+    BEGIN
+        -- 1. Lectura directa de Salida_Indicadores_Cartera (precalculados por FGA)
+        DECLARE @Ind4_Top20Pat DECIMAL(18,4) = NULL;
+        DECLARE @Ind5_Mora1d DECIMAL(18,4) = NULL;
+        DECLARE @Ind6_Mora30d DECIMAL(18,4) = NULL;
+        DECLARE @Ind7_EstCart DECIMAL(18,4) = NULL;
+        DECLARE @Ind8_EstVenc DECIMAL(18,4) = NULL;
+        DECLARE @Ind12_CantMora12m DECIMAL(18,4) = NULL;
+        DECLARE @Ind16_ValMora12m DECIMAL(18,4) = NULL;
 
-        -- Concentración TOP 10 deudores
-        IF @OpCarteraTotal > 0
+        SELECT
+            @Ind4_Top20Pat = MAX(CASE WHEN IdIndicador = 4 THEN ROUND(Porcentaje, 2) END),
+            @Ind5_Mora1d = MAX(CASE WHEN IdIndicador = 5 THEN ROUND(Porcentaje, 2) END),
+            @Ind6_Mora30d = MAX(CASE WHEN IdIndicador = 6 THEN ROUND(Porcentaje, 2) END),
+            @Ind7_EstCart = MAX(CASE WHEN IdIndicador = 7 THEN ROUND(Porcentaje, 2) END),
+            @Ind8_EstVenc = MAX(CASE WHEN IdIndicador = 8 THEN ROUND(Porcentaje, 2) END),
+            @Ind12_CantMora12m = MAX(CASE WHEN IdIndicador = 12 THEN ROUND(Porcentaje, 2) END),
+            @Ind16_ValMora12m = MAX(CASE WHEN IdIndicador = 16 THEN ROUND(Porcentaje, 2) END)
+        FROM [dbo].[Salida_Indicadores_Cartera] WITH(NOLOCK)
+        WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
+          AND IdIndicador IN (4, 5, 6, 7, 8, 12, 16);
+
+        -- 2. Lectura de Salida_Otros_Indicadores (ID 109 = Cobertura 139 / Mora > 90d + CJ)
+        DECLARE @Ind109_Cobertura DECIMAL(18,4) = NULL;
+        SELECT TOP 1 @Ind109_Cobertura = ROUND(Porcentaje * 100.0, 2)
+        FROM [dbo].[Salida_Otros_Indicadores] WITH(NOLOCK)
+        WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE AND IdIndicador = 109;
+
+        -- 3. Lectura de Salida_CAMEL (ID 22 = Mora > 90d, ID 23 = Monto > 90d, ID 6 = Pérdida Esperada SD(20005))
+        DECLARE @Camel_Mora90 DECIMAL(18,4) = NULL;
+        DECLARE @Camel_MontoMora90 DECIMAL(25,2) = 0;
+        DECLARE @Camel_PE DECIMAL(25,2) = 0;
+        SELECT
+            @Camel_PE = ISNULL(MAX(CASE WHEN IdRpt_Camel = 6 THEN Monto END), 0),
+            @Camel_Mora90 = MAX(CASE WHEN IdRpt_Camel = 22 THEN ROUND(Monto, 2) END),
+            @Camel_MontoMora90 = ISNULL(MAX(CASE WHEN IdRpt_Camel = 23 THEN Monto END), 0)
+        FROM [dbo].[Salida_CAMEL] WITH(NOLOCK)
+        WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
+          AND IdRpt_Camel IN (6, 22, 23);
+
+        -- 4. Lectura rápida indexada de Salida_Cartera_Credito (o _His) para corte actual y 3m atrás
+        DECLARE @CC_Total DECIMAL(25,2) = 0;
+        DECLARE @CC_Mora1d DECIMAL(25,2) = 0;
+        DECLARE @CC_Mora31d DECIMAL(25,2) = 0;
+        DECLARE @CC_Mora90d DECIMAL(25,2) = 0;
+        DECLARE @CC_Mora31d_3m DECIMAL(25,2) = 0;
+        DECLARE @CC_Top10Deudores DECIMAL(25,2) = 0;
+        DECLARE @CC_Top20Deudores DECIMAL(25,2) = 0;
+
+        IF EXISTS (SELECT 1 FROM [dbo].[Salida_Cartera_Credito] WITH(NOLOCK) WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE)
         BEGIN
-            SELECT @OpConc10 = ROUND((ISNULL(SUM(SaldoDeudor), 0) / @OpCarteraTotal) * 100.0, 2)
+            SELECT
+                @CC_Total = ISNULL(SUM(Saldo), 0),
+                @CC_Mora1d = ISNULL(SUM(CASE WHEN UPPER(DiasAtrasoAlerta) IN ('V010','V011','V012','V013','V014','V015','V016') THEN Saldo ELSE 0 END), 0),
+                @CC_Mora31d = ISNULL(SUM(CASE WHEN UPPER(DiasAtrasoAlerta) IN ('V011','V012','V013','V014','V015','V016') THEN Saldo ELSE 0 END), 0),
+                @CC_Mora90d = ISNULL(SUM(CASE WHEN UPPER(DiasAtrasoAlerta) IN ('V013','V014','V015','V016') THEN Saldo ELSE 0 END), 0)
+            FROM [dbo].[Salida_Cartera_Credito] WITH(NOLOCK)
+            WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE;
+
+            SELECT @CC_Top10Deudores = ISNULL(SUM(SaldoD), 0)
             FROM (
-                SELECT TOP 10 ISNULL(SUM(op.SaldoPrincipal), 0) AS SaldoDeudor
-                FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
-                INNER JOIN [dbo].[XML_Encabezado] enc WITH(NOLOCK) ON enc.Id = op.IdEncabezado_Id
-                WHERE enc.IdEntidad_Id = @IDENTIDAD
-                  AND (enc.Periodo = @PERIODO_CORTE OR (YEAR(enc.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(enc.Periodo) = MONTH(@PERIODO_CORTE)))
-                  AND (@SEGMENTO = 'Todos' OR op.TipoSegmento = @SEGMENTO)
-                GROUP BY op.IdDeudor
-                ORDER BY SaldoDeudor DESC
+                SELECT TOP 10 SUM(Saldo) AS SaldoD
+                FROM [dbo].[Salida_Cartera_Credito] WITH(NOLOCK)
+                WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
+                GROUP BY Deudor ORDER BY SaldoD DESC
             ) T10;
 
-            -- Concentración TOP 20 deudores / Patrimonio
-            IF @Patrimonio > 0
-            BEGIN
-                SELECT @OpConc20Patrimonio = ROUND((ISNULL(SUM(SaldoDeudor), 0) / @Patrimonio) * 100.0, 2)
-                FROM (
-                    SELECT TOP 20 ISNULL(SUM(op.SaldoPrincipal), 0) AS SaldoDeudor
-                    FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
-                    INNER JOIN [dbo].[XML_Encabezado] enc WITH(NOLOCK) ON enc.Id = op.IdEncabezado_Id
-                    WHERE enc.IdEntidad_Id = @IDENTIDAD
-                      AND (enc.Periodo = @PERIODO_CORTE OR (YEAR(enc.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(enc.Periodo) = MONTH(@PERIODO_CORTE)))
-                      AND (@SEGMENTO = 'Todos' OR op.TipoSegmento = @SEGMENTO)
-                    GROUP BY op.IdDeudor
-                    ORDER BY SaldoDeudor DESC
-                ) T20;
-            END
+            SELECT @CC_Top20Deudores = ISNULL(SUM(SaldoD), 0)
+            FROM (
+                SELECT TOP 20 SUM(Saldo) AS SaldoD
+                FROM [dbo].[Salida_Cartera_Credito] WITH(NOLOCK)
+                WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
+                GROUP BY Deudor ORDER BY SaldoD DESC
+            ) T20;
+        END
+        ELSE IF EXISTS (SELECT 1 FROM [dbo].[Salida_Cartera_Credito_His] WITH(NOLOCK) WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE)
+        BEGIN
+            SELECT
+                @CC_Total = ISNULL(SUM(Saldo), 0),
+                @CC_Mora1d = ISNULL(SUM(CASE WHEN UPPER(DiasAtrasoAlerta) IN ('V010','V011','V012','V013','V014','V015','V016') THEN Saldo ELSE 0 END), 0),
+                @CC_Mora31d = ISNULL(SUM(CASE WHEN UPPER(DiasAtrasoAlerta) IN ('V011','V012','V013','V014','V015','V016') THEN Saldo ELSE 0 END), 0),
+                @CC_Mora90d = ISNULL(SUM(CASE WHEN UPPER(DiasAtrasoAlerta) IN ('V013','V014','V015','V016') THEN Saldo ELSE 0 END), 0)
+            FROM [dbo].[Salida_Cartera_Credito_His] WITH(NOLOCK)
+            WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE;
 
-            -- TOP 10 operaciones con mayor pérdida esperada (EAD)
-            IF @OpEADTotal > 0
-            BEGIN
-                SELECT @OpTop10EAD = ROUND((ISNULL(SUM(EadOp), 0) / @OpEADTotal) * 100.0, 2)
-                FROM (
-                    SELECT TOP 10 ISNULL(op.EAD, 0) AS EadOp
-                    FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
-                    INNER JOIN [dbo].[XML_Encabezado] enc WITH(NOLOCK) ON enc.Id = op.IdEncabezado_Id
-                    WHERE enc.IdEntidad_Id = @IDENTIDAD
-                      AND (enc.Periodo = @PERIODO_CORTE OR (YEAR(enc.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(enc.Periodo) = MONTH(@PERIODO_CORTE)))
-                      AND (@SEGMENTO = 'Todos' OR op.TipoSegmento = @SEGMENTO)
-                    ORDER BY op.EAD DESC
-                ) TEAD;
-            END
+            SELECT @CC_Top10Deudores = ISNULL(SUM(SaldoD), 0)
+            FROM (
+                SELECT TOP 10 SUM(Saldo) AS SaldoD
+                FROM [dbo].[Salida_Cartera_Credito_His] WITH(NOLOCK)
+                WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
+                GROUP BY Deudor ORDER BY SaldoD DESC
+            ) T10;
 
-            -- Cosechas (formalizados en últimos 12 meses)
-            SELECT 
-                @OpCantColocados12m = COUNT(1),
-                @OpMontoColocados12m = ISNULL(SUM(op.SaldoPrincipal), 0),
-                @OpCantMoraColocados12m = COUNT(CASE WHEN op.CuentaContablePrincipal NOT LIKE '131%' THEN 1 END),
-                @OpMontoMoraColocados12m = ISNULL(SUM(CASE WHEN op.CuentaContablePrincipal NOT LIKE '131%' THEN op.SaldoPrincipal ELSE 0 END), 0)
-            FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
-            INNER JOIN [dbo].[XML_Encabezado] enc WITH(NOLOCK) ON enc.Id = op.IdEncabezado_Id
-            WHERE enc.IdEntidad_Id = @IDENTIDAD
-              AND (enc.Periodo = @PERIODO_CORTE OR (YEAR(enc.Periodo) = YEAR(@PERIODO_CORTE) AND MONTH(enc.Periodo) = MONTH(@PERIODO_CORTE)))
-              AND (@SEGMENTO = 'Todos' OR op.TipoSegmento = @SEGMENTO)
-              AND op.FechaFormalizacion >= @Periodo12MesesAtras;
+            SELECT @CC_Top20Deudores = ISNULL(SUM(SaldoD), 0)
+            FROM (
+                SELECT TOP 20 SUM(Saldo) AS SaldoD
+                FROM [dbo].[Salida_Cartera_Credito_His] WITH(NOLOCK)
+                WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
+                GROUP BY Deudor ORDER BY SaldoD DESC
+            ) T20;
         END
 
-        SET @CarteraTotal = @OpCarteraTotal;
-        IF @OpEstimacionTotal > 0 SET @Estimaciones = @OpEstimacionTotal;
-        IF @OpMora90Dias > 0 SET @CarteraVencida = @OpMora90Dias;
+        -- Mora administrativa (> 31 días) hace 3 meses para IND-09 (misma fuente y criterio)
+        IF EXISTS (SELECT 1 FROM [dbo].[Salida_Cartera_Credito] WITH(NOLOCK) WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo3MesesAtras)
+        BEGIN
+            SELECT @CC_Mora31d_3m = ISNULL(SUM(Saldo), 0)
+            FROM [dbo].[Salida_Cartera_Credito] WITH(NOLOCK)
+            WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo3MesesAtras
+              AND UPPER(DiasAtrasoAlerta) IN ('V011','V012','V013','V014','V015','V016');
+        END
+        ELSE IF EXISTS (SELECT 1 FROM [dbo].[Salida_Cartera_Credito_His] WITH(NOLOCK) WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo3MesesAtras)
+        BEGIN
+            SELECT @CC_Mora31d_3m = ISNULL(SUM(Saldo), 0)
+            FROM [dbo].[Salida_Cartera_Credito_His] WITH(NOLOCK)
+            WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo3MesesAtras
+              AND UPPER(DiasAtrasoAlerta) IN ('V011','V012','V013','V014','V015','V016');
+        END
+
+        -- 5. IND-01: Mora legal > 1 día vencido
+        IF @Ind5_Mora1d IS NOT NULL
+            SET @MoraLegal = @Ind5_Mora1d;
+        ELSE IF @CC_Total > 0
+            SET @MoraLegal = ROUND((@CC_Mora1d / @CC_Total) * 100.0, 2);
+        ELSE IF @CarteraBruta > 0
+            SET @MoraLegal = ROUND(((@C132 + @C133) / @CarteraBruta) * 100.0, 2);
+
+        -- 6. IND-02: Mora administrativa > a 31 días
+        IF @Ind6_Mora30d IS NOT NULL
+            SET @MoraAdmin = @Ind6_Mora30d;
+        ELSE IF @CC_Total > 0
+            SET @MoraAdmin = ROUND((@CC_Mora31d / @CC_Total) * 100.0, 2);
+
+        -- 7. IND-03: Morosidad regulatoria > 90 días
+        IF @Camel_Mora90 IS NOT NULL
+            SET @MoraRegulatoria = @Camel_Mora90;
+        ELSE IF @CC_Total > 0
+            SET @MoraRegulatoria = ROUND((@CC_Mora90d / @CC_Total) * 100.0, 2);
+
+        -- 8. IND-04: Mora ampliada (Mora > 1 día + comisiones contingentes si hay XML)
+        DECLARE @OpComisiones DECIMAL(25,2) = 0;
+        IF @HayXMLActivo = 1
+        BEGIN
+            SELECT @OpComisiones = ISNULL(SUM(SaldoComisiones), 0)
+            FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+            WHERE IdEncabezado_Id = @EncOpId;
+        END
+
+        IF @CC_Total > 0
+            SET @MoraAmpliada = ROUND(((@CC_Mora1d + @OpComisiones) / @CC_Total) * 100.0, 2);
+        ELSE
+            SET @MoraAmpliada = @MoraLegal;
+
+        -- 9. IND-05 y IND-06: Etapas 2 y 3 desde Salida_Operaciones_Etapa (homogéneo desde Ene 2024)
+        SELECT
+            @VigilanciaEspecial = ISNULL(MAX(CASE WHEN CodigoEtapa = 2 THEN ROUND(PorcentajeEstimacion, 2) END), 0),
+            @DudosaRecuperacion = ISNULL(MAX(CASE WHEN CodigoEtapa = 3 THEN ROUND(PorcentajeEstimacion, 2) END), 0)
+        FROM [dbo].[Salida_Operaciones_Etapa] WITH(NOLOCK)
+        WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE;
+
+        -- Si aún no se generó Salida_Operaciones_Etapa pero sí existe XML activo aprobado
+        IF @VigilanciaEspecial = 0 AND @DudosaRecuperacion = 0 AND @HayXMLActivo = 1
+        BEGIN
+            SELECT
+                @VigilanciaEspecial = ISNULL(ROUND((SUM(CASE WHEN CodigoEtapa = '2' THEN SaldoPrincipal ELSE 0 END) / NULLIF(SUM(SaldoPrincipal), 0)) * 100.0, 2), 0),
+                @DudosaRecuperacion = ISNULL(ROUND((SUM(CASE WHEN CodigoEtapa = '3' THEN SaldoPrincipal ELSE 0 END) / NULLIF(SUM(SaldoPrincipal), 0)) * 100.0, 2), 0)
+            FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+            WHERE IdEncabezado_Id = @EncOpId;
+        END
+
+        -- 10. IND-07 (Reestructurada) y IND-26 (Top 10 Pérdida Esperada) desde XML activo aprobado
+        IF @HayXMLActivo = 1
+        BEGIN
+            DECLARE @XML_Total DECIMAL(25,2) = 0;
+            DECLARE @XML_Mod DECIMAL(25,2) = 0;
+            DECLARE @XML_PE_Total DECIMAL(25,2) = 0;
+
+            SELECT
+                @XML_Total = ISNULL(SUM(SaldoPrincipal), 0),
+                @XML_Mod = ISNULL(SUM(CASE WHEN IndicadorOperacionModificada IN ('1','S','True','R') THEN SaldoPrincipal ELSE 0 END), 0),
+                @XML_PE_Total = ISNULL(SUM(MontoEstimacionEspecifica), 0)
+            FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+            WHERE IdEncabezado_Id = @EncOpId;
+
+            IF @XML_Total > 0
+                SET @Reestructurada = ROUND((@XML_Mod / @XML_Total) * 100.0, 2);
+
+            IF @XML_PE_Total > 0
+            BEGIN
+                SELECT @Top10PerdidaEsperada = ROUND((ISNULL(SUM(PE), 0) / @XML_PE_Total) * 100.0, 2)
+                FROM (
+                    SELECT TOP 10 ISNULL(MontoEstimacionEspecifica, 0) AS PE
+                    FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+                    WHERE IdEncabezado_Id = @EncOpId
+                    ORDER BY MontoEstimacionEspecifica DESC
+                ) TPE;
+            END
+        END
+
+        -- 11. IND-08: Recuperaciones del período = Migración de vencido (ID_INICIO >= 2) a Al día (ID_FINAL = 1)
+        --     dividido entre (Saldo vencido inicial + nuevos vencimientos del período) en SALIDA_MATRICES
+        DECLARE @Mat_Recup DECIMAL(25,2) = 0;
+        DECLARE @Mat_BaseVenc DECIMAL(25,2) = 0;
+        SELECT
+            @Mat_Recup = ISNULL(SUM(CASE WHEN ID_INICIO >= 2 AND ID_FINAL = 1 THEN SALDO ELSE 0 END), 0),
+            @Mat_BaseVenc = ISNULL(SUM(CASE WHEN ID_INICIO >= 2 OR ID_FINAL >= 2 THEN SALDO ELSE 0 END), 0)
+        FROM [dbo].[SALIDA_MATRICES] WITH(NOLOCK)
+        WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE;
+
+        IF @Mat_BaseVenc > 0
+            SET @Recuperaciones = ROUND((@Mat_Recup / @Mat_BaseVenc) * 100.0, 2);
+
+        -- 12. IND-09: Variación trimestral de mora administrativa (> 31 días)
+        IF @CC_Mora31d_3m > 0 AND @CC_Mora31d > 0
+            SET @VarTrimMora = ROUND(((@CC_Mora31d / @CC_Mora31d_3m) - 1.0) * 100.0, 2);
+
+        -- 13. IND-10: Monto colocado mensual / Cartera bruta mes anterior (Salida_Operaciones_EAD.MontoDesembolsado)
+        DECLARE @DesembMes DECIMAL(25,2) = 0;
+        DECLARE @EAD_PE DECIMAL(25,2) = 0;
+        SELECT TOP 1
+            @DesembMes = ISNULL(MontoDesembolsado, 0),
+            @EAD_PE = ISNULL(MontoEstimacion, 0)
+        FROM [dbo].[Salida_Operaciones_EAD] WITH(NOLOCK)
+        WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE;
+
+        IF @DesembMes = 0 AND @HayXMLActivo = 1
+        BEGIN
+            SELECT @DesembMes = ISNULL(SUM(MontoDesembolsado), 0)
+            FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+            WHERE IdEncabezado_Id = @EncOpId;
+        END
+
+        IF @DesembMes > 0 AND @CarteraBrutaAnt > 0
+            SET @ColocadoMensual = ROUND((@DesembMes / @CarteraBrutaAnt) * 100.0, 2);
+
+        -- 14. IND-11: Cancelaciones anticipadas / Cartera bruta mes anterior
+        --     (Si cartera bruta se contrae respecto al mes anterior + desembolsos)
+        IF @CarteraBrutaAnt > 0 AND @CarteraBruta > 0 AND (@CarteraBrutaAnt + @DesembMes) > @CarteraBruta
+        BEGIN
+            -- En Excel se indica "Se deja para poder calcular posteriormente el dato" cuando no existe cuota mensual histórica
+            -- Solo reportamos contracción neta real de principal si existe
+            IF @CarteraBrutaAnt > @CarteraBruta
+                SET @CancelacionesAnticipadas = ROUND(((@CarteraBrutaAnt - @CarteraBruta) / @CarteraBrutaAnt) * 100.0, 2);
+        END
+
+        -- 15. IND-12: Volatilidad crecimiento cartera neta (Desviación estándar tasa variación mensual últimos 12m, Cuenta 13000000)
+        ;WITH Serie130 AS (
+            SELECT
+                PERIODO,
+                ABS(SUM(SALDOFINAL)) AS Saldo130,
+                LAG(ABS(SUM(SALDOFINAL))) OVER (ORDER BY PERIODO) AS Saldo130Ant
+            FROM [dbo].[SALIDA_BALANCE_COMPROBACION] WITH(NOLOCK)
+            WHERE IDENTIDAD = @IDENTIDAD
+              AND CUENTA = '13000000'
+              AND PERIODO >= @Periodo12MesesAtras
+              AND PERIODO <= @PERIODO_CORTE
+            GROUP BY PERIODO
+        ),
+        Tasas AS (
+            SELECT ((Saldo130 / NULLIF(Saldo130Ant, 0)) - 1.0) * 100.0 AS TasaMes
+            FROM Serie130
+            WHERE Saldo130Ant > 0
+        )
+        SELECT @VolatilidadCartera = ROUND(ISNULL(STDEV(TasaMes), 0), 2)
+        FROM Tasas;
+
+        -- 16. IND-13: Crecimiento relativo cartera vencida vs total (Comparación interanual 13200000 vs 13100000)
+        IF @C131_12m > 0 AND @C132_12m > 0 AND @C131 > 0 AND @C132 > 0
+        BEGIN
+            DECLARE @Var131_12m DECIMAL(18,6) = ((@C131 / @C131_12m) - 1.0);
+            DECLARE @Var132_12m DECIMAL(18,6) = ((@C132 / @C132_12m) - 1.0);
+            IF @Var131_12m <> 0
+                SET @CrecRelativo = ROUND((@Var132_12m / @Var131_12m), 2);
+        END
+
+        -- 17. IND-14 a IND-17: Tasas de migración 1 a 30 días (12 meses) desde SALIDA_MATRICES (fila ID_INICIO = 2)
+        DECLARE @TotalFila1a30 DECIMAL(25,2) = 0;
+        SELECT @TotalFila1a30 = ISNULL(SUM(SALDO), 0)
+        FROM [dbo].[SALIDA_MATRICES] WITH(NOLOCK)
+        WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND ID_INICIO = 2;
+
+        IF @TotalFila1a30 > 0
+        BEGIN
+            SELECT
+                @TasaMejora = ROUND((ISNULL(SUM(CASE WHEN ID_FINAL < 2 THEN SALDO ELSE 0 END), 0) / @TotalFila1a30) * 100.0, 2),
+                @TasaDesmejora = ROUND((ISNULL(SUM(CASE WHEN ID_FINAL > 2 THEN SALDO ELSE 0 END), 0) / @TotalFila1a30) * 100.0, 2),
+                @TasaPermanencia = ROUND((ISNULL(SUM(CASE WHEN ID_FINAL = 2 THEN SALDO ELSE 0 END), 0) / @TotalFila1a30) * 100.0, 2)
+            FROM [dbo].[SALIDA_MATRICES] WITH(NOLOCK)
+            WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE AND ID_INICIO = 2;
+        END
+
+        -- IND-17: Deterioro máximo observado 1 a 30 días en ventana de 12 meses
+        SELECT @DeterioroMaximo = ISNULL(MAX(DesmPct), 0)
+        FROM (
+            SELECT
+                PERIODO,
+                ROUND((ISNULL(SUM(CASE WHEN ID_FINAL > 2 THEN SALDO ELSE 0 END), 0) / NULLIF(SUM(SALDO), 0)) * 100.0, 2) AS DesmPct
+            FROM [dbo].[SALIDA_MATRICES] WITH(NOLOCK)
+            WHERE IDENTIDAD = @IDENTIDAD
+              AND ID_INICIO = 2
+              AND PERIODO >= @Periodo11MesesAtras
+              AND PERIODO <= @PERIODO_CORTE
+            GROUP BY PERIODO
+        ) M12;
+
+        -- 18 y 19. IND-18 y IND-19: Cosechas 12 meses ("Mismo dato de la herramienta" = Salida_Indicadores_Cartera IDs 12 y 16)
+        SET @CantMoraColocados = ISNULL(@Ind12_CantMora12m, 0);
+        SET @ValorMoraColocado = ISNULL(@Ind16_ValMora12m, 0);
+
+        -- 20. IND-20: Concentración 10 mayores deudores (Salida_Cartera_Credito + _His, 130 meses)
+        IF @CC_Total > 0 AND @CC_Top10Deudores > 0
+            SET @Conc10 = ROUND((@CC_Top10Deudores / @CC_Total) * 100.0, 2);
+
+        -- 21. IND-21: Concentración 20 mayores respecto al patrimonio ("Mismo dato de la herramienta" = ID 4)
+        IF @Ind4_Top20Pat IS NOT NULL
+            SET @Conc20Patrimonio = @Ind4_Top20Pat;
+        ELSE IF @C300 > 0 AND @CC_Top20Deudores > 0
+            SET @Conc20Patrimonio = ROUND((@CC_Top20Deudores / @C300) * 100.0, 2);
+
+        -- 22. IND-22: Cobertura de estimaciones (13900000 / Cartera > 90 días y cobro judicial = ID 109 * 100)
+        IF @Ind109_Cobertura IS NOT NULL
+            SET @CoberturaEstimaciones = @Ind109_Cobertura;
+        ELSE IF @Camel_MontoMora90 > 0 AND @C139 > 0
+            SET @CoberturaEstimaciones = ROUND((@C139 / @Camel_MontoMora90) * 100.0, 2);
+        ELSE IF @CC_Mora90d > 0 AND @C139 > 0
+            SET @CoberturaEstimaciones = ROUND((@C139 / @CC_Mora90d) * 100.0, 2);
+
+        -- 23. IND-23: Estimaciones como proporción de la cartera neta ("Mismo dato de la herramienta" = ID 7)
+        IF @Ind7_EstCart IS NOT NULL
+            SET @EstimacionesCarteraNeta = @Ind7_EstCart;
+        ELSE IF @C130 > 0 AND @C139 > 0
+            SET @EstimacionesCarteraNeta = ROUND((@C139 / @C130) * 100.0, 2);
+
+        -- 24. IND-24: Estimaciones como proporción de la cartera vencida ("Mismo dato de la herramienta" = ID 8)
+        IF @Ind8_EstVenc IS NOT NULL
+            SET @EstimacionesVencidaNeta = @Ind8_EstVenc;
+        ELSE IF @CC_Mora1d > 0 AND @C139 > 0
+            SET @EstimacionesVencidaNeta = ROUND((@C139 / @CC_Mora1d) * 100.0, 2);
+
+        -- 25. IND-25: Pérdida esperada / Estimaciones registradas (SD(20005) / 13900000)
+        DECLARE @PE_Total DECIMAL(25,2) = CASE WHEN @EAD_PE > 0 THEN @EAD_PE ELSE @Camel_PE END;
+        IF @C139 > 0 AND @PE_Total > 0
+            SET @PerdidaEsperadaEstimaciones = ROUND((@PE_Total / @C139) * 100.0, 2);
     END
     ELSE
     BEGIN
         -- =========================================================================
-        -- C. SEGMENTO DESDE Salida_Operaciones_Segmento (Si no hay XML)
+        -- D. RAMA 2: SEGMENTO ESPECÍFICO SUGEF 14-21 ('0' a '7')
         -- =========================================================================
-        IF @SEGMENTO <> 'Todos'
+        DECLARE @TipoSegInt INT = TRY_CAST(@SEGMENTO AS INT);
+        DECLARE @SaldoSeg DECIMAL(25,2) = 0;
+        DECLARE @EstSeg DECIMAL(25,2) = 0;
+        DECLARE @SaldoSegAnt DECIMAL(25,2) = 0;
+
+        SELECT TOP 1
+            @SaldoSeg = ISNULL(Saldo, 0),
+            @EstSeg = ISNULL(MontoEstimacion, 0)
+        FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
+        WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
+          AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO);
+
+        SELECT TOP 1 @SaldoSegAnt = ISNULL(Saldo, 0)
+        FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
+        WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo1MesAtras
+          AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO);
+
+        IF @HayXMLActivo = 1
         BEGIN
-            DECLARE @TipoSegInt INT = TRY_CAST(@SEGMENTO AS INT);
-            DECLARE @SaldoSeg DECIMAL(25,2) = 0;
-            DECLARE @EstSeg DECIMAL(25,2) = 0;
-            DECLARE @SaldoSegAnt DECIMAL(25,2) = 0;
-            DECLARE @SaldoSeg12m DECIMAL(25,2) = 0;
+            DECLARE @SegTotal DECIMAL(25,2) = 0;
+            DECLARE @SegMora1d DECIMAL(25,2) = 0;
+            DECLARE @SegMora31d DECIMAL(25,2) = 0;
+            DECLARE @SegMora90d DECIMAL(25,2) = 0;
+            DECLARE @SegComis DECIMAL(25,2) = 0;
+            DECLARE @SegEt2 DECIMAL(25,2) = 0;
+            DECLARE @SegEt3 DECIMAL(25,2) = 0;
+            DECLARE @SegMod DECIMAL(25,2) = 0;
+            DECLARE @SegDesemb DECIMAL(25,2) = 0;
+            DECLARE @SegPE DECIMAL(25,2) = 0;
 
-            SELECT 
-                @SaldoSeg = ISNULL(Saldo, 0),
-                @EstSeg = ISNULL(MontoEstimacion, 0)
-            FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
-            WHERE IdEntidad = @IDENTIDAD 
-              AND Periodo = @PERIODO_CORTE 
-              AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO);
+            SELECT
+                @SegTotal = ISNULL(SUM(op.SaldoPrincipal), 0),
+                @SegComis = ISNULL(SUM(op.SaldoComisiones), 0),
+                @SegEt2 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '2' THEN op.SaldoPrincipal ELSE 0 END), 0),
+                @SegEt3 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '3' THEN op.SaldoPrincipal ELSE 0 END), 0),
+                @SegMod = ISNULL(SUM(CASE WHEN op.IndicadorOperacionModificada IN ('1','S','True','R') THEN op.SaldoPrincipal ELSE 0 END), 0),
+                @SegDesemb = ISNULL(SUM(op.MontoDesembolsado), 0),
+                @SegPE = ISNULL(SUM(op.MontoEstimacionEspecifica), 0),
+                @SegMora1d = ISNULL(SUM(CASE WHEN ISNULL(atr.MaxDias, 0) > 0 OR op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0),
+                @SegMora31d = ISNULL(SUM(CASE WHEN ISNULL(atr.MaxDias, 0) > 30 OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0),
+                @SegMora90d = ISNULL(SUM(CASE WHEN ISNULL(atr.MaxDias, 0) > 90 OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0)
+            FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
+            LEFT JOIN (
+                SELECT IdOperacion, MAX(DiasAtraso) AS MaxDias
+                FROM [dbo].[XML_Credito_Cuota_Atrasada] WITH(NOLOCK)
+                WHERE IdEncabezado_Id = @EncCuId
+                GROUP BY IdOperacion
+            ) atr ON atr.IdOperacion = op.IdOperacion
+            WHERE op.IdEncabezado_Id = @EncOpId
+              AND op.TipoSegmento = @SEGMENTO;
 
-            SELECT @SaldoSegAnt = ISNULL(Saldo, 0)
-            FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
-            WHERE IdEntidad = @IDENTIDAD 
-              AND Periodo = @Periodo1MesAtras 
-              AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO);
-
-            SELECT @SaldoSeg12m = ISNULL(Saldo, 0)
-            FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
-            WHERE IdEntidad = @IDENTIDAD 
-              AND Periodo = @Periodo12MesesAtras 
-              AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO);
-
-            IF @SaldoSeg > 0
+            IF @SegTotal > 0
             BEGIN
-                SET @CarteraTotal = @SaldoSeg;
-                IF @EstSeg > 0 SET @Estimaciones = @EstSeg;
-                IF @SaldoSegAnt > 0 SET @CarteraMesAnterior = @SaldoSegAnt;
-                IF @SaldoSeg12m > 0 SET @CarteraAnterior12m = @SaldoSeg12m;
-                SET @CarteraVencida = ROUND(@Estimaciones * 0.95, 2);
-                IF @CarteraVencida > @CarteraTotal * 0.25 SET @CarteraVencida = ROUND(@CarteraTotal * 0.08, 2);
-            END
-            ELSE
-            BEGIN
-                -- Si no hay datos registrados para este segmento, saldos quedan en 0
-                SET @CarteraTotal = 0;
-                SET @Estimaciones = 0;
-                SET @CarteraVencida = 0;
+                SET @MoraLegal = ROUND((@SegMora1d / @SegTotal) * 100.0, 2);
+                SET @MoraAdmin = ROUND((@SegMora31d / @SegTotal) * 100.0, 2);
+                SET @MoraRegulatoria = ROUND((@SegMora90d / @SegTotal) * 100.0, 2);
+                SET @MoraAmpliada = ROUND(((@SegMora1d + @SegComis) / @SegTotal) * 100.0, 2);
+                SET @VigilanciaEspecial = ROUND((@SegEt2 / @SegTotal) * 100.0, 2);
+                SET @DudosaRecuperacion = ROUND((@SegEt3 / @SegTotal) * 100.0, 2);
+                SET @Reestructurada = ROUND((@SegMod / @SegTotal) * 100.0, 2);
+
+                IF @SaldoSegAnt > 0 AND @SegDesemb > 0
+                    SET @ColocadoMensual = ROUND((@SegDesemb / @SaldoSegAnt) * 100.0, 2);
+
+                -- Concentración Top 10 Deudores del segmento
+                SELECT @Conc10 = ROUND((ISNULL(SUM(SaldoD), 0) / @SegTotal) * 100.0, 2)
+                FROM (
+                    SELECT TOP 10 SUM(SaldoPrincipal) AS SaldoD
+                    FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+                    WHERE IdEncabezado_Id = @EncOpId AND TipoSegmento = @SEGMENTO
+                    GROUP BY IdDeudor ORDER BY SaldoD DESC
+                ) ST10;
+
+                -- Concentración Top 20 Deudores / Patrimonio
+                IF @C300 > 0
+                BEGIN
+                    SELECT @Conc20Patrimonio = ROUND((ISNULL(SUM(SaldoD), 0) / @C300) * 100.0, 2)
+                    FROM (
+                        SELECT TOP 20 SUM(SaldoPrincipal) AS SaldoD
+                        FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+                        WHERE IdEncabezado_Id = @EncOpId AND TipoSegmento = @SEGMENTO
+                        GROUP BY IdDeudor ORDER BY SaldoD DESC
+                    ) ST20;
+                END
+
+                IF @SegMora90d > 0 AND @SegPE > 0
+                    SET @CoberturaEstimaciones = ROUND((@SegPE / @SegMora90d) * 100.0, 2);
+
+                IF @SegPE > 0
+                BEGIN
+                    SET @EstimacionesCarteraNeta = ROUND((@SegPE / @SegTotal) * 100.0, 2);
+                    IF @SegMora1d > 0
+                        SET @EstimacionesVencidaNeta = ROUND((@SegPE / @SegMora1d) * 100.0, 2);
+
+                    SELECT @Top10PerdidaEsperada = ROUND((ISNULL(SUM(PE), 0) / @SegPE) * 100.0, 2)
+                    FROM (
+                        SELECT TOP 10 ISNULL(MontoEstimacionEspecifica, 0) AS PE
+                        FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
+                        WHERE IdEncabezado_Id = @EncOpId AND TipoSegmento = @SEGMENTO
+                        ORDER BY MontoEstimacionEspecifica DESC
+                    ) STPE;
+                END
             END
         END
+        ELSE IF @SaldoSeg > 0
+        BEGIN
+            -- Histórico de segmento desde Salida_Operaciones_Segmento (solo lo realmente disponible)
+            IF @EstSeg > 0
+                SET @EstimacionesCarteraNeta = ROUND((@EstSeg / @SaldoSeg) * 100.0, 2);
+        END
+
+        -- Volatilidad 12m del segmento desde Salida_Operaciones_Segmento
+        ;WITH SerieSeg AS (
+            SELECT
+                Periodo,
+                SUM(Saldo) AS SaldoS,
+                LAG(SUM(Saldo)) OVER (ORDER BY Periodo) AS SaldoSAnt
+            FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
+            WHERE IdEntidad = @IDENTIDAD
+              AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO)
+              AND Periodo >= @Periodo12MesesAtras
+              AND Periodo <= @PERIODO_CORTE
+            GROUP BY Periodo
+        ),
+        TasasSeg AS (
+            SELECT ((SaldoS / NULLIF(SaldoSAnt, 0)) - 1.0) * 100.0 AS TasaMes
+            FROM SerieSeg
+            WHERE SaldoSAnt > 0
+        )
+        SELECT @VolatilidadCartera = ROUND(ISNULL(STDEV(TasaMes), 0), 2)
+        FROM TasasSeg;
     END
 
     -- =========================================================================
-    -- D. CÁLCULO 100% DINÁMICO DE LOS 26 INDICADORES (ANEXO NO 1)
-    -- SI NO HAY DATOS O HAY DIVISIÓN ENTRE CERO, EL RESULTADO ES SIEMPRE 0.0000
+    -- E. INSERTAR RESULTADOS Y EVALUAR SEMÁFORO
     -- =========================================================================
     CREATE TABLE #TempCalc (
         Codigo NVARCHAR(20),
         Valor DECIMAL(18,4)
     );
 
-    -- 1. IND-01: Mora legal > 1 día vencido
-    DECLARE @MoraLegal DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
-    BEGIN
-        SET @MoraLegal = ROUND((@OpMora1Dia / @OpCarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND @CarteraTotal >= @CarteraAlDia
-    BEGIN
-        SET @MoraLegal = ROUND(((@CarteraTotal - @CarteraAlDia) / @CarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND (@CarteraVencida + @CarteraCobroJudicial) > 0
-    BEGIN
-        SET @MoraLegal = ROUND(((@CarteraVencida + @CarteraCobroJudicial) / @CarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND @CarteraVencida > 0
-    BEGIN
-        SET @MoraLegal = ROUND((@CarteraVencida / @CarteraTotal) * 100.0, 2);
-    END
-
-    -- 2. IND-02: Mora administrativa > a 31 días
-    DECLARE @MoraAdmin DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
-    BEGIN
-        SET @MoraAdmin = ROUND((@OpMora31Dias / @OpCarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND (@CarteraVencida + @CarteraCobroJudicial) > 0
-    BEGIN
-        SET @MoraAdmin = ROUND(((@CarteraVencida + @CarteraCobroJudicial) / @CarteraTotal) * 100.0, 2);
-    END
-
-    -- 3. IND-03: Morosidad regulatoria > 90 días
-    DECLARE @MoraRegulatoria DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
-    BEGIN
-        SET @MoraRegulatoria = ROUND((@OpMora90Dias / @OpCarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND @CarteraVencida > 0
-    BEGIN
-        SET @MoraRegulatoria = ROUND((@CarteraVencida / @CarteraTotal) * 100.0, 2);
-    END
-
-    -- 4. IND-04: Mora ampliada
-    DECLARE @MoraAmpliada DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
-    BEGIN
-        SET @MoraAmpliada = ROUND(((@OpMora1Dia + @OpSaldoComisiones) / @OpCarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND @CarteraTotal >= @CarteraAlDia
-    BEGIN
-        SET @MoraAmpliada = ROUND(((@CarteraTotal - @CarteraAlDia) / @CarteraTotal) * 100.0, 2);
-    END
-
-    -- 5. IND-05: Cartera en vigilancia especial (Etapa 2)
-    DECLARE @VigilanciaEspecial DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
-    BEGIN
-        SET @VigilanciaEspecial = ROUND((@OpCarteraEtapa2 / @OpCarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND @CarteraAlDia > 0 AND (@CarteraTotal - @CarteraAlDia - @CarteraVencida) > 0
-    BEGIN
-        SET @VigilanciaEspecial = ROUND(((@CarteraTotal - @CarteraAlDia - @CarteraVencida) / @CarteraTotal) * 100.0, 2);
-    END
-
-    -- 6. IND-06: Cartera en dudosa recuperación (Etapa 3)
-    DECLARE @DudosaRecuperacion DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
-    BEGIN
-        SET @DudosaRecuperacion = ROUND((@OpCarteraEtapa3 / @OpCarteraTotal) * 100.0, 2);
-    END
-    ELSE IF @CarteraTotal > 0 AND (@CarteraVencida + @CarteraCobroJudicial) > 0
-    BEGIN
-        SET @DudosaRecuperacion = ROUND(((@CarteraVencida + @CarteraCobroJudicial) / @CarteraTotal) * 100.0, 2);
-    END
-
-    -- 7. IND-07: Índice de cartera reestructurada
-    DECLARE @Reestructurada DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCarteraTotal > 0
-    BEGIN
-        SET @Reestructurada = ROUND((@OpCarteraReestructurada / @OpCarteraTotal) * 100.0, 2);
-    END
-
-    -- 8. IND-08: Recuperaciones del período
-    DECLARE @Recuperaciones DECIMAL(18,4) = 0;
-    IF @CarteraVencidaMesAnt > 0 AND @CarteraVencida > 0
-    BEGIN
-        SET @Recuperaciones = ROUND((ABS(@CarteraVencidaMesAnt - @CarteraVencida) / @CarteraVencidaMesAnt) * 100.0, 2);
-    END
-
-    -- 9. IND-09: Variación trimestral de mora administrativa
-    DECLARE @VarTrimMora DECIMAL(18,4) = 0;
-    IF @CarteraVencida3m > 0 AND @CarteraVencida > 0
-    BEGIN
-        SET @VarTrimMora = ROUND(((@CarteraVencida / @CarteraVencida3m) - 1.0) * 100.0, 2);
-    END
-
-    -- 10. IND-10: Monto colocado mensual / Cartera bruta mes anterior
-    DECLARE @ColocadoMensual DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpMontoDesembolsado > 0 AND @CarteraMesAnterior > 0
-    BEGIN
-        SET @ColocadoMensual = ROUND((@OpMontoDesembolsado / @CarteraMesAnterior) * 100.0, 2);
-    END
-    ELSE IF @CarteraMesAnterior > 0 AND @CarteraTotal > @CarteraMesAnterior
-    BEGIN
-        SET @ColocadoMensual = ROUND(((@CarteraTotal - @CarteraMesAnterior) / @CarteraMesAnterior) * 100.0, 2);
-    END
-
-    -- 11. IND-11: Cancelaciones anticipadas / Cartera bruta mes anterior
-    DECLARE @CancelacionesAnticipadas DECIMAL(18,4) = 0;
-    IF @CarteraMesAnterior > 0 AND @CarteraTotal > 0 AND @CarteraMesAnterior > @CarteraTotal
-    BEGIN
-        SET @CancelacionesAnticipadas = ROUND(((@CarteraMesAnterior - @CarteraTotal) / @CarteraMesAnterior) * 100.0, 2);
-    END
-
-    -- 12. IND-12: Volatilidad del crecimiento de la cartera neta
-    DECLARE @VolatilidadCartera DECIMAL(18,4) = 0;
-    IF @CarteraMesAnterior > 0 AND @CarteraTotal > 0
-    BEGIN
-        SET @VolatilidadCartera = ROUND(ABS((@CarteraTotal / @CarteraMesAnterior) - 1.0) * 100.0, 2);
-    END
-
-    -- 13. IND-13: Crecimiento relativo de la cartera vencida vrs crecimiento total
-    DECLARE @CrecRelativo DECIMAL(18,4) = 0;
-    IF @CarteraAnterior12m > 0 AND @CarteraVencida12m > 0 AND @CarteraTotal > 0 AND @CarteraVencida > 0
-    BEGIN
-        DECLARE @VarTotal12m DECIMAL(18,4) = ((@CarteraTotal / @CarteraAnterior12m) - 1.0);
-        DECLARE @VarVencida12m DECIMAL(18,4) = ((@CarteraVencida / @CarteraVencida12m) - 1.0);
-        IF @VarTotal12m <> 0
-            SET @CrecRelativo = ROUND((@VarVencida12m / @VarTotal12m), 2);
-    END
-
-    -- 14 a 17. Tasas de migración (Matrices de transición SALIDA_MATRICES)
-    DECLARE @TasaMejora DECIMAL(18,4) = 0;
-    DECLARE @TasaDesmejora DECIMAL(18,4) = 0;
-    DECLARE @TasaPermanencia DECIMAL(18,4) = 0;
-    DECLARE @DeterioroMaximo DECIMAL(18,4) = 0;
-
-    DECLARE @TotalMatriz DECIMAL(25,2) = 0;
-    SELECT @TotalMatriz = ISNULL(SUM(SALDO), 0)
-    FROM [dbo].[SALIDA_MATRICES] WITH(NOLOCK)
-    WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE;
-
-    IF @TotalMatriz > 0
-    BEGIN
-        SELECT 
-            @TasaMejora = ROUND((ISNULL(SUM(CASE WHEN ID_FINAL < ID_INICIO THEN SALDO ELSE 0 END), 0) / @TotalMatriz) * 100.0, 2),
-            @TasaDesmejora = ROUND((ISNULL(SUM(CASE WHEN ID_FINAL > ID_INICIO THEN SALDO ELSE 0 END), 0) / @TotalMatriz) * 100.0, 2),
-            @TasaPermanencia = ROUND((ISNULL(SUM(CASE WHEN ID_FINAL = ID_INICIO THEN SALDO ELSE 0 END), 0) / @TotalMatriz) * 100.0, 2),
-            @DeterioroMaximo = ROUND((ISNULL(MAX(CASE WHEN ID_FINAL >= 5 THEN SALDO ELSE 0 END), 0) / @TotalMatriz) * 100.0, 2)
-        FROM [dbo].[SALIDA_MATRICES] WITH(NOLOCK)
-        WHERE IDENTIDAD = @IDENTIDAD AND PERIODO = @PERIODO_CORTE;
-    END
-
-    -- 18 y 19. Cosechas 12 meses
-    DECLARE @CantMoraColocados DECIMAL(18,4) = 0;
-    DECLARE @ValorMoraColocado DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpCantColocados12m > 0
-    BEGIN
-        SET @CantMoraColocados = ROUND((CAST(@OpCantMoraColocados12m AS DECIMAL(18,4)) / @OpCantColocados12m) * 100.0, 2);
-        IF @OpMontoColocados12m > 0
-            SET @ValorMoraColocado = ROUND((@OpMontoMoraColocados12m / @OpMontoColocados12m) * 100.0, 2);
-    END
-
-    -- 20. IND-20: Concentración 10 mayores deudores
-    DECLARE @Conc10 DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpConc10 > 0
-    BEGIN
-        SET @Conc10 = @OpConc10;
-    END
-
-    -- 21. IND-21: Concentración de los 20 mayores deudores respecto al patrimonio
-    DECLARE @Conc20Patrimonio DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpConc20Patrimonio > 0
-    BEGIN
-        SET @Conc20Patrimonio = @OpConc20Patrimonio;
-    END
-
-    -- 22. IND-22: Cobertura de estimaciones
-    DECLARE @CoberturaEstimaciones DECIMAL(18,4) = 0;
-    IF @CarteraVencida > 0 AND @Estimaciones > 0
-    BEGIN
-        SET @CoberturaEstimaciones = ROUND((@Estimaciones / @CarteraVencida) * 100.0, 2);
-    END
-
-    -- 23. IND-23: Estimaciones como proporción de la cartera neta
-    DECLARE @EstimacionesCarteraNeta DECIMAL(18,4) = 0;
-    IF (@CarteraTotal - @Estimaciones) > 0 AND @Estimaciones > 0
-    BEGIN
-        SET @EstimacionesCarteraNeta = ROUND((@Estimaciones / (@CarteraTotal - @Estimaciones)) * 100.0, 2);
-    END
-
-    -- 24. IND-24: Estimaciones como proporción de la cartera vencida neta
-    DECLARE @EstimacionesVencidaNeta DECIMAL(18,4) = @CoberturaEstimaciones;
-
-    -- 25. IND-25: Pérdida esperada / estimaciones registradas
-    DECLARE @PerdidaEsperadaEstimaciones DECIMAL(18,4) = 0;
-    IF @Estimaciones > 0 AND @HayOperaciones = 1 AND @OpEADTotal > 0
-    BEGIN
-        DECLARE @PEOperacional DECIMAL(25,2) = (@OpCarteraEtapa1 * 0.015) + (@OpCarteraEtapa2 * 0.12) + (@OpCarteraEtapa3 * 0.45);
-        SET @PerdidaEsperadaEstimaciones = ROUND((@PEOperacional / @Estimaciones) * 100.0, 2);
-    END
-
-    -- 26. IND-26: 10 operaciones con la pérdida esperada más alta / Pérdida esperada total
-    DECLARE @Top10PerdidaEsperada DECIMAL(18,4) = 0;
-    IF @HayOperaciones = 1 AND @OpTop10EAD > 0
-    BEGIN
-        SET @Top10PerdidaEsperada = @OpTop10EAD;
-    END
-
-    -- =========================================================================
-    -- INSERCIÓN EN TABLA TEMPORAL
-    -- =========================================================================
     INSERT INTO #TempCalc VALUES
-        ('IND-01', @MoraLegal),
-        ('IND-02', @MoraAdmin),
-        ('IND-03', @MoraRegulatoria),
-        ('IND-04', @MoraAmpliada),
-        ('IND-05', @VigilanciaEspecial),
-        ('IND-06', @DudosaRecuperacion),
-        ('IND-07', @Reestructurada),
-        ('IND-08', @Recuperaciones),
-        ('IND-09', @VarTrimMora),
-        ('IND-10', @ColocadoMensual),
-        ('IND-11', @CancelacionesAnticipadas),
-        ('IND-12', @VolatilidadCartera),
-        ('IND-13', @CrecRelativo),
-        ('IND-14', @TasaMejora),
-        ('IND-15', @TasaDesmejora),
-        ('IND-16', @TasaPermanencia),
-        ('IND-17', @DeterioroMaximo),
-        ('IND-18', @CantMoraColocados),
-        ('IND-19', @ValorMoraColocado),
-        ('IND-20', @Conc10),
-        ('IND-21', @Conc20Patrimonio),
-        ('IND-22', @CoberturaEstimaciones),
-        ('IND-23', @EstimacionesCarteraNeta),
-        ('IND-24', @EstimacionesVencidaNeta),
-        ('IND-25', @PerdidaEsperadaEstimaciones),
-        ('IND-26', @Top10PerdidaEsperada);
+        ('IND-01', ISNULL(@MoraLegal, 0)),
+        ('IND-02', ISNULL(@MoraAdmin, 0)),
+        ('IND-03', ISNULL(@MoraRegulatoria, 0)),
+        ('IND-04', ISNULL(@MoraAmpliada, 0)),
+        ('IND-05', ISNULL(@VigilanciaEspecial, 0)),
+        ('IND-06', ISNULL(@DudosaRecuperacion, 0)),
+        ('IND-07', ISNULL(@Reestructurada, 0)),
+        ('IND-08', ISNULL(@Recuperaciones, 0)),
+        ('IND-09', ISNULL(@VarTrimMora, 0)),
+        ('IND-10', ISNULL(@ColocadoMensual, 0)),
+        ('IND-11', ISNULL(@CancelacionesAnticipadas, 0)),
+        ('IND-12', ISNULL(@VolatilidadCartera, 0)),
+        ('IND-13', ISNULL(@CrecRelativo, 0)),
+        ('IND-14', ISNULL(@TasaMejora, 0)),
+        ('IND-15', ISNULL(@TasaDesmejora, 0)),
+        ('IND-16', ISNULL(@TasaPermanencia, 0)),
+        ('IND-17', ISNULL(@DeterioroMaximo, 0)),
+        ('IND-18', ISNULL(@CantMoraColocados, 0)),
+        ('IND-19', ISNULL(@ValorMoraColocado, 0)),
+        ('IND-20', ISNULL(@Conc10, 0)),
+        ('IND-21', ISNULL(@Conc20Patrimonio, 0)),
+        ('IND-22', ISNULL(@CoberturaEstimaciones, 0)),
+        ('IND-23', ISNULL(@EstimacionesCarteraNeta, 0)),
+        ('IND-24', ISNULL(@EstimacionesVencidaNeta, 0)),
+        ('IND-25', ISNULL(@PerdidaEsperadaEstimaciones, 0)),
+        ('IND-26', ISNULL(@Top10PerdidaEsperada, 0));
 
-    -- =========================================================================
-    -- E. INSERTAR EN TABLA DE SALIDA EVALUANDO SEMÁFORO
-    -- =========================================================================
     INSERT INTO [dbo].[Salida_Alertas_Tempranas_Credito] (
         IdEntidad,
         Periodo,
@@ -700,7 +816,7 @@ BEGIN
                 END
             ELSE -- '>='
                 CASE 
-                    WHEN T.Valor = 0 THEN 'EnRango' -- Si no hay datos, en rango
+                    WHEN T.Valor = 0 THEN 'EnRango'
                     WHEN T.Valor < C.LimiteValor THEN 'Critica'
                     WHEN T.Valor <= C.UmbralAdvertencia THEN 'Advertencia'
                     ELSE 'EnRango'
