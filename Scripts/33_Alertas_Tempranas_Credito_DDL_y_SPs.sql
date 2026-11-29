@@ -153,6 +153,7 @@ BEGIN
     DECLARE @Periodo3MesesAtras DATE = DATEADD(MONTH, -3, @PERIODO_CORTE);
     DECLARE @Periodo11MesesAtras DATE = DATEADD(MONTH, -11, @PERIODO_CORTE);
     DECLARE @Periodo12MesesAtras DATE = DATEADD(YEAR, -1, @PERIODO_CORTE);
+    DECLARE @PeriodoSiguiente DATE = DATEADD(MONTH, 1, @PERIODO_CORTE);
 
     -- Limpieza previa del período y segmento
     DELETE FROM [dbo].[Salida_Alertas_Tempranas_Credito]
@@ -233,7 +234,7 @@ BEGIN
         IF EXISTS (
             SELECT 1 FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
             WHERE IdEncabezado_Id = @EncOpId
-              AND (@SEGMENTO = 'Todos' OR TipoSegmento = @SEGMENTO)
+              AND (@SEGMENTO = 'Todos' OR LTRIM(RTRIM(TipoSegmento)) = @SEGMENTO)
         )
             SET @HayXMLActivo = 1;
     END
@@ -617,17 +618,18 @@ BEGIN
         DECLARE @SaldoSeg DECIMAL(25,2) = 0;
         DECLARE @EstSeg DECIMAL(25,2) = 0;
         DECLARE @SaldoSegAnt DECIMAL(25,2) = 0;
+        DECLARE @SaldoSeg3m DECIMAL(25,2) = 0;
+        DECLARE @SaldoSeg12m DECIMAL(25,2) = 0;
 
-        SELECT TOP 1
-            @SaldoSeg = ISNULL(Saldo, 0),
-            @EstSeg = ISNULL(MontoEstimacion, 0)
+        SELECT
+            @SaldoSeg = ISNULL(MAX(CASE WHEN Periodo = @PERIODO_CORTE THEN Saldo END), 0),
+            @EstSeg = ISNULL(MAX(CASE WHEN Periodo = @PERIODO_CORTE THEN MontoEstimacion END), 0),
+            @SaldoSegAnt = ISNULL(MAX(CASE WHEN Periodo = @Periodo1MesAtras THEN Saldo END), 0),
+            @SaldoSeg3m = ISNULL(MAX(CASE WHEN Periodo = @Periodo3MesesAtras THEN Saldo END), 0),
+            @SaldoSeg12m = ISNULL(MAX(CASE WHEN Periodo = @Periodo12MesesAtras THEN Saldo END), 0)
         FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
-        WHERE IdEntidad = @IDENTIDAD AND Periodo = @PERIODO_CORTE
-          AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO);
-
-        SELECT TOP 1 @SaldoSegAnt = ISNULL(Saldo, 0)
-        FROM [dbo].[Salida_Operaciones_Segmento] WITH(NOLOCK)
-        WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo1MesAtras
+        WHERE IdEntidad = @IDENTIDAD
+          AND Periodo IN (@PERIODO_CORTE, @Periodo1MesAtras, @Periodo3MesesAtras, @Periodo12MesesAtras)
           AND (TipoSegmento = @TipoSegInt OR Nombre = @SEGMENTO);
 
         IF @HayXMLActivo = 1
@@ -641,7 +643,12 @@ BEGIN
             DECLARE @SegEt3 DECIMAL(25,2) = 0;
             DECLARE @SegMod DECIMAL(25,2) = 0;
             DECLARE @SegDesemb DECIMAL(25,2) = 0;
+            DECLARE @SegFormMes DECIMAL(25,2) = 0;
             DECLARE @SegPE DECIMAL(25,2) = 0;
+            DECLARE @SegCantColoc12m INT = 0;
+            DECLARE @SegCantMora12m INT = 0;
+            DECLARE @SegValColoc12m DECIMAL(25,2) = 0;
+            DECLARE @SegValMora12m DECIMAL(25,2) = 0;
 
             SELECT
                 @SegTotal = ISNULL(SUM(op.SaldoPrincipal), 0),
@@ -649,11 +656,16 @@ BEGIN
                 @SegEt2 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '2' THEN op.SaldoPrincipal ELSE 0 END), 0),
                 @SegEt3 = ISNULL(SUM(CASE WHEN op.CodigoEtapa = '3' THEN op.SaldoPrincipal ELSE 0 END), 0),
                 @SegMod = ISNULL(SUM(CASE WHEN op.IndicadorOperacionModificada IN ('1','S','True','R') THEN op.SaldoPrincipal ELSE 0 END), 0),
-                @SegDesemb = ISNULL(SUM(op.MontoDesembolsado), 0),
-                @SegPE = ISNULL(SUM(op.MontoEstimacionEspecifica), 0),
+                @SegDesemb = ISNULL(SUM(ISNULL(op.MontoDesembolsado, 0)), 0),
+                @SegFormMes = ISNULL(SUM(CASE WHEN op.FechaFormalizacion >= @PERIODO_CORTE AND op.FechaFormalizacion < @PeriodoSiguiente THEN ISNULL(op.MontoFormalizadoOperacionCrediticia, 0) ELSE 0 END), 0),
+                @SegPE = ISNULL(SUM(ISNULL(op.MontoEstimacionEspecifica, 0)), 0),
                 @SegMora1d = ISNULL(SUM(CASE WHEN ISNULL(atr.MaxDias, 0) > 0 OR op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0),
                 @SegMora31d = ISNULL(SUM(CASE WHEN ISNULL(atr.MaxDias, 0) > 30 OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0),
-                @SegMora90d = ISNULL(SUM(CASE WHEN ISNULL(atr.MaxDias, 0) > 90 OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0)
+                @SegMora90d = ISNULL(SUM(CASE WHEN ISNULL(atr.MaxDias, 0) > 90 OR op.CuentaContablePrincipal LIKE '133%' THEN op.SaldoPrincipal ELSE 0 END), 0),
+                @SegCantColoc12m = ISNULL(SUM(CASE WHEN op.FechaFormalizacion >= @Periodo11MesesAtras AND op.FechaFormalizacion < @PeriodoSiguiente THEN 1 ELSE 0 END), 0),
+                @SegCantMora12m = ISNULL(SUM(CASE WHEN op.FechaFormalizacion >= @Periodo11MesesAtras AND op.FechaFormalizacion < @PeriodoSiguiente AND (ISNULL(atr.MaxDias, 0) > 0 OR op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%') THEN 1 ELSE 0 END), 0),
+                @SegValColoc12m = ISNULL(SUM(CASE WHEN op.FechaFormalizacion >= @Periodo11MesesAtras AND op.FechaFormalizacion < @PeriodoSiguiente THEN op.SaldoPrincipal ELSE 0 END), 0),
+                @SegValMora12m = ISNULL(SUM(CASE WHEN op.FechaFormalizacion >= @Periodo11MesesAtras AND op.FechaFormalizacion < @PeriodoSiguiente AND (ISNULL(atr.MaxDias, 0) > 0 OR op.CuentaContablePrincipal LIKE '132%' OR op.CuentaContablePrincipal LIKE '133%') THEN op.SaldoPrincipal ELSE 0 END), 0)
             FROM [dbo].[XML_Credito_Operacion_DirInd] op WITH(NOLOCK)
             LEFT JOIN (
                 SELECT IdOperacion, MAX(DiasAtraso) AS MaxDias
@@ -662,7 +674,7 @@ BEGIN
                 GROUP BY IdOperacion
             ) atr ON atr.IdOperacion = op.IdOperacion
             WHERE op.IdEncabezado_Id = @EncOpId
-              AND op.TipoSegmento = @SEGMENTO;
+              AND LTRIM(RTRIM(op.TipoSegmento)) = @SEGMENTO;
 
             IF @SegTotal > 0
             BEGIN
@@ -674,33 +686,74 @@ BEGIN
                 SET @DudosaRecuperacion = ROUND((@SegEt3 / @SegTotal) * 100.0, 2);
                 SET @Reestructurada = ROUND((@SegMod / @SegTotal) * 100.0, 2);
 
-                IF @SaldoSegAnt > 0 AND @SegDesemb > 0
-                    SET @ColocadoMensual = ROUND((@SegDesemb / @SaldoSegAnt) * 100.0, 2);
+                -- IND-09: Variación trimestral mora administrativa del segmento (apoyado en corte 3m atrás ya precalculado)
+                DECLARE @Ind02_3m DECIMAL(18,4) = 0;
+                SELECT TOP 1 @Ind02_3m = ISNULL(Valor, 0)
+                FROM [dbo].[Salida_Alertas_Tempranas_Credito] WITH(NOLOCK)
+                WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo3MesesAtras AND Segmento = @SEGMENTO AND Codigo = 'IND-02';
 
-                -- Concentración Top 10 Deudores del segmento
+                DECLARE @SegMora31d_3m DECIMAL(25,2) = (@Ind02_3m / 100.0) * @SaldoSeg3m;
+                IF @SegMora31d_3m > 0 AND @SegMora31d > 0
+                    SET @VarTrimMora = ROUND(((@SegMora31d / @SegMora31d_3m) - 1.0) * 100.0, 2);
+
+                -- IND-10: Monto colocado mensual / cartera mes anterior (MontoDesembolsado o Formalizado del mes si Desembolsado = 0)
+                DECLARE @SegColocMes DECIMAL(25,2) = CASE WHEN @SegDesemb > 0 THEN @SegDesemb ELSE @SegFormMes END;
+                IF @SaldoSegAnt > 0 AND @SegColocMes > 0
+                    SET @ColocadoMensual = ROUND((@SegColocMes / @SaldoSegAnt) * 100.0, 2);
+
+                -- IND-11: Reducción/Cancelación neta de cartera respecto al mes anterior
+                IF @SaldoSegAnt > 0 AND @SegTotal > 0 AND @SaldoSegAnt > @SegTotal
+                    SET @CancelacionesAnticipadas = ROUND(((@SaldoSegAnt - @SegTotal) / @SaldoSegAnt) * 100.0, 2);
+
+                -- IND-13: Crecimiento relativo cartera vencida vs vigente (interanual 12m del segmento)
+                DECLARE @Ind01_12m DECIMAL(18,4) = 0;
+                SELECT TOP 1 @Ind01_12m = ISNULL(Valor, 0)
+                FROM [dbo].[Salida_Alertas_Tempranas_Credito] WITH(NOLOCK)
+                WHERE IdEntidad = @IDENTIDAD AND Periodo = @Periodo12MesesAtras AND Segmento = @SEGMENTO AND Codigo = 'IND-01';
+
+                DECLARE @SegMora1d_12m DECIMAL(25,2) = (@Ind01_12m / 100.0) * @SaldoSeg12m;
+                DECLARE @SegVig_12m DECIMAL(25,2) = @SaldoSeg12m - @SegMora1d_12m;
+                DECLARE @SegVig_Act DECIMAL(25,2) = @SegTotal - @SegMora1d;
+                IF @SegMora1d_12m > 0 AND @SegVig_12m > 0 AND @SegMora1d > 0 AND @SegVig_Act > 0
+                BEGIN
+                    DECLARE @VarVigSeg FLOAT = (CAST(@SegVig_Act AS FLOAT) / CAST(@SegVig_12m AS FLOAT)) - 1.0;
+                    DECLARE @VarVencSeg FLOAT = (CAST(@SegMora1d AS FLOAT) / CAST(@SegMora1d_12m AS FLOAT)) - 1.0;
+                    IF ABS(@VarVigSeg) >= 0.001
+                        SET @CrecRelativo = CAST(ROUND(@VarVencSeg / @VarVigSeg, 2) AS DECIMAL(18,4));
+                END
+
+                -- IND-18 y IND-19: Cosechas 12 meses del segmento (operaciones formalizadas en últimos 12m)
+                IF @SegCantColoc12m > 0
+                    SET @CantMoraColocados = ROUND((CAST(@SegCantMora12m AS DECIMAL(25,4)) / @SegCantColoc12m) * 100.0, 2);
+                IF @SegValColoc12m > 0
+                    SET @ValorMoraColocado = ROUND((@SegValMora12m / @SegValColoc12m) * 100.0, 2);
+
+                -- IND-20: Concentración Top 10 Deudores del segmento
                 SELECT @Conc10 = ROUND((ISNULL(SUM(SaldoD), 0) / @SegTotal) * 100.0, 2)
                 FROM (
                     SELECT TOP 10 SUM(SaldoPrincipal) AS SaldoD
                     FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
-                    WHERE IdEncabezado_Id = @EncOpId AND TipoSegmento = @SEGMENTO
+                    WHERE IdEncabezado_Id = @EncOpId AND LTRIM(RTRIM(TipoSegmento)) = @SEGMENTO
                     GROUP BY IdDeudor ORDER BY SaldoD DESC
                 ) ST10;
 
-                -- Concentración Top 20 Deudores / Patrimonio
+                -- IND-21: Concentración Top 20 Deudores / Patrimonio
                 IF @C300 > 0
                 BEGIN
                     SELECT @Conc20Patrimonio = ROUND((ISNULL(SUM(SaldoD), 0) / @C300) * 100.0, 2)
                     FROM (
                         SELECT TOP 20 SUM(SaldoPrincipal) AS SaldoD
                         FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
-                        WHERE IdEncabezado_Id = @EncOpId AND TipoSegmento = @SEGMENTO
+                        WHERE IdEncabezado_Id = @EncOpId AND LTRIM(RTRIM(TipoSegmento)) = @SEGMENTO
                         GROUP BY IdDeudor ORDER BY SaldoD DESC
                     ) ST20;
                 END
 
+                -- IND-22: Cobertura de estimaciones
                 IF @SegMora90d > 0 AND @SegPE > 0
                     SET @CoberturaEstimaciones = ROUND((@SegPE / @SegMora90d) * 100.0, 2);
 
+                -- IND-23, IND-24, IND-26: Estimaciones y Top 10 PE del segmento
                 IF @SegPE > 0
                 BEGIN
                     SET @EstimacionesCarteraNeta = ROUND((@SegPE / @SegTotal) * 100.0, 2);
@@ -711,7 +764,7 @@ BEGIN
                     FROM (
                         SELECT TOP 10 ISNULL(MontoEstimacionEspecifica, 0) AS PE
                         FROM [dbo].[XML_Credito_Operacion_DirInd] WITH(NOLOCK)
-                        WHERE IdEncabezado_Id = @EncOpId AND TipoSegmento = @SEGMENTO
+                        WHERE IdEncabezado_Id = @EncOpId AND LTRIM(RTRIM(TipoSegmento)) = @SEGMENTO
                         ORDER BY MontoEstimacionEspecifica DESC
                     ) STPE;
                 END
@@ -723,7 +776,7 @@ BEGIN
                 SET @EstimacionesCarteraNeta = ROUND((@EstSeg / @SaldoSeg) * 100.0, 2);
         END
 
-        -- Volatilidad 12m del segmento desde Salida_Operaciones_Segmento
+        -- IND-12: Volatilidad 12m del segmento desde Salida_Operaciones_Segmento
         ;WITH SerieSeg AS (
             SELECT
                 Periodo,
@@ -749,7 +802,7 @@ BEGIN
     -- E. INSERTAR RESULTADOS Y EVALUAR SEMÁFORO
     -- =========================================================================
     CREATE TABLE #TempCalc (
-        Codigo NVARCHAR(20),
+        Codigo NVARCHAR(20) COLLATE DATABASE_DEFAULT,
         Valor DECIMAL(18,4)
     );
 
