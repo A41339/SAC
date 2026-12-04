@@ -61,25 +61,41 @@ $(function () {
         }
     }
 
-    $('.datecontrol').each(function () {
-        var $input = $(this);
-        if ($.fn.datepicker) {
-            try { $input.datepicker('destroy'); } catch (e) { }
-        }
-        if (!$input.parent().hasClass('modern-input-wrapper')) {
-            $input.wrap('<div class="modern-input-wrapper" style="position: relative; display: inline-flex; align-items: center; width: 100%;"></div>');
-        }
-    });
-
     var calImgSrc = (window.siteRoot || '') + '/Content/images/calendar.png';
+    var mpAutoIdCounter = 0;
 
-    $('.datecontrol').MonthPicker({
-        Button: '<img class="month-picker-open-button" src="' + calImgSrc + '" onerror="this.onerror=null;this.src=\'https://www.ffc.co.cr/FFC/Content/images/calendar.png\';" />',
-        OnAfterMenuOpen: function () {
-            posicionarMenu($(this));
-            $('#MonthPicker_' + $(this).attr('id')).find('.ui-state-highlight').removeClass('ui-state-highlight');
-        }
-    });
+    window.initDateControls = function (container) {
+        var $scope = container ? $(container) : $(document);
+        var $inputs = $scope.find('.datecontrol');
+        if (!$inputs.length) return;
+
+        $inputs.each(function () {
+            var $input = $(this);
+            if (!$input.attr('id')) {
+                $input.attr('id', 'datecontrol_auto_' + (++mpAutoIdCounter));
+            }
+            if ($.fn.datepicker) {
+                try { $input.datepicker('destroy'); } catch (e) { }
+            }
+            if (!$input.parent().hasClass('modern-input-wrapper')) {
+                $input.wrap('<div class="modern-input-wrapper" style="position: relative; display: inline-flex; align-items: center; width: 100%;"></div>');
+            }
+            if ($.fn.MonthPicker && !$input.hasClass('month-year-input')) {
+                $input.MonthPicker({
+                    Button: '<img class="month-picker-open-button" src="' + calImgSrc + '" onerror="this.onerror=null;this.src=\'https://www.ffc.co.cr/FFC/Content/images/calendar.png\';" />',
+                    OnAfterMenuOpen: function () {
+                        posicionarMenu($(this));
+                        $('#MonthPicker_' + $(this).attr('id')).find('.ui-state-highlight').removeClass('ui-state-highlight');
+                    },
+                    OnAfterChooseMonth: function () {
+                        $(this).trigger('change');
+                    }
+                });
+            }
+        });
+    };
+
+    window.initDateControls(document);
 
     // Abrir también al hacer clic o foco en el campo de texto
     $(document).on('click', '.datecontrol', function () {
@@ -92,7 +108,10 @@ $(function () {
     $(".date").datepicker({
         showOn: "button",
         buttonImage: calImgSrc,
-        dateFormat: 'dd-mm-yy'
+        dateFormat: 'dd-mm-yy',
+        onSelect: function () {
+            $(this).trigger('change');
+        }
     });
 
     // Prevencion de arrastre en opciones del menu lateral para evitar bloqueo de puntero / congelamiento

@@ -297,20 +297,7 @@
 </section>
 
 <script type="text/javascript">
-    document.addEventListener("DOMContentLoaded", function () {
-        // Asegurar que solo MonthPicker (Mes/Año) controle este campo y destruir datepicker si se hubiera adjuntado
-        if (window.jQuery && jQuery.fn.datepicker) {
-            try { jQuery('#Periodo').datepicker('destroy'); } catch (e) { }
-        }
-        if (window.jQuery && jQuery.fn.MonthPicker) {
-            jQuery('#Periodo').MonthPicker({
-                Button: '<img src="https://www.ffc.co.cr/FFC/Content/images/calendar.png" />',
-                OnAfterChooseMonth: function () {
-                    document.getElementById('frmBalanzaFiltros').submit();
-                }
-            });
-        }
-    });
+    // Site.js inicializa .datecontrol con MonthPicker y dispara change al elegir mes (onchange envía frmBalanzaFiltros)
 
     // Cambiar Modalidad (Mensual vs Acumulado)
     function cambiarModalidad(mod) {

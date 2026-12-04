@@ -927,9 +927,18 @@
             renderGraficosGap();
             renderGraficoICL();
 
+            $('#ddlEntidad, #Periodo1, #Periodo2').on('change', function () {
+                cargarDatosContractual();
+            });
+
+            $('#txtFechaCorteGap').on('change', function () {
+                ejecutarGenerarGap();
+            });
+
             $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
                 var target = $(e.target).attr('href');
                 if (target === '#tab-gap') {
+                    if (window.initDateControls) window.initDateControls('#tab-gap');
                     renderGraficosGap();
                 } else if (target === '#tab-icl') {
                     renderGraficoICL();

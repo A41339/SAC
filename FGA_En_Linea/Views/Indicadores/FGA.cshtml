@@ -250,10 +250,15 @@
 
     $(document).ready(function () {
 
-        // Actualizar dinámicamente nombre de la entidad en encabezados al cambiar combo
+        // Actualizar dinámicamente nombre de la entidad y recargar al cambiar entidad o período
         $('#IdEntidad').on('change', function () {
             var txt = $(this).find('option:selected').text();
             $('.lblEntidadHeader').text(txt);
+            $('#frmCAMEL').submit();
+        });
+
+        $('#PeriodoI, #PeriodoF').on('change', function () {
+            $('#frmCAMEL').submit();
         });
 
         // Configuración de botones compartida

@@ -356,36 +356,33 @@
                 actualizarFiltrosHub(false);
             });
 
-            // Al cambiar la Fecha en MonthPicker o campo de texto
-            $('#hubPeriodo').on('change blur', function () {
+            // Al cambiar la Fecha en MonthPicker o campo de texto (Site.js dispara change al elegir mes)
+            $('#hubPeriodo').on('change', function () {
                 actualizarFiltrosHub(false);
             });
 
-            if ($.fn.MonthPicker) {
-                $('#hubPeriodo').MonthPicker({
-                    OnAfterChooseMonth: function () {
-                        actualizarFiltrosHub(false);
-                    }
-                });
-            }
-
             // Propagar filtros seleccionados del papá (Entidad, Período, TipoComparación) a las tarjetas hijas
             $('.hub-card').on('click', function (e) {
-                var href = $(this).attr('href');
-                if (href && href !== '#' && href.indexOf('javascript') !== 0) {
+                var $card = $(this);
+                var baseHref = $card.data('base-href');
+                if (!baseHref) {
+                    baseHref = $card.attr('href');
+                    $card.data('base-href', baseHref);
+                }
+                if (baseHref && baseHref !== '#' && baseHref.indexOf('javascript') !== 0) {
                     var entidad = $('#hubEntidad').val();
                     var periodo = $('#hubPeriodo').val();
                     var tipoComp = $('#hubTipoComparacion').val();
 
                     if (entidad && periodo && tipoComp) {
-                        if (href.indexOf('?') < 0) {
-                            var targetUrl = href + '?Entidades=' + encodeURIComponent(entidad) + '&Periodo=' + encodeURIComponent(periodo) + '&TipoComparacion=' + encodeURIComponent(tipoComp);
-                            $(this).attr('href', targetUrl);
+                        if (baseHref.indexOf('?') < 0) {
+                            var targetUrl = baseHref + '?Entidades=' + encodeURIComponent(entidad) + '&Periodo=' + encodeURIComponent(periodo) + '&TipoComparacion=' + encodeURIComponent(tipoComp);
+                            $card.attr('href', targetUrl);
                         }
                     } else if (entidad) {
-                        if (href.indexOf('?') < 0) {
-                            var targetUrl = href + '?Entidades=' + encodeURIComponent(entidad);
-                            $(this).attr('href', targetUrl);
+                        if (baseHref.indexOf('?') < 0) {
+                            var targetUrl = baseHref + '?Entidades=' + encodeURIComponent(entidad);
+                            $card.attr('href', targetUrl);
                         }
                     }
                 }

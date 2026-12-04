@@ -379,20 +379,7 @@
 
 @section Scripts {
     <script type="text/javascript">
-        $(document).ready(function () {
-            // Asegurar que solo MonthPicker (Mes/Año) controle este campo y destruir datepicker si se hubiera adjuntado
-            if ($.fn.datepicker) {
-                try { $('#Periodo').datepicker('destroy'); } catch (e) { }
-            }
-            if ($.fn.MonthPicker) {
-                $('#Periodo').MonthPicker({
-                    Button: '<img src="https://www.ffc.co.cr/FFC/Content/images/calendar.png" />',
-                    OnAfterChooseMonth: function () {
-                        document.getElementById('formFiltro').submit();
-                    }
-                });
-            }
-        });
+        // Site.js inicializa .datecontrol con MonthPicker y dispara change al elegir mes (onchange envía formFiltro)
 
         function cambiarComparativo(tipo) {
             document.getElementById('inputTipoComparacion').value = tipo;
