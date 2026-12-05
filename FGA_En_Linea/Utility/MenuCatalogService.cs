@@ -99,10 +99,20 @@ namespace FGA.Utility
                 Subtitulo = "Plataforma de negociaci\u00f3n y gesti\u00f3n de cartera crediticia interinstitucional",
                 NotaPie = "Nota: Las ofertas y solicitudes registradas son de car\u00e1cter confidencial."
             },
+            ["An\u00e1lisis de Riesgos"] = new ModuloMeta
+            {
+                Subtitulo = "Monitoreo integral de riesgo de cr\u00e9dito, liquidez y l\u00edmites prudenciales",
+                NotaPie = "Nota: Informaci\u00f3n calculada con base en la normativa prudencial vigente."
+            },
+            ["Analisis de Riesgos"] = new ModuloMeta
+            {
+                Subtitulo = "Monitoreo integral de riesgo de cr\u00e9dito, liquidez y l\u00edmites prudenciales",
+                NotaPie = "Nota: Informaci\u00f3n calculada con base en la normativa prudencial vigente."
+            },
             ["Evaluación Riesgos"] = new ModuloMeta
             {
-                Subtitulo = "Análisis de colocación, morosidad y concentración de la cartera de crédito",
-                NotaPie = "Nota: Información calculada con base en los saldos y categorías de riesgo registradas."
+                Subtitulo = "Monitoreo integral de riesgo de cr\u00e9dito, liquidez y l\u00edmites prudenciales",
+                NotaPie = "Nota: Informaci\u00f3n calculada con base en la normativa prudencial vigente."
             },
             ["Evaluacion Riesgos"] = new ModuloMeta
             {
@@ -222,14 +232,14 @@ namespace FGA.Utility
             },
             ["Modelo de matrices"] = new CardMeta
             {
-                Descripcion = "Analice la composición de las fuentes de fondeo de la entidad.",
+                Descripcion = "Conozca las matrices de transici\u00f3n de mora y deterioro de la cartera de cr\u00e9dito.",
                 Icono = "fa fa-credit-card",
                 ColorFondoIcono = "#fff1eb",
                 ColorIcono = "#FE7235"
             },
             ["Modelo de cosechas"] = new CardMeta
             {
-                Descripcion = "Analice los principales indicadores financieros de la entidad.",
+                Descripcion = "Conozca las curvas de maduraci\u00f3n y cosechas crediticias de su entidad.",
                 Icono = "fa fa-check-square-o",
                 ColorFondoIcono = "#e0f2fe",
                 ColorIcono = "#0284c7"
@@ -243,14 +253,14 @@ namespace FGA.Utility
             },
             ["Evaluación de riesgo FFC"] = new CardMeta
             {
-                Descripcion = "Analice la composición de las fuentes de fondeo de la entidad.",
+                Descripcion = "Conozca la metodolog\u00eda y evaluaci\u00f3n del perfil de riesgo de cr\u00e9dito FFC.",
                 Icono = "fa fa-credit-card",
                 ColorFondoIcono = "#fff1eb",
                 ColorIcono = "#FE7235"
             },
             ["Evaluacion de riesgo FFC"] = new CardMeta
             {
-                Descripcion = "Analice la composición de las fuentes de fondeo de la entidad.",
+                Descripcion = "Conozca la metodolog\u00eda y evaluaci\u00f3n del perfil de riesgo de cr\u00e9dito FFC.",
                 Icono = "fa fa-credit-card",
                 ColorFondoIcono = "#fff1eb",
                 ColorIcono = "#FE7235"
@@ -431,30 +441,114 @@ namespace FGA.Utility
                 ColorFondoIcono = "#e6f1f8",
                 ColorIcono = "#0071AD"
             },
+            ["Balance General"] = new CardMeta
+            {
+                Descripcion = "Conozca los activos, pasivos y patrimonio de su entidad.",
+                Icono = "fa fa-balance-scale",
+                ColorFondoIcono = "#e6f1f8",
+                ColorIcono = "#0071AD"
+            },
+            ["InformeFinanciero/Balance"] = new CardMeta
+            {
+                Descripcion = "Conozca los activos, pasivos y patrimonio de su entidad.",
+                Icono = "fa fa-balance-scale",
+                ColorFondoIcono = "#e6f1f8",
+                ColorIcono = "#0071AD"
+            },
+            ["Estado de Resultados"] = new CardMeta
+            {
+                Descripcion = "Consulte los resultados de ingresos y gastos de su entidad.",
+                Icono = "fa fa-line-chart",
+                ColorFondoIcono = "#fff1eb",
+                ColorIcono = "#FE7235"
+            },
+            ["InformeFinanciero/ER"] = new CardMeta
+            {
+                Descripcion = "Consulte los resultados de ingresos y gastos de su entidad.",
+                Icono = "fa fa-line-chart",
+                ColorFondoIcono = "#fff1eb",
+                ColorIcono = "#FE7235"
+            },
+            ["Balanza de Comprobaci\u00f3n"] = new CardMeta
+            {
+                Descripcion = "Revise los saldos de todas las cuentas en diferentes per\u00edodos.",
+                Icono = "fa fa-book",
+                ColorFondoIcono = "#ebf6f9",
+                ColorIcono = "#6DB5CB"
+            },
+            ["Balance de Comprobaci\u00f3n"] = new CardMeta
+            {
+                Descripcion = "Revise los saldos de todas las cuentas en diferentes per\u00edodos.",
+                Icono = "fa fa-book",
+                ColorFondoIcono = "#ebf6f9",
+                ColorIcono = "#6DB5CB"
+            },
+            ["InformeFinanciero/Index"] = new CardMeta
+            {
+                Descripcion = "Revise los saldos de todas las cuentas en diferentes per\u00edodos.",
+                Icono = "fa fa-book",
+                ColorFondoIcono = "#ebf6f9",
+                ColorIcono = "#6DB5CB"
+            },
+            ["Estado de Origen y Aplicaci\u00f3n de Fondos"] = new CardMeta
+            {
+                Descripcion = "Conozca las entradas y salidas de recursos al comparar per\u00edodos.",
+                Icono = "fa fa-exchange",
+                ColorFondoIcono = "#e6ecf1",
+                ColorIcono = "#003F6B"
+            },
+            ["Origen y Aplicaci\u00f3n de Fondos"] = new CardMeta
+            {
+                Descripcion = "Conozca las entradas y salidas de recursos al comparar per\u00edodos.",
+                Icono = "fa fa-exchange",
+                ColorFondoIcono = "#e6ecf1",
+                ColorIcono = "#003F6B"
+            },
+            ["InformeFinanciero/Origen"] = new CardMeta
+            {
+                Descripcion = "Conozca las entradas y salidas de recursos al comparar per\u00edodos.",
+                Icono = "fa fa-exchange",
+                ColorFondoIcono = "#e6ecf1",
+                ColorIcono = "#003F6B"
+            },
+            ["Estados Financieros Consolidados"] = new CardMeta
+            {
+                Descripcion = "Consulte la situaci\u00f3n financiera y resultados de su entidad.",
+                Icono = "fa fa-cubes",
+                ColorFondoIcono = "#eef3f9",
+                ColorIcono = "#2F5597"
+            },
+            ["InformeFinanciero/Consolidado"] = new CardMeta
+            {
+                Descripcion = "Consulte la situaci\u00f3n financiera y resultados de su entidad.",
+                Icono = "fa fa-cubes",
+                ColorFondoIcono = "#eef3f9",
+                ColorIcono = "#2F5597"
+            },
             ["Estructura de Fondeo"] = new CardMeta
             {
-                Descripcion = "Analice la composici\u00f3n de las fuentes de fondeo de la entidad.",
+                Descripcion = "Conozca la composici\u00f3n de las fuentes de fondeo de la entidad.",
                 Icono = "fa fa-database",
                 ColorFondoIcono = "#fff1eb", // Naranja suave
                 ColorIcono = "#FE7235"
             },
             ["Composicion"] = new CardMeta
             {
-                Descripcion = "Analice la composici\u00f3n de las fuentes de fondeo de la entidad.",
+                Descripcion = "Conozca la composici\u00f3n de las fuentes de fondeo de la entidad.",
                 Icono = "fa fa-database",
                 ColorFondoIcono = "#fff1eb",
                 ColorIcono = "#FE7235"
             },
             ["Indicadores Financieros"] = new CardMeta
             {
-                Descripcion = "Analice los principales indicadores financieros de la entidad.",
+                Descripcion = "Conozca los principales indicadores financieros de la entidad.",
                 Icono = "fa fa-line-chart",
                 ColorFondoIcono = "#fff1eb", // Coral/rosa suave
                 ColorIcono = "#FE7235"
             },
             ["Indicadores"] = new CardMeta
             {
-                Descripcion = "Analice los principales indicadores financieros de la entidad.",
+                Descripcion = "Conozca los principales indicadores financieros de la entidad.",
                 Icono = "fa fa-line-chart",
                 ColorFondoIcono = "#fff1eb",
                 ColorIcono = "#FE7235"
@@ -1049,14 +1143,14 @@ namespace FGA.Utility
             // === GRÁFICOS E INDICADORES (Opciones Hijas Específicas) ===
             ["SUGEF"] = new CardMeta
             {
-                Descripcion = "Consulte y analice los principales indicadores financieros normativos seg\u00fan regulaci\u00f3n SUGEF.",
+                Descripcion = "Consulte y conozca los principales indicadores financieros normativos seg\u00fan regulaci\u00f3n SUGEF.",
                 Icono = "fa fa-line-chart",
                 ColorFondoIcono = "#fff1eb",
                 ColorIcono = "#FE7235"
             },
             ["FFC"] = new CardMeta
             {
-                Descripcion = "Analice los indicadores y estad\u00edsticas del Fondo de Financiamiento para la Competitividad.",
+                Descripcion = "Conozca los indicadores y estad\u00edsticas del Fondo de Financiamiento para la Competitividad.",
                 Icono = "fa fa-university",
                 ColorFondoIcono = "#fff1eb",
                 ColorIcono = "#FE7235"
@@ -1264,8 +1358,8 @@ namespace FGA.Utility
                 if (!string.IsNullOrEmpty(textTrim))
                 {
                     string lowerText = textTrim.ToLower();
-                    if (lowerText.Contains("sugef")) descFound = "Consulte y analice los principales indicadores financieros normativos seg\u00fan regulaci\u00f3n SUGEF.";
-                    else if (lowerText.Contains("ffc")) descFound = "Analice los indicadores y estad\u00edsticas del Fondo de Financiamiento para la Competitividad.";
+                    if (lowerText.Contains("sugef")) descFound = "Consulte y conozca los principales indicadores financieros normativos seg\u00fan regulaci\u00f3n SUGEF.";
+                    else if (lowerText.Contains("ffc")) descFound = "Conozca los indicadores y estad\u00edsticas del Fondo de Financiamiento para la Competitividad.";
                     else if (lowerText.Contains("personaliz")) descFound = "Configure y consulte indicadores financieros personalizados seg\u00fan sus criterios de evaluaci\u00f3n.";
                     else if (lowerText.Contains("econom")) descFound = "Seguimiento de tasas de inter\u00e9s, inflaci\u00f3n y variables macroecon\u00f3micas.";
                     else if (lowerText.Contains("notificac")) descFound = "Monitoreo y consulta de alertas, boletines y notificaciones institucionales.";

@@ -15,8 +15,12 @@ namespace FGA.Controllers
         private readonly FGA_En_Linea.SPService.SPClient spClient = new FGA_En_Linea.SPService.SPClient();
 
         // GET: RiesgoCredito/Alertas (Pantalla de Monitoreo de Indicadores de Alerta Temprana)
-        public ActionResult Alertas(string idEntidad = null, string cartera = "Total", string producto = "Todos", string segmento = "Todos", string fechaCorte = null, string periodo = null)
+        public ActionResult Alertas(string idEntidad = null, string cartera = "Total", string producto = "Todos", string segmento = "Todos", string fechaCorte = null, string periodo = null, string Entidades = null)
         {
+            if (string.IsNullOrWhiteSpace(idEntidad) && !string.IsNullOrWhiteSpace(Entidades))
+            {
+                idEntidad = Entidades;
+            }
             try
             {
                 Load();
@@ -24,7 +28,7 @@ namespace FGA.Controllers
             catch { }
 
             // Sincronizar entidad con sesión
-            string currentEntidad = idEntidad ?? Session["IdEntidad"]?.ToString() ?? "2";
+            string currentEntidad = !string.IsNullOrWhiteSpace(idEntidad) ? idEntidad.Trim() : (Session["IdEntidad"]?.ToString() ?? "2");
             Session["IdEntidad"] = currentEntidad;
 
             string nombreEntidad = Session["NomEntidad"]?.ToString() ?? "COOPENAE";

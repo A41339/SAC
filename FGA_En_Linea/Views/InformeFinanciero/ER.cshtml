@@ -7,91 +7,102 @@
 <!-- ============================================================ -->
 <!-- ENCABEZADO Y MIGAS DE PAN                                    -->
 <!-- ============================================================ -->
-<section class="content-header" style="padding: 18px 20px 10px 20px;">
-    <ol class="breadcrumb" style="position: static !important; float: none !important; margin: 0 0 10px 0 !important; padding: 0 !important; background: transparent !important; display: flex !important; align-items: center; gap: 4px;">
+<section class="content-header" style="padding: 20px 20px 14px 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div>
+            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 10px;">
+                <i class="fa fa-line-chart" style="color: #2F5597;"></i>
+                Estado de Resultados
+            </h1>
+            <p style="margin: 6px 0 0 0; font-size: 13px; color: #64748b;">
+                Reporte corporativo comparativo a 5 per&iacute;odos &bull; @Model.ComparacionTitulo
+            </p>
+        </div>
+    </div>
+    <ol class="breadcrumb" style="top: 18px;">
         <li><a href="@Url.Action("Index", "Home")"><i class="fa fa-dashboard"></i> Inicio</a></li>
         <li><a href="@Url.Action("Index", "Modulo", new { id = 2100 })" class="breadcrumb-parent-pill" title="Volver a Estados Financieros"><i class="fa fa-file-text-o" style="margin-right: 4px;"></i> Estados Financieros</a></li>
         <li class="active">Estado de Resultados</li>
     </ol>
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-        <div>
-            <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 10px;">
-                <i class="fa fa-line-chart" style="color: #2F5597;"></i>
-                Estado de Resultados
-            </h1>
-            <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #64748b;">
-                Reporte corporativo comparativo a 5 períodos &bull; @Model.ComparacionTitulo
-            </p>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <a href="@Url.Action("ExportarERExcel", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = Model.TipoComparacion })"
-               class="btn-ffc-excel"
-               style="background-color: #f1f5f9 !important; color: #1e293b !important; border: 1px solid #cbd5e1 !important; font-weight: 600; font-size: 12.5px; padding: 6px 14px; border-radius: 6px; display: inline-flex; align-items: center; gap: 7px; text-decoration: none !important; box-shadow: 0 1px 2px rgba(0,0,0,0.05);"
-               title="Descargar en formato Excel">
-                <i class="fa fa-file-excel-o" style="color: #16a34a !important; font-size: 13.5px;"></i> <span style="color: #1e293b !important;">Exportar a Excel</span>
-            </a>
-            <button onclick="window.print();" class="btn btn-default" style="font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 6px;" title="Imprimir informe">
-                <i class="fa fa-print"></i> Imprimir
-            </button>
-        </div>
-    </div>
 </section>
 
 <!-- ============================================================ -->
 <!-- CONTENIDO PRINCIPAL                                          -->
 <!-- ============================================================ -->
-<section class="content" style="padding: 0 20px 20px 20px;">
+<section class="content" style="padding: 0 20px 24px 20px;">
 
     <!-- Barra de Filtros y Configuración de Parámetros -->
     <div class="report-toolbar-card">
-        <form method="get" action="@Url.Action("ER", "InformeFinanciero")" id="formFiltroER" class="report-filter-form">
-            
-            <!-- Entidad -->
-            <div class="filter-param-item">
-                <label class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
-                @Html.DropDownList("Entidades", (SelectList)ViewBag.Entidades, new { @class = "form-control input-sm filter-param-select", onchange = "document.getElementById('formFiltroER').submit();" })
-            </div>
-
-            <div class="toolbar-divider"></div>
-
-            <!-- Período -->
-            <div class="filter-param-item">
-                <label class="filter-param-label"><i class="fa fa-calendar"></i> Per&iacute;odo:</label>
-                <div class="filter-param-date-group">
-                    <input type="text" name="Periodo" id="Periodo" value="@Model.PeriodoReferencia.ToString("MM/yyyy")" class="form-control input-sm datecontrol filter-param-date" onchange="document.getElementById('formFiltroER').submit();" />
+        <form method="get" action="@Url.Action("ER", "InformeFinanciero")" id="formFiltroER" class="report-filter-form" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; width: 100%;">
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                <!-- Entidad -->
+                <div class="filter-param-item">
+                    <label class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
+                    @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "document.getElementById('formFiltroER').submit();" })
                 </div>
-            </div>
 
-            <div class="toolbar-divider"></div>
+                <div class="toolbar-divider"></div>
 
-            <!-- Modalidad -->
-            <div class="filter-param-item">
-                <label class="filter-param-label"><i class="fa fa-pie-chart"></i> Modalidad:</label>
-                <div class="pill-group">
-                    <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = "Acumulado", TipoComparacion = Model.TipoComparacion })"
-                       class="pill-item @(Model.Modalidad == "Acumulado" ? "active" : "")">Acumulado</a>
-                    <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = "Mensual", TipoComparacion = Model.TipoComparacion })"
-                       class="pill-item @(Model.Modalidad == "Mensual" ? "active" : "")">Mensual</a>
+                <!-- Período -->
+                <div class="filter-param-item">
+                    <label class="filter-param-label"><i class="fa fa-calendar"></i> Per&iacute;odo:</label>
+                    <div class="filter-param-date-group">
+                        <input type="text" name="Periodo" id="Periodo" value="@Model.PeriodoReferencia.ToString("MM/yyyy")" class="form-control input-sm datecontrol filter-param-date" onchange="document.getElementById('formFiltroER').submit();" />
+                    </div>
                 </div>
-            </div>
 
-            <div class="toolbar-divider"></div>
+                <div class="toolbar-divider"></div>
 
-            <!-- Comparativo -->
-            <div class="filter-param-item">
-                <label class="filter-param-label"><i class="fa fa-sliders"></i> Comparativo:</label>
-                <div class="pill-group">
-                    <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Trimestral" })"
-                       class="pill-item @(Model.TipoComparacion == "Trimestral" ? "active" : "")">Trimestral</a>
-                    <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Mensual" })"
-                       class="pill-item @(Model.TipoComparacion == "Mensual" ? "active" : "")">Mensual</a>
-                    <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Interanual" })"
-                       class="pill-item @(Model.TipoComparacion == "Interanual" ? "active" : "")">Interanual</a>
+                <!-- Modalidad -->
+                <div class="filter-param-item">
+                    <label class="filter-param-label"><i class="fa fa-pie-chart"></i> Modalidad:</label>
+                    <div class="pill-group">
+                        <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = "Mensual", TipoComparacion = Model.TipoComparacion })"
+                           class="pill-item @(Model.Modalidad == "Mensual" ? "active" : "")">Mensual</a>
+                        <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = "Acumulado", TipoComparacion = Model.TipoComparacion })"
+                           class="pill-item @(Model.Modalidad == "Acumulado" ? "active" : "")">Acumulado</a>
+                    </div>
+                </div>
+
+                <div class="toolbar-divider"></div>
+
+                <!-- Comparativo -->
+                <div class="filter-param-item">
+                    <label class="filter-param-label"><i class="fa fa-sliders"></i> Comparativo:</label>
+                    <div class="pill-group">
+                        <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Mensual" })"
+                           class="pill-item @(Model.TipoComparacion == "Mensual" ? "active" : "")">Mensual</a>
+                        <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Trimestral" })"
+                           class="pill-item @(Model.TipoComparacion == "Trimestral" ? "active" : "")">Trimestral</a>
+                        <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Interanual" })"
+                           class="pill-item @(Model.TipoComparacion == "Interanual" ? "active" : "")">Interanual</a>
+                    </div>
                 </div>
             </div>
 
             <input type="hidden" name="Modalidad" value="@Model.Modalidad" />
             <input type="hidden" name="TipoComparacion" value="@Model.TipoComparacion" />
+
+            <!-- Descargar -->
+            <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-report-download dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa fa-download"></i> Descargar <span class="caret" style="margin-left: 4px;"></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right" style="border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); border: 1px solid #d1d5db; padding: 4px 0; min-width: 190px;">
+                        <li>
+                            <a href="@Url.Action("ExportarERExcel", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = Model.TipoComparacion })" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
+                                <i class="fa fa-file-excel-o text-success" style="margin-right: 8px;"></i> Exportar a Excel (.xlsx)
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:window.print();" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
+                                <i class="fa fa-print text-primary" style="margin-right: 8px;"></i> Imprimir / Guardar PDF
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
         </form>
     </div>
 

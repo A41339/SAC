@@ -180,7 +180,7 @@
     </div>
     <ol class="breadcrumb" style="top: 10px;">
         <li><a href="@Url.Action("Index", "Home")"><i class="fa fa-dashboard"></i> Inicio</a></li>
-        <li><a href="@Url.Action("Index", "Modulo", new { id = 7500 })"><i class="fa fa-calculator" style="margin-right: 4px;"></i> Evaluación Riesgos</a></li>
+        <li><a href="@Url.Action("Index", "Modulo", new { id = 7500 })"><i class="fa fa-calculator" style="margin-right: 4px;"></i> Análisis de Riesgos</a></li>
         <li><a href="@Url.Action("Index", "Liquidez", new { idEntidad = Model.IdEntidad })" class="breadcrumb-parent-pill no-auto-override" data-preserve-back="true" title="Volver a Submódulo de Liquidez"><i class="fa fa-tint" style="margin-right: 4px;"></i> Submódulo de Liquidez</a></li>
         <li class="active">Escenarios de Estrés</li>
     </ol>
@@ -217,9 +217,7 @@
                             <input name="Periodo2" id="Periodo2" class="datecontrol form-control modern-date-input" value="@Model.Periodo2" style="width: 105px; height: 32px; font-size: 12px; padding: 3px 6px;" />
                         </div>
 
-                        <button type="button" id="btnGenerarEstres" class="btn-modern-generate" style="height: 32px; padding: 0 14px; font-size: 12px; border-radius: 6px;" onclick="cargarDatosEstres()">
-                            <i class="fa fa-search"></i> Generar
-                        </button>
+                        <button type="button" id="btnGenerarEstres" class="btn-modern-generate" style="height: 32px; min-width: 38px; padding: 0 12px; font-size: 12px; border-radius: 6px;" onclick="cargarDatosEstres()" title="Generar" aria-label="Generar"><i class="fa fa-search"></i></button>
                     </div>
 
                     <!-- Lado Derecho: Acciones Ejecutivas y Metadatos -->
@@ -272,33 +270,26 @@
                     <li class="active">
                         <a href="#tab-supuestos" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-sliders" style="color: #0284c7; margin-right: 5px;"></i> Supuestos de Sensibilización
-                            <span class="tab-badge-pill pill-blue" id="badgeTabSupuestos"><i class="fa fa-sliders"></i> Calibrado</span>
                         </a>
                     </li>
                     <li>
                         <a href="#tab-razon-cobertura" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-check-square-o" style="color: #2b579a; margin-right: 5px;"></i> Razón de Cobertura
-                            <span class="tab-badge-pill pill-green" id="badgeTabRC">@((Model.RazonCobertura.RazonCobertura_Base).ToString("0.00"))x</span>
                         </a>
                     </li>
                     <li>
                         <a href="#tab-icl-estresado" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-fire" style="color: #ea580c; margin-right: 5px;"></i> ICL Estresado
-                            <span class="tab-badge-pill @(Model.ICLEstresado.ICLBase >= 1.0m ? "pill-green" : "pill-orange")" id="badgeTabICLEstres">
-                                @(Model.ICLEstresado.ICLBase.ToString("0.00")) veces
-                            </span>
                         </a>
                     </li>
                     <li>
                         <a href="#tab-brechas-estres" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-bar-chart" style="color: #8b5cf6; margin-right: 5px;"></i> Brechas de Liquidez
-                            <span class="tab-badge-pill pill-gray" id="badgeTabBrechas">FAL Dinámico</span>
                         </a>
                     </li>
                     <li>
                         <a href="#tab-horizonte" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-hourglass-end" style="color: #ea580c; margin-right: 5px;"></i> Horizonte de Supervivencia
-                            <span class="tab-badge-pill @(Model.Horizonte.DiasSupervivenciaBase >= 90 ? "pill-blue" : (Model.Horizonte.DiasSupervivenciaBase >= 30 ? "pill-orange" : "pill-red"))" id="badgeTabHorizonte">@(Model.Horizonte.DiasSupervivenciaBase >= 90 ? "> 90d" : Model.Horizonte.DiasSupervivenciaBase.ToString("N0") + "d")</span>
                         </a>
                     </li>
                 </ul>
@@ -808,7 +799,7 @@
                 }, 60);
             });
 
-            $('#ddlEntidad, #Periodo1, #Periodo2').on('change', function () {
+            $('#ddlEntidad').on('change', function () {
                 cargarDatosEstres();
             });
         });

@@ -9,8 +9,12 @@ namespace FGA.Controllers
 {
     public class ModuloController : BaseController
     {
-        public ActionResult Index(int? id, string modulo = null, string IdEntidad = null, string Periodo = null, string TipoComparacion = null)
+        public ActionResult Index(int? id, string modulo = null, string IdEntidad = null, string Periodo = null, string TipoComparacion = null, string Entidades = null)
         {
+            if (string.IsNullOrWhiteSpace(IdEntidad) && !string.IsNullOrWhiteSpace(Entidades))
+            {
+                IdEntidad = Entidades;
+            }
 
             if (!string.IsNullOrWhiteSpace(IdEntidad))
             {
@@ -292,11 +296,23 @@ namespace FGA.Controllers
                     else
                     {
                         string cleanUrl = (m.MenuURL ?? "").Trim();
-                        if (!cleanUrl.StartsWith("~") && !cleanUrl.StartsWith("/"))
+                        int aliasModuloId = 0;
+                        if (cleanUrl.StartsWith("Modulo/Index/", StringComparison.OrdinalIgnoreCase) &&
+                            int.TryParse(cleanUrl.Substring("Modulo/Index/".Length).Trim('/'), out aliasModuloId) &&
+                            aliasModuloId > 0)
                         {
-                            cleanUrl = "~/" + cleanUrl;
+                            isSubMenu = true;
+                            subOptionsCount = allPermitted.Count(c => c.Menu_MenuId != null && c.Menu_MenuId.ParentId == aliasModuloId);
+                            targetUrl = Url.Action("Index", "Modulo", new { id = aliasModuloId });
                         }
-                        targetUrl = Url.Content(cleanUrl);
+                        else
+                        {
+                            if (!cleanUrl.StartsWith("~") && !cleanUrl.StartsWith("/"))
+                            {
+                                cleanUrl = "~/" + cleanUrl;
+                            }
+                            targetUrl = Url.Content(cleanUrl);
+                        }
                     }
 
                     tarjetas.Add(new ModuloTarjetaItem

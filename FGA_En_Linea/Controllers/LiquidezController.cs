@@ -38,9 +38,13 @@ namespace FGA.Controllers
 
         // GET: Liquidez (Landing Hub Oficial con 2 Tarjetas Macro)
 
-        public ActionResult Index(string idEntidad = null, string seccion = null, string periodo1 = null, string periodo2 = null)
+        public ActionResult Index(string idEntidad = null, string seccion = null, string periodo1 = null, string periodo2 = null, string Entidades = null)
 
         {
+
+            if (string.IsNullOrWhiteSpace(idEntidad) && !string.IsNullOrWhiteSpace(Entidades))
+
+                idEntidad = Entidades;
 
             if (string.Equals(seccion, "contractual", StringComparison.OrdinalIgnoreCase))
 
@@ -62,9 +66,13 @@ namespace FGA.Controllers
 
         // GET: Liquidez/Contractual (Pantalla Independiente: Indicadores, ICL, GAP Contractual e IFNE)
 
-        public ActionResult Contractual(string idEntidad = null, string periodo1 = null, string periodo2 = null)
+        public ActionResult Contractual(string idEntidad = null, string periodo1 = null, string periodo2 = null, string Entidades = null)
 
         {
+
+            if (string.IsNullOrWhiteSpace(idEntidad) && !string.IsNullOrWhiteSpace(Entidades))
+
+                idEntidad = Entidades;
 
             var model = ConstruirModelo(idEntidad, "contractual", periodo1, periodo2);
 
@@ -84,7 +92,15 @@ namespace FGA.Controllers
 
             {
 
-                string idEnt = !string.IsNullOrEmpty(entidad) ? entidad : (Session["SelectedEntidad"] as string ?? "1");
+                string idEnt = !string.IsNullOrEmpty(entidad) ? entidad : (Session["IdEntidad"]?.ToString() ?? "2");
+
+                if (!string.IsNullOrWhiteSpace(idEnt))
+
+                {
+
+                    Session["IdEntidad"] = idEnt;
+
+                }
 
                 DateTime dtCorte;
 
@@ -142,9 +158,13 @@ namespace FGA.Controllers
 
         // GET: Liquidez/Estres (Pantalla Independiente: Supuestos, Razón Cobertura, ICL Estresado, Brechas y Horizonte)
 
-        public ActionResult Estres(string idEntidad = null, string periodo1 = null, string periodo2 = null)
+        public ActionResult Estres(string idEntidad = null, string periodo1 = null, string periodo2 = null, string Entidades = null)
 
         {
+
+            if (string.IsNullOrWhiteSpace(idEntidad) && !string.IsNullOrWhiteSpace(Entidades))
+
+                idEntidad = Entidades;
 
             var model = ConstruirModelo(idEntidad, "estres", periodo1, periodo2);
 
@@ -410,9 +430,9 @@ namespace FGA.Controllers
 
 
 
-                string strP1 = p1Date.ToString("dd/MM/yyyy");
+                string strP1 = p1Date.ToString("MM/yyyy");
 
-                string strP2 = p2Date.ToString("dd/MM/yyyy");
+                string strP2 = p2Date.ToString("MM/yyyy");
 
 
 

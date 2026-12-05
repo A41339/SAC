@@ -179,7 +179,7 @@
     </div>
     <ol class="breadcrumb" style="top: 10px;">
         <li><a href="@Url.Action("Index", "Home")"><i class="fa fa-dashboard"></i> Inicio</a></li>
-        <li><a href="@Url.Action("Index", "Modulo", new { id = 7500 })"><i class="fa fa-calculator" style="margin-right: 4px;"></i> Evaluación Riesgos</a></li>
+        <li><a href="@Url.Action("Index", "Modulo", new { id = 7500 })"><i class="fa fa-calculator" style="margin-right: 4px;"></i> Análisis de Riesgos</a></li>
         <li><a href="@Url.Action("Index", "Liquidez", new { idEntidad = Model.IdEntidad })" class="breadcrumb-parent-pill no-auto-override" data-preserve-back="true" title="Volver a Submódulo de Liquidez"><i class="fa fa-tint" style="margin-right: 4px;"></i> Submódulo de Liquidez</a></li>
         <li class="active">Liquidez Contractual</li>
     </ol>
@@ -216,9 +216,7 @@
                             <input name="Periodo2" id="Periodo2" class="datecontrol form-control modern-date-input" value="@Model.Periodo2" style="width: 105px; height: 32px; font-size: 12px; padding: 3px 6px;" />
                         </div>
 
-                        <button type="button" id="btnGenerarContractual" class="btn-modern-generate" style="height: 32px; padding: 0 14px; font-size: 12px; border-radius: 6px;" onclick="cargarDatosContractual()">
-                            <i class="fa fa-search"></i> Generar
-                        </button>
+                        <button type="button" id="btnGenerarContractual" class="btn-modern-generate" style="height: 32px; min-width: 38px; padding: 0 12px; font-size: 12px; border-radius: 6px;" onclick="cargarDatosContractual()" title="Generar" aria-label="Generar"><i class="fa fa-search"></i></button>
                     </div>
 
                     <!-- Lado Derecho: Acciones Ejecutivas y Metadatos -->
@@ -271,27 +269,21 @@
                     <li class="active">
                         <a href="#tab-indicadores" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-pie-chart" style="color: #0284c7; margin-right: 5px;"></i> Indicadores
-                            <span class="tab-badge-pill pill-blue">Normativo</span>
                         </a>
                     </li>
                     <li>
                         <a href="#tab-icl" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-shield" style="color: #2b579a; margin-right: 5px;"></i> ICL (Colones / Dólares)
-                            <span class="tab-badge-pill @(Model.ICLDatos.ICLRatio >= 1.00m ? "pill-green" : "pill-orange")">
-                                @(Model.ICLDatos.ICLRatio.ToString("N2")) veces
-                            </span>
                         </a>
                     </li>
                     <li>
                         <a href="#tab-gap" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-exchange" style="color: #ea580c; margin-right: 5px;"></i> GAP Contractual
-                            <span class="tab-badge-pill pill-gray">7 Bandas</span>
                         </a>
                     </li>
                     <li>
                         <a href="#tab-ifne" data-toggle="tab" class="sub-tab-link">
                             <i class="fa fa-balance-scale" style="color: #6366f1; margin-right: 5px;"></i> IFNE
-                            <span class="tab-badge-pill pill-blue">Flujo Neto</span>
                         </a>
                     </li>
                 </ul>
@@ -474,7 +466,8 @@
             var ent = $('#ddlEntidad').val();
             var p1 = $('#Periodo1').val();
             var p2 = $('#Periodo2').val();
-            window.location.href = '@Url.Action("Contractual", "Liquidez")' + '?idEntidad=' + encodeURIComponent(ent) + '&periodo1=' + encodeURIComponent(p1) + '&periodo2=' + encodeURIComponent(p2);
+            var activeTab = $('#tabsContractual li.active a').attr('href') || '';
+            window.location.href = '@Url.Action("Contractual", "Liquidez")' + '?idEntidad=' + encodeURIComponent(ent) + '&periodo1=' + encodeURIComponent(p1) + '&periodo2=' + encodeURIComponent(p2) + activeTab;
         }
 
         function cambiarMonedaICL(moneda) {
@@ -927,18 +920,20 @@
             renderGraficosGap();
             renderGraficoICL();
 
-            $('#ddlEntidad, #Periodo1, #Periodo2').on('change', function () {
-                cargarDatosContractual();
-            });
+            if (window.location.hash && $('#tabsContractual a[href="' + window.location.hash + '"]').length) {
+                $('#tabsContractual a[href="' + window.location.hash + '"]').tab('show');
+            }
 
-            $('#txtFechaCorteGap').on('change', function () {
-                ejecutarGenerarGap();
+            $('#ddlEntidad').on('change', function () {
+                cargarDatosContractual();
             });
 
             $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
                 var target = $(e.target).attr('href');
+                if (window.history && window.history.replaceState && target) {
+                    window.history.replaceState(null, null, target);
+                }
                 if (target === '#tab-gap') {
-                    if (window.initDateControls) window.initDateControls('#tab-gap');
                     renderGraficosGap();
                 } else if (target === '#tab-icl') {
                     renderGraficoICL();

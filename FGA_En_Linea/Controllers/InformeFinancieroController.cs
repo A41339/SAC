@@ -25,7 +25,6 @@ using FGA.Utility;
 
 namespace FGA.Controllers
 {
-    [System.Web.Mvc.SessionState(System.Web.SessionState.SessionStateBehavior.ReadOnly)]
     public class InformeFinancieroController : BaseController
     {
         private readonly BalanceGeneralService _balanceService = new BalanceGeneralService();
@@ -105,7 +104,7 @@ namespace FGA.Controllers
             Graficos_Financieros gp = GetGraphER();
             Load();
 
-            ConfigurarComboEntidades(FGAConstants.Entidades.Todas);
+            ConfigurarComboEntidades(Entidades);
 
             return View("ER", gp);
         }
@@ -646,8 +645,12 @@ namespace FGA.Controllers
             }
         }
 
-        public ActionResult Consolidado()
+        public ActionResult Consolidado(string Entidades = null)
         {
+            if (!string.IsNullOrWhiteSpace(Entidades))
+            {
+                Session["IdEntidad"] = Entidades.Trim();
+            }
             PageLoad();
             try
             {

@@ -19,8 +19,12 @@ namespace FGA.Controllers
         private readonly FGA_En_Linea.SPService.SPClient sp = new FGA_En_Linea.SPService.SPClient();
 
         // GET: EstructuraFondeo
-        public ActionResult Index(string idEntidad = null, string periodo1 = null, string periodo2 = null)
+        public ActionResult Index(string idEntidad = null, string periodo1 = null, string periodo2 = null, string Entidades = null)
         {
+            if (string.IsNullOrWhiteSpace(idEntidad) && !string.IsNullOrWhiteSpace(Entidades))
+            {
+                idEntidad = Entidades;
+            }
             if (!string.IsNullOrWhiteSpace(idEntidad))
             {
                 Session["IdEntidad"] = idEntidad;

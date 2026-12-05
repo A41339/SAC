@@ -32,7 +32,7 @@
                 <!-- Grupo 1: Entidad -->
                 <div class="filter-param-item">
                     <label class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
-                    @Html.DropDownList("Entidades", (SelectList)ViewBag.Entidades, new { @class = "form-control input-sm filter-param-select", onchange = "document.getElementById('formFiltroBalance').submit();" })
+                    @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "document.getElementById('formFiltroBalance').submit();" })
                 </div>
 
                 <div class="toolbar-divider"></div>
@@ -53,13 +53,13 @@
                 <div class="filter-param-item">
                     <label class="filter-param-label"><i class="fa fa-sliders"></i> Comparativo:</label>
                     <div class="pill-group">
-                        <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Trimestral" })"
-                           class="pill-item @(Model.TipoComparacion.Equals("Trimestral", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                            Trimestral
-                        </a>
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Mensual" })"
                            class="pill-item @(Model.TipoComparacion.Equals("Mensual", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                             Mensual
+                        </a>
+                        <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Trimestral" })"
+                           class="pill-item @(Model.TipoComparacion.Equals("Trimestral", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                            Trimestral
                         </a>
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Interanual" })"
                            class="pill-item @(Model.TipoComparacion.Equals("Interanual", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
@@ -103,10 +103,10 @@
                     </div>
                 }
 
-                <!-- Botón Generar Reporte con Menú desplegable -->
+                <!-- Botón Descargar con Menú desplegable -->
                 <div class="btn-group">
                     <button type="button" class="btn btn-report-download dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fa fa-download"></i> Generar Reporte <span class="caret" style="margin-left: 4px;"></span>
+                        <i class="fa fa-download"></i> Descargar <span class="caret" style="margin-left: 4px;"></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-right" style="border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); border: 1px solid #d1d5db; padding: 4px 0; min-width: 190px;">
                         <li>

@@ -44,13 +44,30 @@ namespace FGA.Controllers
                 if (ObjUser.Entidad_Usuario_Id == Utility.Utilitarios.entidadAdministradora)
                 {                   
                     lista = lista.Where(o => o.Id != Utility.Utilitarios.entidadAdministradora && o.Activo == true).OrderBy(o => o.Nombre).ToArray();
-                    
-                    if (Session["IdEntidad"] is null || Session["IdEntidad"].ToString() == "0")
+
+                    string reqEntidad = Request?.QueryString["Entidades"] ?? Request?.QueryString["idEntidad"] ?? Request?.QueryString["IdEntidad"];
+                    if (!string.IsNullOrWhiteSpace(reqEntidad))
+                    {
+                        string reqTrim = reqEntidad.Trim();
+                        if (reqTrim == FGAConstants.Entidades.Todas || lista.Any(o => o.Id != null && o.Id.Trim() == reqTrim))
+                        {
+                            Session["IdEntidad"] = reqTrim;
+                        }
+                    }
+
+                    if (Session["IdEntidad"] is null || string.IsNullOrWhiteSpace(Session["IdEntidad"].ToString()) || Session["IdEntidad"].ToString().Trim() == "0")
                         Session["IdEntidad"] = lista[0].Id;
-                            
-                    ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", Session["IdEntidad"]);
-                    string idAdminEnt = Session["IdEntidad"].ToString();
-                    string nomEnt = rawLista.FirstOrDefault(o => o.Id == idAdminEnt)?.Nombre ?? (ent.Get(idAdminEnt)?.Nombre ?? "");
+
+                    string idAdminEnt = Session["IdEntidad"].ToString().Trim();
+                    var matchedEnt = lista.FirstOrDefault(o => o.Id != null && o.Id.Trim() == idAdminEnt);
+                    if (matchedEnt != null)
+                    {
+                        idAdminEnt = matchedEnt.Id;
+                        Session["IdEntidad"] = idAdminEnt;
+                    }
+
+                    ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", idAdminEnt);
+                    string nomEnt = rawLista.FirstOrDefault(o => o.Id != null && o.Id.Trim() == idAdminEnt)?.Nombre ?? (ent.Get(idAdminEnt)?.Nombre ?? "");
                     string fallbackLogoAdmin = MicrosoftHelper.MSHelper.GetSiteRoot() + "/Content/images/" + nomEnt + ".jpg";
                     ruta = Env.ResolverUrlLogoIcono(nomEnt, fallbackLogoAdmin);
                     Session["NomEntidad"] = nomEnt;
@@ -695,7 +712,13 @@ namespace FGA.Controllers
                             Nombre = FGAConstants.Entidades.TextoTodasCooperativas
                         });
                     }
-                    ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", selectedId ?? Session[FGAConstants.Sesion.IdEntidad]);
+                    string selEntId = (!string.IsNullOrWhiteSpace(selectedId) ? selectedId : Session[FGAConstants.Sesion.IdEntidad]?.ToString())?.Trim();
+                    var matchedCombo = lista.FirstOrDefault(o => o.Id != null && o.Id.Trim() == selEntId);
+                    if (matchedCombo != null)
+                    {
+                        selEntId = matchedCombo.Id;
+                    }
+                    ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", selEntId);
                 }
                 else if (ObjUser != null)
                 {

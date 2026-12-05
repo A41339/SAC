@@ -4,14 +4,6 @@
 
 @section ScriptsOrCss
 {
- 
-    <!-- Scripts amCharts v4 y pdfmake comentados: obsoletos tras la migración completa del Centro de Mando a Highcharts -->
-    @*
-    <script src="https://cdn.amcharts.com/lib/4/core.js"></script>
-    <script src="https://cdn.amcharts.com/lib/4/charts.js"></script>
-    <script src="https://cdn.amcharts.com/lib/4/themes/animated.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.62/pdfmake.js"></script>
-    *@
     <link href="~/Content/box.css" rel="stylesheet" />
     <link rel="stylesheet" href="@Url.Content("~/Content/dashboard_modern.css?v=" + DateTime.Now.Ticks)" />
     <style>
@@ -35,12 +27,12 @@
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
         <div>
             <h1>
-                <i class="fa fa-tachometer"></i> Centro de Mando Ejecutivo FFC
-                <small>Monitoreo din&aacute;mico de suficiencia patrimonial, eficiencia operativa y mora en tiempo real.</small>
+                <i class="fa fa-tachometer"></i> Sistema de An&aacute;lisis Cooperativo
+                <small>Monitoreo din&aacute;mico en tiempo real</small>
             </h1>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <span class="system-health-chip"><span class="health-pulse-dot"></span><i class="fa fa-shield"></i> Estatus Sist&eacute;mico: <strong>Saludable & Regulado (SUGEF)</strong></span>
+            <span class="system-health-chip"><span class="health-pulse-dot"></span><i class="fa fa-shield"></i> Estatus Sist&eacute;mico: <strong>Saludable &amp; Regulado (SUGEF)</strong></span>
             <span class="live-date-chip"><i class="fa fa-calendar"></i> @DateTime.Now.ToString("dd MMMM, yyyy")</span>
         </div>
     </div>
@@ -67,39 +59,27 @@
                 </div>
             </div>
 
-            <!-- Botones de SelecciÃÂ³n RÃÂ¡pida de Periodos -->
+            <div class="filter-item">
+                <button type="button" id="btnGenerarTablero" class="btn-modern-generate" onclick="javascript:getContent()" title="Generar" aria-label="Generar" style="min-width: 42px; padding: 0 14px;">
+                    <i class="fa fa-search"></i>
+                </button>
+            </div>
+
+            <!-- Botones de Selección Rápida de Periodos -->
             <div class="filter-item">
                 <label><i class="fa fa-clock-o"></i> Acceso R&aacute;pido:</label>
                 <div class="quick-period-group" style="display: flex; align-items: center; gap: 5px;">
                     <button type="button" class="btn-quick-period" onclick="setQuickPeriod('month')" title="&Uacute;ltimo Mes">Mes</button>
                     <button type="button" class="btn-quick-period" onclick="setQuickPeriod('quarter')" title="Trimestre Actual">Trimestre</button>
-                    <button type="button" class="btn-quick-period" onclick="setQuickPeriod('ytd')" title="A&ntilde;o a la Fecha">YTD</button>
-                    <button type="button" class="btn-quick-period" onclick="setQuickPeriod('year')" title="&Uacute;ltimos 12 Meses">12 Meses</button>
+                    <button type="button" class="btn-quick-period" onclick="setQuickPeriod('ytd')" title="Acumulado del A&ntilde;o">Acumulado</button>
+                    <button type="button" class="btn-quick-period" onclick="setQuickPeriod('year')" title="Variaci&oacute;n Anual (12 Meses)">Anual</button>
                 </div>
             </div>
 
-            <div class="filter-item">
-                <button type="button" class="btn-modern-generate" onclick="javascript:getContent()">
-                    <i class="fa fa-search"></i> Generar
+            <div class="filter-item" style="margin-left: auto;">
+                <button type="button" id="btnDescargarTablero" class="btn-modern-generate" style="background: #0f172a; border-color: #0f172a;" onclick="descargarTableroPDF()" title="Descargar Tablero en PDF con membrete del FFC">
+                    <i class="fa fa-download"></i> Descargar
                 </button>
-            </div>
-
-            <div class="filter-item">
-                <button type="button" class="btn-modern-generate" style="background: #0f172a; border-color: #0f172a;" onclick="openInformeEjecutivo()" title="Ver Informe Ejecutivo de Suficiencia & Cumplimiento">
-                    <i class="fa fa-file-text-o"></i> Informe
-                </button>
-            </div>
-
-            <!-- Interruptor para Activar/Desactivar Animaciones en GrÃÂ¡ficos -->
-            <div class="filter-item" style="margin-left: auto; align-self: flex-end; padding-bottom: 6px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span class="anim-toggle-label" style="font-size: 12.5px; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 6px; cursor: pointer;" onclick="toggleChartAnimations()">
-                        <i class="fa fa-magic" style="color: #2F5597;"></i> Animaciones
-                    </span>
-                    <div class="modern-switch active" id="toggleAnimSwitch" onclick="toggleChartAnimations()" title="Activar o desactivar animaciones en los grÃÂ¡ficos" role="button" tabindex="0">
-                        <div class="switch-knob"></div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -122,64 +102,367 @@
     </div>
 </div>
 
-<!-- Modal Popup para Informe Ejecutivo -->
-<div class="modal fade" id="modalReporteEjecutivo" tabindex="-1" role="dialog" aria-labelledby="modalReporteLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" style="max-width: 1200px; width: 95%; margin: 20px auto;">
-        <div class="modal-content" style="border-radius: 14px; overflow: hidden; border: none; box-shadow: 0 16px 40px rgba(0,0,0,0.25);">
-            <div class="modal-header" style="background: #0f172a; color: white; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;">
-                <h4 class="modal-title" id="modalReporteLabel" style="font-weight: 700; font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa fa-file-text-o" style="color: #38bdf8;"></i> Informe Ejecutivo de Suficiencia &amp; Cumplimiento
-                </h4>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <button type="button" id="btnImprimirModal" class="btn btn-primary btn-sm" style="background: #0284c7; border: none; border-radius: 6px; font-weight: 600; padding: 6px 14px;">
-                        <i class="fa fa-print"></i> Imprimir / Guardar PDF
-                    </button>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: white; opacity: 0.8; font-size: 24px; line-height: 1;">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            </div>
-            <div class="modal-body" style="padding: 0; background: #f8fafc; min-height: 550px; position: relative;">
-                <div id="modalReporteLoader" style="display: flex; justify-content: center; align-items: center; height: 450px; flex-direction: column; gap: 12px;">
-                    <i class="fa fa-spinner fa-spin fa-3x" style="color: #0284c7;"></i>
-                    <span style="color: #64748b; font-weight: 600;">Cargando Informe Ejecutivo...</span>
-                </div>
-                <iframe id="iframeReporteEjecutivo" style="width: 100%; height: 75vh; border: none; display: none;"></iframe>
-            </div>
-    </div>
-</div>
-
 <script>
-    var reporteUrlActual = "";
+    var ffcLogoUrlPdf = '@Url.Content("~/Content/images/Logo.png")';
 
-    function openInformeEjecutivo() {
-        var entidad = $('#IdEntidad').val();
-        var periodo = $('#Periodo2').val();
-        reporteUrlActual = '@Url.Action("Ejecutivo", "InformeFinanciero")' + '?Entidades=' + encodeURIComponent(entidad) + '&Periodo=' + encodeURIComponent(periodo);
-
-        $("#modalReporteLoader").show();
-        $("#iframeReporteEjecutivo").hide();
-        $("#iframeReporteEjecutivo").attr("src", reporteUrlActual);
-
-        $("#modalReporteEjecutivo").modal("show");
+    function loadImageAsDataUrl(url) {
+        return new Promise(function (resolve) {
+            if (!url) { resolve(null); return; }
+            var img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function () {
+                try {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth || img.width || 240;
+                    canvas.height = img.naturalHeight || img.height || 80;
+                    var ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                } catch (e) {
+                    resolve(null);
+                }
+            };
+            img.onerror = function () { resolve(null); };
+            img.src = url;
+        });
     }
 
-    $(document).ready(function () {
-        $("#iframeReporteEjecutivo").on("load", function () {
-            if ($(this).attr("src")) {
-                $("#modalReporteLoader").hide();
-                $(this).show();
-            }
-        });
+    function captureSparklineAsPng(containerId) {
+        return new Promise(function (resolve) {
+            try {
+                var el = document.getElementById(containerId);
+                if (!el) { resolve(null); return; }
+                var svgEl = el.querySelector('svg');
+                if (!svgEl) { resolve(null); return; }
 
-        $("#btnImprimirModal").click(function () {
-            var iframe = document.getElementById("iframeReporteEjecutivo");
-            if (iframe && iframe.contentWindow) {
-                iframe.contentWindow.focus();
-                iframe.contentWindow.print();
+                var cloned = svgEl.cloneNode(true);
+                var rect = svgEl.getBoundingClientRect();
+                var w = Math.max(Math.round(rect.width) || 260, 180);
+                var h = Math.max(Math.round(rect.height) || 55, 48);
+                cloned.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                cloned.setAttribute('width', w);
+                cloned.setAttribute('height', h);
+
+                var svgString = new XMLSerializer().serializeToString(cloned);
+                var svgBase64 = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+
+                var img = new Image();
+                img.onload = function () {
+                    try {
+                        var scale = 2;
+                        var canvas = document.createElement('canvas');
+                        canvas.width = w * scale;
+                        canvas.height = h * scale;
+                        var ctx = canvas.getContext('2d');
+                        ctx.scale(scale, scale);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch (e) {
+                        resolve(null);
+                    }
+                };
+                img.onerror = function () { resolve(null); };
+                img.src = svgBase64;
+            } catch (e) {
+                resolve(null);
             }
         });
-    });
+    }
+
+    function descargarTableroPDF() {
+        if (typeof pdfMake === 'undefined') {
+            alert('La librería de generación PDF aún no ha terminado de cargar. Intente nuevamente en unos segundos.');
+            return;
+        }
+        var d = window.__tableroPdfData;
+        if (!d) {
+            alert('Espere a que el Tablero termine de cargar los datos antes de descargar.');
+            return;
+        }
+
+        var $btn = $('#btnDescargarTablero');
+        var originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Generando...');
+
+        var entidadNombre = ($('#IdEntidad option:selected').text() || d.entidadNombre || 'Entidad').trim();
+        var periodoIni = ($('#Periodo1').val() || '').trim();
+        var periodoFin = ($('#Periodo2').val() || '').trim();
+        var ahora = new Date();
+        var pad2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+        var fechaGen = pad2(ahora.getDate()) + '/' + pad2(ahora.getMonth() + 1) + '/' + ahora.getFullYear() + ' ' + pad2(ahora.getHours()) + ':' + pad2(ahora.getMinutes());
+
+        Promise.all([
+            loadImageAsDataUrl(ffcLogoUrlPdf),
+            loadImageAsDataUrl(d.logoCoopUrl),
+            captureSparklineAsPng('sparkline_suficiencia'),
+            captureSparklineAsPng('sparkline_eficiencia'),
+            captureSparklineAsPng('sparkline_morosidad')
+        ]).then(function (assets) {
+            var logoFfc = assets[0];
+            var logoCoop = assets[1];
+            var imgSuf = assets[2];
+            var imgEfi = assets[3];
+            var imgMora = assets[4];
+
+            function buildKpiCell(kpi, sparkImg) {
+                var statusColor = kpi.status === 'danger' ? '#c2410c' : (kpi.status === 'warning' ? '#b45309' : '#0071AD');
+                var statusBg = kpi.status === 'danger' ? '#ffedd5' : (kpi.status === 'warning' ? '#fef3c7' : '#e6f1f8');
+                var stack = [
+                    {
+                        columns: [
+                            { text: kpi.titulo, fontSize: 8.5, bold: true, color: '#334155', width: '*' },
+                            { text: kpi.badge, fontSize: 7, bold: true, color: statusColor, fillColor: statusBg, alignment: 'right', width: 'auto' }
+                        ],
+                        margin: [0, 0, 0, 4]
+                    },
+                    {
+                        columns: [
+                            { text: kpi.valorActual, fontSize: 16, bold: true, color: '#143750', width: 'auto' },
+                            { text: kpi.variacion, fontSize: 8.5, bold: true, color: kpi.varColor || '#475569', alignment: 'right', margin: [0, 5, 0, 0], width: '*' }
+                        ],
+                        margin: [0, 0, 0, 4]
+                    }
+                ];
+                if (sparkImg) {
+                    stack.push({ image: sparkImg, width: 145, height: 32, alignment: 'center', margin: [0, 2, 0, 4] });
+                }
+                stack.push({
+                    columns: [
+                        { text: kpi.metaLabel, fontSize: 7.2, color: '#64748b', width: '*' },
+                        { text: kpi.metaEstado, fontSize: 7.2, bold: true, color: statusColor, alignment: 'right', width: 'auto' }
+                    ]
+                });
+                return { stack: stack, margin: [4, 4, 4, 4] };
+            }
+
+            var headerCols = [];
+            if (logoFfc) {
+                headerCols.push({ image: logoFfc, width: 105, margin: [0, 2, 10, 0] });
+            }
+            headerCols.push({
+                width: '*',
+                stack: [
+                    { text: 'FONDO DE FORTALECIMIENTO COOPERATIVO (FFC)', fontSize: 9, bold: true, color: '#0071AD', characterSpacing: 0.4 },
+                    { text: 'Sistema de Análisis Cooperativo', fontSize: 15, bold: true, color: '#143750', margin: [0, 1, 0, 1] },
+                    { text: 'Tablero Ejecutivo  •  Monitoreo dinámico en tiempo real', fontSize: 8.5, color: '#64748b' }
+                ]
+            });
+
+            var rightMeta = [
+                { text: entidadNombre.toUpperCase(), fontSize: 10, bold: true, color: '#143750', alignment: 'right' },
+                { text: 'Período: ' + periodoIni + ' a ' + periodoFin, fontSize: 8.5, bold: true, color: '#0071AD', alignment: 'right', margin: [0, 2, 0, 1] },
+                { text: 'Generado: ' + fechaGen, fontSize: 7.5, color: '#64748b', alignment: 'right' }
+            ];
+            if (logoCoop) {
+                headerCols.push({
+                    width: 'auto',
+                    columns: [
+                        { stack: rightMeta, width: 'auto', margin: [0, 0, 8, 0] },
+                        { image: logoCoop, fit: [38, 38], alignment: 'right' }
+                    ]
+                });
+            } else {
+                headerCols.push({ width: 'auto', stack: rightMeta });
+            }
+
+            var cuentasBody = [
+                [
+                    { text: 'Cuenta Principal (¢ Millones)', style: 'tblHeader', alignment: 'left' },
+                    { text: 'Período Anterior (' + periodoIni + ')', style: 'tblHeader', alignment: 'right' },
+                    { text: 'Período Actual (' + periodoFin + ')', style: 'tblHeader', alignment: 'right' },
+                    { text: 'Variación', style: 'tblHeader', alignment: 'right' },
+                    { text: 'Variación %', style: 'tblHeader', alignment: 'right' }
+                ]
+            ];
+            (d.cuentas || []).forEach(function (c) {
+                cuentasBody.push([
+                    { text: c.nombre, bold: true, color: '#1e293b', fontSize: 8.5 },
+                    { text: c.anterior, alignment: 'right', color: '#475569', fontSize: 8.5 },
+                    { text: c.actual, alignment: 'right', bold: true, color: '#143750', fontSize: 8.5 },
+                    { text: c.variacion, alignment: 'right', bold: true, color: c.varColor || '#334155', fontSize: 8.5 },
+                    { text: c.variacionPct, alignment: 'right', bold: true, color: c.varColor || '#334155', fontSize: 8.5 }
+                ]);
+            });
+
+            var pe = d.perdidaEsperada || {};
+            var perdidaBody = [
+                [
+                    { text: 'Concepto', style: 'tblHeader', alignment: 'left' },
+                    { text: pe.periodoAnterior || 'Anterior', style: 'tblHeader', alignment: 'right' },
+                    { text: pe.periodoActual || 'Actual', style: 'tblHeader', alignment: 'right' },
+                    { text: 'Var. Mensual' + (pe.refMensual ? ' (vs ' + pe.refMensual + ')' : ''), style: 'tblHeader', alignment: 'right' },
+                    { text: '% Mensual', style: 'tblHeader', alignment: 'right' },
+                    { text: 'Var. Anual' + (pe.refInteranual ? ' (vs ' + pe.refInteranual + ')' : ''), style: 'tblHeader', alignment: 'right' },
+                    { text: '% Anual', style: 'tblHeader', alignment: 'right' }
+                ],
+                [
+                    { text: 'Pérdida esperada', bold: true, color: '#143750', fontSize: 8.5 },
+                    { text: pe.montoAnterior || '0.000', alignment: 'right', fontSize: 8.5, bold: true, color: '#1e40af' },
+                    { text: pe.montoActual || '0.000', alignment: 'right', fontSize: 8.5, bold: true, color: '#1e40af' },
+                    { text: pe.varMensual || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' },
+                    { text: pe.varMensualPct || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' },
+                    { text: pe.varAnual || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' },
+                    { text: pe.varAnualPct || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' }
+                ]
+            ];
+
+            var indBody = [
+                [
+                    { text: 'Indicador Financiero', style: 'tblHeader', alignment: 'left' },
+                    { text: 'Anterior', style: 'tblHeader', alignment: 'right' },
+                    { text: 'Actual', style: 'tblHeader', alignment: 'right' },
+                    { text: 'Variación', style: 'tblHeader', alignment: 'right' }
+                ]
+            ];
+            (d.indicadores || []).forEach(function (ind, idx) {
+                var bg = (idx % 2 === 1) ? '#f8fafc' : '#ffffff';
+                indBody.push([
+                    { text: ind.nombre, fontSize: 7.8, color: '#1e293b', fillColor: bg },
+                    { text: ind.anterior, fontSize: 7.8, alignment: 'right', color: '#64748b', fillColor: bg },
+                    { text: ind.actual, fontSize: 7.8, bold: true, alignment: 'right', color: '#143750', fillColor: bg },
+                    { text: ind.variacion, fontSize: 7.8, bold: true, alignment: 'right', color: ind.varColor || '#475569', fillColor: bg }
+                ]);
+            });
+
+            var docDefinition = {
+                pageSize: 'LETTER',
+                pageOrientation: 'landscape',
+                pageMargins: [28, 24, 28, 30],
+                content: [
+                    {
+                        canvas: [{ type: 'rect', x: 0, y: 0, w: 736, h: 4, color: '#0071AD' }],
+                        margin: [0, 0, 0, 8]
+                    },
+                    {
+                        columns: headerCols,
+                        columnGap: 10,
+                        margin: [0, 0, 0, 6]
+                    },
+                    {
+                        canvas: [{ type: 'line', x1: 0, y1: 0, x2: 736, y2: 0, lineWidth: 1, lineColor: '#cbd5e1' }],
+                        margin: [0, 0, 0, 10]
+                    },
+                    { text: 'INDICADORES CLAVE DE DESEMPEÑO', style: 'sectionTitle' },
+                    {
+                        table: {
+                            widths: ['*', '*', '*'],
+                            body: [[
+                                buildKpiCell(d.kpis[0], imgSuf),
+                                buildKpiCell(d.kpis[1], imgEfi),
+                                buildKpiCell(d.kpis[2], imgMora)
+                            ]]
+                        },
+                        layout: {
+                            hLineWidth: function () { return 0.75; },
+                            vLineWidth: function () { return 0.75; },
+                            hLineColor: function () { return '#cbd5e1'; },
+                            vLineColor: function () { return '#cbd5e1'; },
+                            fillColor: function () { return '#ffffff'; }
+                        },
+                        margin: [0, 0, 0, 10]
+                    },
+                    {
+                        columns: [
+                            {
+                                width: '56%',
+                                stack: [
+                                    { text: 'CUENTAS PRINCIPALES (¢ MILLONES)', style: 'sectionTitle' },
+                                    {
+                                        table: {
+                                            headerRows: 1,
+                                            widths: ['*', 62, 62, 54, 48],
+                                            body: cuentasBody
+                                        },
+                                        layout: {
+                                            fillColor: function (rowIdx) { return rowIdx === 0 ? '#143750' : (rowIdx % 2 === 0 ? '#f8fafc' : '#ffffff'); },
+                                            hLineWidth: function () { return 0.5; },
+                                            vLineWidth: function () { return 0.5; },
+                                            hLineColor: function () { return '#e2e8f0'; },
+                                            vLineColor: function () { return '#e2e8f0'; },
+                                            paddingLeft: function () { return 5; },
+                                            paddingRight: function () { return 5; },
+                                            paddingTop: function () { return 4; },
+                                            paddingBottom: function () { return 4; }
+                                        },
+                                        margin: [0, 0, 0, 10]
+                                    },
+                                    { text: 'PÉRDIDA ESPERADA DE LA CARTERA DE CRÉDITO', style: 'sectionTitle' },
+                                    {
+                                        table: {
+                                            headerRows: 1,
+                                            widths: ['*', 44, 44, 58, 42, 58, 42],
+                                            body: perdidaBody
+                                        },
+                                        layout: {
+                                            fillColor: function (rowIdx) { return rowIdx === 0 ? '#0071AD' : '#ffffff'; },
+                                            hLineWidth: function () { return 0.5; },
+                                            vLineWidth: function () { return 0.5; },
+                                            hLineColor: function () { return '#bae6fd'; },
+                                            vLineColor: function () { return '#bae6fd'; },
+                                            paddingLeft: function () { return 4; },
+                                            paddingRight: function () { return 4; },
+                                            paddingTop: function () { return 4; },
+                                            paddingBottom: function () { return 4; }
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                width: '44%',
+                                stack: [
+                                    { text: 'INDICADORES FINANCIEROS', style: 'sectionTitle' },
+                                    {
+                                        table: {
+                                            headerRows: 1,
+                                            widths: ['*', 44, 50, 48],
+                                            body: indBody
+                                        },
+                                        layout: {
+                                            fillColor: function (rowIdx) { return rowIdx === 0 ? '#143750' : null; },
+                                            hLineWidth: function () { return 0.5; },
+                                            vLineWidth: function () { return 0.5; },
+                                            hLineColor: function () { return '#e2e8f0'; },
+                                            vLineColor: function () { return '#e2e8f0'; },
+                                            paddingLeft: function () { return 4; },
+                                            paddingRight: function () { return 4; },
+                                            paddingTop: function () { return 3.2; },
+                                            paddingBottom: function () { return 3.2; }
+                                        }
+                                    }
+                                ]
+                            }
+                        ],
+                        columnGap: 12
+                    }
+                ],
+                footer: function (currentPage, pageCount) {
+                    return {
+                        columns: [
+                            { text: 'Fondo de Fortalecimiento Cooperativo (FFC)  •  Sistema de Análisis Cooperativo', fontSize: 7.5, color: '#64748b', margin: [28, 6, 0, 0] },
+                            { text: 'Página ' + currentPage + ' de ' + pageCount, fontSize: 7.5, color: '#64748b', alignment: 'right', margin: [0, 6, 28, 0] }
+                        ]
+                    };
+                },
+                styles: {
+                    sectionTitle: { fontSize: 8.5, bold: true, color: '#0071AD', margin: [0, 0, 0, 4], characterSpacing: 0.3 },
+                    tblHeader: { fontSize: 7.5, bold: true, color: '#ffffff' }
+                },
+                defaultStyle: { font: 'Roboto' }
+            };
+
+            var safeEnt = entidadNombre.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Entidad';
+            var safePer = (periodoFin || 'Corte').replace(/[^a-zA-Z0-9]+/g, '-');
+            pdfMake.createPdf(docDefinition).download('Tablero_SAC_' + safeEnt + '_' + safePer + '.pdf');
+
+            $btn.prop('disabled', false).html(originalHtml);
+        }).catch(function (err) {
+            console.error('Error al generar PDF del Tablero:', err);
+            alert('No fue posible generar el archivo PDF del Tablero. Intente nuevamente.');
+            $btn.prop('disabled', false).html(originalHtml);
+        });
+    }
 
     function help(titulo, detalle) {
         $('#titulo').html(titulo);
@@ -242,29 +525,7 @@
 
     var meses = new Array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
 
-    // Obsoleto: getPDF() hacía referencia al antiguo contenedor estático #dashboard.
-    // La exportación e impresión oficial se realiza vía openInformeEjecutivo().
-    /*
-    function getPDF() {
-        var divContent1 = $("#dashboard").html();
-        divContent1 = divContent1.replace("hidden", "");
-
-        var printWindow = window.open('', '', 'height=500, width=1500');
-        printWindow.document.write('<html><head>');
-        printWindow.document.write('<link rel="stylesheet" href="http://www.ffc.co.cr/FFC/Content/theme/dist/css/AdminLTE.min.css" type="text/css" />');
-        printWindow.document.write('<link rel="stylesheet" href="http://www.ffc.co.cr/FFC/Content/theme/dist/css/skins/_all-skins.min.css" type="text/css" />');
-        printWindow.document.write('<link rel="stylesheet" href="http://www.ffc.co.cr/FFC/Content/Site.css" type="text/css" />');
-        printWindow.document.write('<link rel="stylesheet" href="http://www.ffc.co.cr/FFC/Content/theme/bower_components/bootstrap/dist/css/bootstrap.min.css"><html>');
-
-        printWindow.document.write('</head><body>');
-        printWindow.document.write(divContent1);
-        printWindow.document.write('</body></html>');
-        printWindow.print();
-        printWindow.close();
-    }
-    */
-
-        function getGraph(id) {
+    function getGraph(id) {
         if (id === 'S1') {
             if (typeof mSuficiencia === 'function') {
                 mSuficiencia();
@@ -369,96 +630,10 @@
         }, 150);
     }
 
-    // ==========================================
-    // Control de Animaciones en GrÃÂ¡ficos Highcharts
-    // ==========================================
-    function getChartAnimationPreference() {
-        var pref = localStorage.getItem('fga_charts_animation');
-        if (pref === null) {
-            try { localStorage.setItem('fga_charts_animation', 'true'); } catch (e) {}
-            return true;
-        }
-        return pref === 'true';
-    }
-
-    function applyHighchartsAnimationSettings(enabled) {
-        if (typeof Highcharts === 'undefined') return;
-        Highcharts.setOptions({
-            chart: {
-                animation: enabled ? { duration: 1200, easing: 'easeOutCubic' } : false
-            },
-            plotOptions: {
-                series: {
-                    animation: enabled ? { duration: 1200 } : false
-                },
-                areaspline: {
-                    animation: enabled ? { duration: 1200 } : false
-                },
-                line: {
-                    animation: enabled ? { duration: 1200 } : false
-                },
-                column: {
-                    animation: enabled ? { duration: 1000 } : false
-                }
-            }
-        });
-    }
-
-    function updateAnimationSwitchUI(enabled) {
-        var sw = $('#toggleAnimSwitch');
-        if (enabled) {
-            sw.addClass('active');
-        } else {
-            sw.removeClass('active');
-        }
-    }
-
-    function toggleChartAnimations() {
-        var current = getChartAnimationPreference();
-        var next = !current;
-        localStorage.setItem('fga_charts_animation', next ? 'true' : 'false');
-        updateAnimationSwitchUI(next);
-        applyHighchartsAnimationSettings(next);
-
-        // Si ya hay grÃÂ¡ficos Highcharts renderizados, actualizarlos en tiempo real
-        if (typeof Highcharts !== 'undefined' && Highcharts.charts) {
-            Highcharts.charts.forEach(function (chart) {
-                if (chart && chart.series) {
-                    chart.update({
-                        chart: {
-                            animation: next ? { duration: 1000, easing: 'easeOutCubic' } : false
-                        },
-                        plotOptions: {
-                            series: {
-                                animation: next ? { duration: 1000 } : false
-                            }
-                        }
-                    }, false);
-
-                    if (next) {
-                        chart.series.forEach(function (s) {
-                            if (s.animate) {
-                                s.animate(true);
-                                s.animate(false);
-                            }
-                        });
-                    }
-                    chart.redraw(next ? { duration: 800 } : false);
-                }
-            });
-        }
-    }
-
-    // Inicializar configuraciÃÂ³n global de animaciÃÂ³n previa a la creaciÃÂ³n de los grÃÂ¡ficos
-    var initialAnimPref = getChartAnimationPreference();
-    applyHighchartsAnimationSettings(initialAnimPref);
-
     getContent();
 
     $(document).ready(function () {
-        updateAnimationSwitchUI(initialAnimPref);
-
-        $('#IdEntidad, #Periodo1, #Periodo2').on('change', function () {
+        $('#IdEntidad').on('change', function () {
             getContent();
         });
 
@@ -468,5 +643,3 @@
     });
 
 </script>
-
-
