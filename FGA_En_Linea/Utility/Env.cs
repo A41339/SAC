@@ -276,20 +276,21 @@ namespace FGA
             else
             {
                 HttpRuntime.Cache.Remove("AllMenuBar");
-                var keysToRemove = new List<string>();
-                var enumerator = HttpRuntime.Cache.GetEnumerator();
-                while (enumerator.MoveNext())
+            }
+
+            var keysToRemove = new List<string>();
+            var enumerator = HttpRuntime.Cache.GetEnumerator();
+            while (enumerator.MoveNext())
+            {
+                string k = enumerator.Key?.ToString() ?? "";
+                if ((!roleId.HasValue && k.StartsWith("RoleMenuStructure_")) || k.StartsWith("UserRoleSync_"))
                 {
-                    string k = enumerator.Key?.ToString() ?? "";
-                    if (k.StartsWith("RoleMenuStructure_"))
-                    {
-                        keysToRemove.Add(k);
-                    }
+                    keysToRemove.Add(k);
                 }
-                foreach (var k in keysToRemove)
-                {
-                    HttpRuntime.Cache.Remove(k);
-                }
+            }
+            foreach (var k in keysToRemove)
+            {
+                HttpRuntime.Cache.Remove(k);
             }
         }
 
@@ -541,6 +542,74 @@ namespace FGA
             return sb.ToString();
         }
 
+        private class LogoCooperativaCacheItem
+        {
+            public string CleanName { get; set; }
+            public string FileName { get; set; }
+            public string FullPath { get; set; }
+            public long LastWriteTicks { get; set; }
+        }
+
+        private static List<LogoCooperativaCacheItem> ObtenerMapaLogosCooperativas()
+        {
+            const string cacheKey = "Cache_Logos_Cooperativas_Mapa";
+            var cached = HttpRuntime.Cache?.Get(cacheKey) as List<LogoCooperativaCacheItem>;
+            if (cached != null)
+            {
+                return cached;
+            }
+
+            var result = new List<LogoCooperativaCacheItem>();
+            try
+            {
+                string dirFisica = null;
+                var ctx = System.Web.HttpContext.Current;
+                if (ctx != null && ctx.Server != null)
+                {
+                    dirFisica = ctx.Server.MapPath("~/Content/images/logos_cooperativas");
+                }
+                else
+                {
+                    dirFisica = System.Web.Hosting.HostingEnvironment.MapPath("~/Content/images/logos_cooperativas");
+                }
+
+                if (!string.IsNullOrEmpty(dirFisica) && System.IO.Directory.Exists(dirFisica))
+                {
+                    var archivos = System.IO.Directory.GetFiles(dirFisica, "*_Icono.png");
+                    foreach (var arch in archivos)
+                    {
+                        string fileName = System.IO.Path.GetFileName(arch);
+                        string cleanFile = NormalizarTextoParaMatchLogo(fileName.Replace("_Icono.png", ""));
+                        if (string.IsNullOrEmpty(cleanFile)) continue;
+
+                        long ticks = 0;
+                        try { ticks = System.IO.File.GetLastWriteTimeUtc(arch).Ticks; } catch { }
+
+                        result.Add(new LogoCooperativaCacheItem
+                        {
+                            CleanName = cleanFile,
+                            FileName = fileName,
+                            FullPath = arch,
+                            LastWriteTicks = ticks
+                        });
+                    }
+                }
+
+                if (HttpRuntime.Cache != null)
+                {
+                    HttpRuntime.Cache.Insert(
+                        cacheKey,
+                        result,
+                        null,
+                        DateTime.UtcNow.AddMinutes(5),
+                        System.Web.Caching.Cache.NoSlidingExpiration);
+                }
+            }
+            catch { }
+
+            return result;
+        }
+
         /// <summary>
         /// Resuelve la URL del logotipo/icono transparente de una cooperativa en ~/Content/images/logos_cooperativas/[Nombre]_Icono.png.
         /// Si no existe un icono para la entidad, retorna el fallback proporcionado o el logo estándar en /Content/images/.
@@ -552,51 +621,24 @@ namespace FGA
                 string siteRoot = MicrosoftHelper.MSHelper.GetSiteRoot();
                 string normalizado = NormalizarTextoParaMatchLogo(nombreEntidad);
 
-                if (!string.IsNullOrEmpty(normalizado))
+                if (!string.IsNullOrEmpty(normalizado) && !normalizado.Contains("coopeprueba"))
                 {
-                    // Excepción explícita para Coopepruebas (mantener sin modificaciones)
-                    if (!normalizado.Contains("coopeprueba"))
+                    var logos = ObtenerMapaLogosCooperativas();
+                    foreach (var item in logos)
                     {
-                        string dirFisica = null;
-                        var ctx = System.Web.HttpContext.Current;
-                        if (ctx != null && ctx.Server != null)
+                        if (normalizado.Contains(item.CleanName) || item.CleanName.Contains(normalizado))
                         {
-                            dirFisica = ctx.Server.MapPath("~/Content/images/logos_cooperativas");
-                        }
-                        else
-                        {
-                            dirFisica = System.Web.Hosting.HostingEnvironment.MapPath("~/Content/images/logos_cooperativas");
-                        }
-
-                        if (!string.IsNullOrEmpty(dirFisica) && System.IO.Directory.Exists(dirFisica))
-                        {
-                            var archivos = System.IO.Directory.GetFiles(dirFisica, "*_Icono.png");
-                            foreach (var arch in archivos)
+                            string versionParam = item.LastWriteTicks > 0 ? ("?v=" + item.LastWriteTicks) : "";
+                            try
                             {
-                                string fileName = System.IO.Path.GetFileName(arch);
-                                string cleanFile = NormalizarTextoParaMatchLogo(fileName.Replace("_Icono.png", ""));
-                                if (!string.IsNullOrEmpty(cleanFile) && (normalizado.Contains(cleanFile) || cleanFile.Contains(normalizado)))
+                                if (System.Web.Hosting.HostingEnvironment.IsHosted)
                                 {
-                                    string versionParam = "";
-                                    try
-                                    {
-                                        long ticks = System.IO.File.GetLastWriteTimeUtc(arch).Ticks;
-                                        versionParam = "?v=" + ticks;
-                                    }
-                                    catch { }
-
-                                    try
-                                    {
-                                        if (System.Web.Hosting.HostingEnvironment.IsHosted)
-                                        {
-                                            return System.Web.VirtualPathUtility.ToAbsolute("~/Content/images/logos_cooperativas/" + fileName) + versionParam;
-                                        }
-                                    }
-                                    catch { }
-
-                                    return siteRoot + "/Content/images/logos_cooperativas/" + fileName + versionParam;
+                                    return System.Web.VirtualPathUtility.ToAbsolute("~/Content/images/logos_cooperativas/" + item.FileName) + versionParam;
                                 }
                             }
+                            catch { }
+
+                            return siteRoot + "/Content/images/logos_cooperativas/" + item.FileName + versionParam;
                         }
                     }
                 }
@@ -624,28 +666,12 @@ namespace FGA
                 string normalizado = NormalizarTextoParaMatchLogo(nombreEntidad);
                 if (!string.IsNullOrEmpty(normalizado) && !normalizado.Contains("coopeprueba"))
                 {
-                    string dirFisica = null;
-                    var ctx = System.Web.HttpContext.Current;
-                    if (ctx != null && ctx.Server != null)
+                    var logos = ObtenerMapaLogosCooperativas();
+                    foreach (var item in logos)
                     {
-                        dirFisica = ctx.Server.MapPath("~/Content/images/logos_cooperativas");
-                    }
-                    else
-                    {
-                        dirFisica = System.Web.Hosting.HostingEnvironment.MapPath("~/Content/images/logos_cooperativas");
-                    }
-
-                    if (!string.IsNullOrEmpty(dirFisica) && System.IO.Directory.Exists(dirFisica))
-                    {
-                        var archivos = System.IO.Directory.GetFiles(dirFisica, "*_Icono.png");
-                        foreach (var arch in archivos)
+                        if (normalizado.Contains(item.CleanName) || item.CleanName.Contains(normalizado))
                         {
-                            string fileName = System.IO.Path.GetFileName(arch);
-                            string cleanFile = NormalizarTextoParaMatchLogo(fileName.Replace("_Icono.png", ""));
-                            if (!string.IsNullOrEmpty(cleanFile) && (normalizado.Contains(cleanFile) || cleanFile.Contains(normalizado)))
-                            {
-                                return arch;
-                            }
+                            return item.FullPath;
                         }
                     }
                 }
@@ -684,9 +710,7 @@ namespace FGA
                     bool dbEnabled = true;
                     try
                     {
-                        var lista = WcfHelper.Execute<FGA_En_Linea.ParametrosService.ParametrosServiceClient, FGA.Models.Parametros[]>(
-                            c => c.GetAll()
-                        );
+                        var lista = FGA.Controllers.BaseController.GetParametrosSistema();
                         if (lista != null)
                         {
                             var param = lista.FirstOrDefault(p => string.Equals(p.Llave, "CHATBOT_HABILITADO", StringComparison.OrdinalIgnoreCase));
@@ -703,7 +727,7 @@ namespace FGA
                         dbEnabled = true;
                     }
 
-                    ctx.Cache.Insert("Chatbot_Habilitado_BD", dbEnabled, null, DateTime.Now.AddSeconds(60), System.Web.Caching.Cache.NoSlidingExpiration);
+                    ctx.Cache.Insert("Chatbot_Habilitado_BD", dbEnabled, null, DateTime.Now.AddMinutes(5), System.Web.Caching.Cache.NoSlidingExpiration);
                     return dbEnabled;
                 }
 
@@ -740,9 +764,7 @@ namespace FGA
                     bool dbEnabled = true;
                     try
                     {
-                        var lista = WcfHelper.Execute<FGA_En_Linea.ParametrosService.ParametrosServiceClient, FGA.Models.Parametros[]>(
-                            c => c.GetAll()
-                        );
+                        var lista = FGA.Controllers.BaseController.GetParametrosSistema();
                         if (lista != null)
                         {
                             var param = lista.FirstOrDefault(p =>
@@ -762,7 +784,7 @@ namespace FGA
                         dbEnabled = true;
                     }
 
-                    ctx.Cache.Insert("Alertas_Habilitadas_BD", dbEnabled, null, DateTime.Now.AddSeconds(60), System.Web.Caching.Cache.NoSlidingExpiration);
+                    ctx.Cache.Insert("Alertas_Habilitadas_BD", dbEnabled, null, DateTime.Now.AddMinutes(5), System.Web.Caching.Cache.NoSlidingExpiration);
                     return dbEnabled;
                 }
 

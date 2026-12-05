@@ -161,7 +161,7 @@ $(function () {
     var ajaxIgnoredUrls = [
         'chatbot', 'getpartial', 'getresumen', 'getseriealerta', 'actualizarfiltros',
         'getgraphoptions', 'gethistoricoindicador', 'alertas/obtener', 'marcarleida',
-        'obtenerpendientes', 'notificac', 'signalr', 'export', 'excel'
+        'obtenerpendientes', 'notificac', 'signalr', 'export', 'excel', 'getsearchmenucatalog'
     ];
 
     function isMainQueryAjax(url) {

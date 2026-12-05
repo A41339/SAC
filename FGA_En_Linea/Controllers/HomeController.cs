@@ -67,10 +67,21 @@ namespace FGA.Controllers
             return View();
         }
 
+        private class DashboardSpCacheEntry
+        {
+            public List<FGA_Consultar_Grafico_Suficiencia_Result> Suficiencia { get; set; }
+            public List<FGA_Consultar_Matrices_PerdidaEstimada_Result> Perdida { get; set; }
+            public FGA_Consultar_Dashboard_Result[] DashboardRows { get; set; }
+        }
+
         public ActionResult GetContent(String IdEntidad, string Periodo1, string Periodo2)
         {
             try
             {
+                if (!string.IsNullOrEmpty(IdEntidad))
+                {
+                    Session["IdEntidad"] = IdEntidad;
+                }
                 Load();
                 DateTime p1 = Utilitarios.ConvertirAFecha(Periodo1);
                 DateTime p2 = Utilitarios.ConvertirAFecha(Periodo2);
@@ -78,7 +89,7 @@ namespace FGA.Controllers
                 Session["Periodo1"] = p1.ToShortDateString();
                 Session["Periodo2"] = p2.ToShortDateString();
 
-                Dashboard view = CargarDashboard(IdEntidad, p1, p2);
+                Dashboard view = CargarDashboard(IdEntidad, p1, p2, alreadyLoaded: true);
                 return PartialView("_Intro", view);
             }
             catch (Exception)
@@ -87,7 +98,7 @@ namespace FGA.Controllers
                 {
                     DateTime p1 = DateTime.Now.AddMonths(-3);
                     DateTime p2 = DateTime.Now.AddMonths(-1);
-                    Dashboard view = CargarDashboard(IdEntidad, p1, p2);
+                    Dashboard view = CargarDashboard(IdEntidad, p1, p2, alreadyLoaded: true);
                     return PartialView("_Intro", view);
                 }
                 catch
@@ -97,29 +108,27 @@ namespace FGA.Controllers
             }
         }
 
-        private Dashboard CargarDashboard(string IdEntidad, DateTime PeriodoI, DateTime PeriodoF)
+        private Dashboard CargarDashboard(string IdEntidad, DateTime PeriodoI, DateTime PeriodoF, bool alreadyLoaded = false)
         {
             if (string.IsNullOrEmpty(IdEntidad) && Session["IdEntidad"] != null)
             {
                 IdEntidad = Session["IdEntidad"].ToString();
             }
             Session["IdEntidad"] = IdEntidad;
-            Load();
+            if (!alreadyLoaded)
+            {
+                Load();
+            }
 
             var view = new Dashboard();
-            var info = new List<FGA_Consultar_Estado_Proyeccion_Result>();
-            var takTasas = new List<FGA_Consultar_Modelo_Tasas_Result>();
-            var takRenta = new List<FGA_Consultar_Modelo_Margen_Result>();
-            var takMora = new List<FGA_Consultar_Grafico_Mora_Cartera_Result>();
-            var takCS = new List<FGA_Consultar_Variacion_CS_Result>();
-            var takCartera = new List<FGA_Consultar_CarteraTotal_Result>();
-            var takSuficiencia = new List<FGA_Consultar_Grafico_Suficiencia_Result>();
 
             try
             {
                 if (!string.IsNullOrEmpty(IdEntidad))
                 {
-                    var entRes = ent.Get(IdEntidad);
+                    var allEnts = Session["AllEntidades"] as Entidad[];
+                    var entRes = allEnts?.FirstOrDefault(e => e != null && e.Id != null && e.Id.Trim() == IdEntidad.Trim())
+                                 ?? WcfHelper.Execute<FGA_En_Linea.EntidadService.EntidadServiceClient, Entidad>(c => c.Get(IdEntidad));
                     if (entRes != null)
                     {
                         view.prudencial = entRes.Perfil_Entidad_Id == 2;
@@ -128,143 +137,176 @@ namespace FGA.Controllers
             }
             catch { }
 
-            Parallel.Invoke(
-                () => {
-                    try { info = sp.FGA_Consultar_Estado_Proyeccion(IdEntidad, PeriodoF)?.ToList() ?? new List<FGA_Consultar_Estado_Proyeccion_Result>(); } catch { }
-                },
-                () => {
-                    // Gráficos de Tasas y Rentabilidad omitidos del Dashboard
-                },
-                () => {
-                    // Gráficos de Tasas y Rentabilidad omitidos del Dashboard
-                },
-                () => {
-                    try { takCartera = sp.FGA_Consultar_CarteraTotal(IdEntidad, PeriodoI, PeriodoF, 12)?.ToList() ?? new List<FGA_Consultar_CarteraTotal_Result>(); } catch { }
-                },
-                () => {
-                    try { takMora = sp.FGA_Consultar_Grafico_Mora_Cartera(IdEntidad, PeriodoI, PeriodoF)?.ToList() ?? new List<FGA_Consultar_Grafico_Mora_Cartera_Result>(); } catch { }
-                },
-                () => {
-                    try { takSuficiencia = sp.FGA_Consultar_Grafico_Suficiencia(IdEntidad, PeriodoI, PeriodoF)?.ToList() ?? new List<FGA_Consultar_Grafico_Suficiencia_Result>(); } catch { }
-                },
-                () => {
-                    // Gráfico de Variación Capital Social omitido del Dashboard
-                },
-                () => {
-                    try
-                    {
-                        if (!string.IsNullOrEmpty(IdEntidad))
-                        {
-                            DateTime fechaInicioHistoria = PeriodoI < PeriodoF.AddMonths(-14) ? PeriodoI : PeriodoF.AddMonths(-14);
-                            var listPerdida = sp.FGA_Consultar_Matrices_PerdidaEstimada(IdEntidad, fechaInicioHistoria, PeriodoF)?.ToList();
+            string dashCacheKey = string.Format("HomeDashSP_{0}_{1:yyyyMMdd}_{2:yyyyMMdd}", IdEntidad ?? "", PeriodoI, PeriodoF);
+            var cachedSp = System.Web.HttpRuntime.Cache?.Get(dashCacheKey) as DashboardSpCacheEntry;
 
-                            if (listPerdida != null && listPerdida.Count > 0)
-                            {
-                                var regActual = listPerdida.OrderByDescending(o => o.PERIODO).FirstOrDefault(o => o.PERIODO <= PeriodoF) 
-                                                ?? listPerdida.LastOrDefault();
+            List<FGA_Consultar_Grafico_Suficiencia_Result> takSuficiencia;
+            List<FGA_Consultar_Matrices_PerdidaEstimada_Result> listPerdida;
+            FGA_Consultar_Dashboard_Result[] dashResult;
 
-                                var regAnterior = listPerdida.FirstOrDefault(o => o.PERIODO.Year == PeriodoI.Year && o.PERIODO.Month == PeriodoI.Month)
-                                                  ?? (listPerdida.Count > 1 ? listPerdida[listPerdida.Count - 2] : null);
+            if (cachedSp != null)
+            {
+                takSuficiencia = cachedSp.Suficiencia ?? new List<FGA_Consultar_Grafico_Suficiencia_Result>();
+                listPerdida = cachedSp.Perdida;
+                dashResult = cachedSp.DashboardRows;
+            }
+            else
+            {
+                takSuficiencia = new List<FGA_Consultar_Grafico_Suficiencia_Result>();
+                listPerdida = null;
+                dashResult = null;
 
-                                DateTime mesAntFecha = regActual.PERIODO.AddMonths(-1);
-                                var regMesAnt = listPerdida.FirstOrDefault(o => o.PERIODO.Year == mesAntFecha.Year && o.PERIODO.Month == mesAntFecha.Month);
-
-                                DateTime anoAntFecha = regActual.PERIODO.AddYears(-1);
-                                var regAnoAnt = listPerdida.FirstOrDefault(o => o.PERIODO.Year == anoAntFecha.Year && o.PERIODO.Month == anoAntFecha.Month);
-
-                                decimal actualMonto = regActual?.PERDIDA_ESTIMADA ?? 0;
-                                decimal anteriorMonto = regAnterior?.PERDIDA_ESTIMADA ?? 0;
-                                decimal mesAntMonto = regMesAnt?.PERDIDA_ESTIMADA ?? 0;
-                                decimal anoAntMonto = regAnoAnt?.PERDIDA_ESTIMADA ?? 0;
-
-                                decimal varMensualMonto = actualMonto - mesAntMonto;
-                                decimal varMensualPct = mesAntMonto != 0 ? (varMensualMonto / Math.Abs(mesAntMonto)) * 100 : 0;
-
-                                decimal varInteranualMonto = actualMonto - anoAntMonto;
-                                decimal varInteranualPct = anoAntMonto != 0 ? (varInteranualMonto / Math.Abs(anoAntMonto)) * 100 : 0;
-
-                                view.PerdidaEsperadaTabla = new TablaPerdidaEsperada
-                                {
-                                    PeriodoAnterior = regAnterior != null ? regAnterior.PERIODO.ToString("MM/yyyy") : PeriodoI.ToString("MM/yyyy"),
-                                    PeriodoActual = regActual != null ? regActual.PERIODO.ToString("MM/yyyy") : PeriodoF.ToString("MM/yyyy"),
-                                    PeriodoRefMensual = regMesAnt != null ? regMesAnt.PERIODO.ToString("MM/yyyy") : mesAntFecha.ToString("MM/yyyy"),
-                                    PeriodoRefInteranual = regAnoAnt != null ? regAnoAnt.PERIODO.ToString("MM/yyyy") : anoAntFecha.ToString("MM/yyyy"),
-                                    MontoAnterior = anteriorMonto,
-                                    MontoActual = actualMonto,
-                                    VarMensualMonto = varMensualMonto,
-                                    VarMensualPct = varMensualPct,
-                                    VarInteranualMonto = varInteranualMonto,
-                                    VarInteranualPct = varInteranualPct,
-                                    HasData = true,
-                                    HasMensual = regMesAnt != null,
-                                    HasInteranual = regAnoAnt != null
-                                };
-                            }
-                        }
-                    }
-                    catch { }
-                },
-                () =>
-                {
-                    if (!string.IsNullOrEmpty(IdEntidad))
+                // Ejecutar en paralelo únicamente los 3 SPs que realmente se renderizan en _Intro.cshtml,
+                // usando un cliente WCF independiente por hilo (thread-safe).
+                Parallel.Invoke(
+                    () =>
                     {
                         try
                         {
-                            var result = sp.FGA_Consultar_Dashboard(IdEntidad, PeriodoI, PeriodoF);
-
-                            if (result != null && result.Length > 0)
+                            takSuficiencia = WcfHelper.Execute<FGA_En_Linea.SPService.SPClient, FGA_Consultar_Grafico_Suficiencia_Result[]>(
+                                c => c.FGA_Consultar_Grafico_Suficiencia(IdEntidad, PeriodoI, PeriodoF)
+                            )?.ToList() ?? new List<FGA_Consultar_Grafico_Suficiencia_Result>();
+                        }
+                        catch { }
+                    },
+                    () =>
+                    {
+                        try
+                        {
+                            if (!string.IsNullOrEmpty(IdEntidad))
                             {
-                                SetDashboardValue(view.Riesgo, result, view.idRiesgo);
-                                SetDashboardValue(view.Activo, result, view.idActivo);
-                                SetDashboardValue(view.CalceMes, result, view.idCalceMes);
-                                SetDashboardValue(view.Morosidad, result, view.idMorosidad);
-                                SetDashboardValue(view.Compromiso, result, view.idCompromiso);
-                                SetDashboardValue(view.Calce3Meses, result, view.idCalce3Mes);
-                                SetDashboardValue(view.CostoAdmin, result, view.idCostoAdmin);
-                                SetDashboardValue(view.Suficiencia, result, view.idSuficiencia);
-                                SetDashboardValue(view.RiesgoTasa, result, view.idRiesgoTasa);
-                                SetDashboardValue(view.RiesgoCambiario, result, view.idRiesgoCambiario);
-                                SetDashboardValue(view.PerdidaAcumulada, result, view.idPerdidaAcumulada);
-                                SetDashboardValue(view.PerdidaEsperada, result, view.idPerdidaEsperada);
-
-                                try
-                                {
-                                    SetDashboardValue(view.ICL, result, view.idICL);
-                                    SetDashboardValue(view.Apalancamiento, result, view.idApalancamiento);
-                                    SetDashboardValue(view.CN1, result, view.idCN1);
-                                    SetDashboardValue(view.CNN1, result, view.idCCN1);
-
-                                    SetDashboardValue(view.ResultadoPeriodo, result, view.idResultadoPeriodo);
-                                    SetDashboardValue(view.CarteraCredito, result, view.idCarteraCredito);
-                                    SetDashboardValue(view.ObligacionesPublico, result, view.idObligacionesPublico);
-
-                                    SetDashboardValue(view.Deudores100, result, view.idDeudores100);
-                                    SetDashboardValue(view.InversionesTitulos, result, view.idInversionesTitulos);
-                                    SetDashboardValue(view.CaptacionesPlazo, result, view.idCaptacionesPlazo);
-                                    SetDashboardValue(view.EstimacionesMora, result, view.idEstimacionesMora);
-                                    SetDashboardValue(view.Rentabilidad, result, view.idRentabilidad);
-
-                                    // 4 Indicadores Fase I (FFC-112)
-                                    SetDashboardValue(view.MargenActivos, result, view.idMargenActivos);
-                                    SetDashboardValue(view.MargenPromedio, result, view.idMargenPromedio);
-                                    SetDashboardValue(view.Concentracion20, result, view.idConcentracion20);
-                                    SetDashboardValue(view.DisponibilidadesVista, result, view.idDisponibilidadesVista);
-                                }
-                                catch { }
+                                DateTime fechaInicioHistoria = PeriodoI < PeriodoF.AddMonths(-14) ? PeriodoI : PeriodoF.AddMonths(-14);
+                                listPerdida = WcfHelper.Execute<FGA_En_Linea.SPService.SPClient, FGA_Consultar_Matrices_PerdidaEstimada_Result[]>(
+                                    c => c.FGA_Consultar_Matrices_PerdidaEstimada(IdEntidad, fechaInicioHistoria, PeriodoF)
+                                )?.ToList();
                             }
                         }
                         catch { }
+                    },
+                    () =>
+                    {
+                        if (!string.IsNullOrEmpty(IdEntidad))
+                        {
+                            try
+                            {
+                                dashResult = WcfHelper.Execute<FGA_En_Linea.SPService.SPClient, FGA_Consultar_Dashboard_Result[]>(
+                                    c => c.FGA_Consultar_Dashboard(IdEntidad, PeriodoI, PeriodoF)
+                                );
+                            }
+                            catch { }
+                        }
                     }
+                );
+
+                if (System.Web.HttpRuntime.Cache != null && dashResult != null && dashResult.Length > 0)
+                {
+                    System.Web.HttpRuntime.Cache.Insert(
+                        dashCacheKey,
+                        new DashboardSpCacheEntry
+                        {
+                            Suficiencia = takSuficiencia,
+                            Perdida = listPerdida,
+                            DashboardRows = dashResult
+                        },
+                        null,
+                        DateTime.UtcNow.AddMinutes(5),
+                        System.Web.Caching.Cache.NoSlidingExpiration);
                 }
-            );
+            }
 
-            try { setIRL(info); } catch { }
+            try
+            {
+                if (listPerdida != null && listPerdida.Count > 0)
+                {
+                    var regActual = listPerdida.OrderByDescending(o => o.PERIODO).FirstOrDefault(o => o.PERIODO <= PeriodoF)
+                                    ?? listPerdida.LastOrDefault();
 
-            try { GetVariacionCartera(ref view, takCartera); } catch { }
-            // try { GetCapitalizacion(ref view, takCS); } catch { }
-            try { GetMora(PeriodoI, PeriodoF, ref view, takMora); } catch { }
+                    var regAnterior = listPerdida.FirstOrDefault(o => o.PERIODO.Year == PeriodoI.Year && o.PERIODO.Month == PeriodoI.Month)
+                                      ?? (listPerdida.Count > 1 ? listPerdida[listPerdida.Count - 2] : null);
+
+                    DateTime mesAntFecha = regActual.PERIODO.AddMonths(-1);
+                    var regMesAnt = listPerdida.FirstOrDefault(o => o.PERIODO.Year == mesAntFecha.Year && o.PERIODO.Month == mesAntFecha.Month);
+
+                    DateTime anoAntFecha = regActual.PERIODO.AddYears(-1);
+                    var regAnoAnt = listPerdida.FirstOrDefault(o => o.PERIODO.Year == anoAntFecha.Year && o.PERIODO.Month == anoAntFecha.Month);
+
+                    decimal actualMonto = regActual?.PERDIDA_ESTIMADA ?? 0;
+                    decimal anteriorMonto = regAnterior?.PERDIDA_ESTIMADA ?? 0;
+                    decimal mesAntMonto = regMesAnt?.PERDIDA_ESTIMADA ?? 0;
+                    decimal anoAntMonto = regAnoAnt?.PERDIDA_ESTIMADA ?? 0;
+
+                    decimal varMensualMonto = actualMonto - mesAntMonto;
+                    decimal varMensualPct = mesAntMonto != 0 ? (varMensualMonto / Math.Abs(mesAntMonto)) * 100 : 0;
+
+                    decimal varInteranualMonto = actualMonto - anoAntMonto;
+                    decimal varInteranualPct = anoAntMonto != 0 ? (varInteranualMonto / Math.Abs(anoAntMonto)) * 100 : 0;
+
+                    view.PerdidaEsperadaTabla = new TablaPerdidaEsperada
+                    {
+                        PeriodoAnterior = regAnterior != null ? regAnterior.PERIODO.ToString("MM/yyyy") : PeriodoI.ToString("MM/yyyy"),
+                        PeriodoActual = regActual != null ? regActual.PERIODO.ToString("MM/yyyy") : PeriodoF.ToString("MM/yyyy"),
+                        PeriodoRefMensual = regMesAnt != null ? regMesAnt.PERIODO.ToString("MM/yyyy") : mesAntFecha.ToString("MM/yyyy"),
+                        PeriodoRefInteranual = regAnoAnt != null ? regAnoAnt.PERIODO.ToString("MM/yyyy") : anoAntFecha.ToString("MM/yyyy"),
+                        MontoAnterior = anteriorMonto,
+                        MontoActual = actualMonto,
+                        VarMensualMonto = varMensualMonto,
+                        VarMensualPct = varMensualPct,
+                        VarInteranualMonto = varInteranualMonto,
+                        VarInteranualPct = varInteranualPct,
+                        HasData = true,
+                        HasMensual = regMesAnt != null,
+                        HasInteranual = regAnoAnt != null
+                    };
+                }
+            }
+            catch { }
+
+            try
+            {
+                if (dashResult != null && dashResult.Length > 0)
+                {
+                    SetDashboardValue(view.Riesgo, dashResult, view.idRiesgo);
+                    SetDashboardValue(view.Activo, dashResult, view.idActivo);
+                    SetDashboardValue(view.CalceMes, dashResult, view.idCalceMes);
+                    SetDashboardValue(view.Morosidad, dashResult, view.idMorosidad);
+                    SetDashboardValue(view.Compromiso, dashResult, view.idCompromiso);
+                    SetDashboardValue(view.Calce3Meses, dashResult, view.idCalce3Mes);
+                    SetDashboardValue(view.CostoAdmin, dashResult, view.idCostoAdmin);
+                    SetDashboardValue(view.Suficiencia, dashResult, view.idSuficiencia);
+                    SetDashboardValue(view.RiesgoTasa, dashResult, view.idRiesgoTasa);
+                    SetDashboardValue(view.RiesgoCambiario, dashResult, view.idRiesgoCambiario);
+                    SetDashboardValue(view.PerdidaAcumulada, dashResult, view.idPerdidaAcumulada);
+                    SetDashboardValue(view.PerdidaEsperada, dashResult, view.idPerdidaEsperada);
+
+                    try
+                    {
+                        SetDashboardValue(view.ICL, dashResult, view.idICL);
+                        SetDashboardValue(view.Apalancamiento, dashResult, view.idApalancamiento);
+                        SetDashboardValue(view.CN1, dashResult, view.idCN1);
+                        SetDashboardValue(view.CNN1, dashResult, view.idCCN1);
+
+                        SetDashboardValue(view.ResultadoPeriodo, dashResult, view.idResultadoPeriodo);
+                        SetDashboardValue(view.CarteraCredito, dashResult, view.idCarteraCredito);
+                        SetDashboardValue(view.ObligacionesPublico, dashResult, view.idObligacionesPublico);
+
+                        SetDashboardValue(view.Deudores100, dashResult, view.idDeudores100);
+                        SetDashboardValue(view.InversionesTitulos, dashResult, view.idInversionesTitulos);
+                        SetDashboardValue(view.CaptacionesPlazo, dashResult, view.idCaptacionesPlazo);
+                        SetDashboardValue(view.EstimacionesMora, dashResult, view.idEstimacionesMora);
+                        SetDashboardValue(view.Rentabilidad, dashResult, view.idRentabilidad);
+
+                        // 4 Indicadores Fase I (FFC-112)
+                        SetDashboardValue(view.MargenActivos, dashResult, view.idMargenActivos);
+                        SetDashboardValue(view.MargenPromedio, dashResult, view.idMargenPromedio);
+                        SetDashboardValue(view.Concentracion20, dashResult, view.idConcentracion20);
+                        SetDashboardValue(view.DisponibilidadesVista, dashResult, view.idDisponibilidadesVista);
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+
             try { GetSuficiencia(PeriodoI, PeriodoF, ref view, takSuficiencia); } catch { }
-            // try { GetBrechas(ref view, info); } catch { }
 
             return view;
         }
@@ -792,17 +834,8 @@ namespace FGA.Controllers
             }
         }
 
-        private readonly FGA_En_Linea.SPService.SPClient sp = new FGA_En_Linea.SPService.SPClient();
-        private readonly FGA_En_Linea.EntidadService.EntidadServiceClient ent = new FGA_En_Linea.EntidadService.EntidadServiceClient();
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                sp.SafeClose();
-                ent.SafeClose();
-            }
-
             base.Dispose(disposing);
         }
     }

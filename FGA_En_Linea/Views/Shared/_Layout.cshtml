@@ -30,8 +30,7 @@
     <meta content="width=device-width, initial-scale=0.8, maximum-scale=1, user-scalable=no" name="viewport">
     <link rel="icon" href="~/favicon.ico">
     @Styles.Render("~/Content/css")
-    <link rel="stylesheet" href="@Url.Content("~/Content/theme/bower_components/font-awesome/css/font-awesome.min.css?v=4.7.0")" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+    <script type="text/javascript">window.siteRoot = '@Url.Content("~").TrimEnd('/')';</script>
     @Scripts.Render("~/bundles/javascript")
     <script type="text/javascript">
         // ==========================================================================
@@ -153,19 +152,15 @@
         })();
     </script>
     @Html.Action("HeaderCssJs", "Layout")
-    @RenderSection("ScriptsOrCss", required: false)
-    @RenderSection("Scripts", required: false)
-    <script src="~/signalr/hubs"></script>
-    @{ TempData["ThisUrl"] = Request.Url.ToString(); }
-    <script src="~/Content/DataTable/new/pdfmake.min.js"></script>
-    <script src="~/Content/DataTable/new/vfs_fonts.js"></script>
+    <script src="~/Content/DataTable/new/pdfmake.min.js" defer></script>
+    <script src="~/Content/DataTable/new/vfs_fonts.js" defer></script>
     <script src="https://code.highcharts.com/highcharts.js"></script>
     <script src="https://code.highcharts.com/highcharts-3d.js"></script>
     <script src="https://code.highcharts.com/modules/exporting.js"></script>
     <script src="https://code.highcharts.com/modules/export-data.js"></script>
     <script src="https://code.highcharts.com/modules/offline-exporting.js"></script>
-    <script src="@Url.Content("~/Scripts/echarts.min.js")" defer></script>
-    <script src="@Url.Content("~/Scripts/echarts-gl.min.js")" defer></script>
+    @RenderSection("ScriptsOrCss", required: false)
+    @RenderSection("Scripts", required: false)
     <script>
         // ==========================================================================
         // HOMOLOGACION CORPORATIVA GLOBAL DE HIGHCHARTS (DataLabels, Ejes y Legibilidad)
@@ -621,7 +616,7 @@
                         style: {
                             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
                         },
-                        animation: isAnimEnabled ? { duration: 1200, easing: 'easeOutCubic' } : false
+                        animation: isAnimEnabled ? { duration: 350, easing: 'easeOutCubic' } : false
                     },
                     tooltip: {
                         shared: true,
@@ -662,32 +657,32 @@
                     colors: ['#0071AD', '#959595', '#6DB5CB', '#FE7235', '#B7D8DF', '#565656', '#003F6B', '#0099D6', '#FFB347', '#CFCFCF'],
                     plotOptions: {
                         series: {
-                            animation: isAnimEnabled ? { duration: 1200 } : false,
+                            animation: isAnimEnabled ? { duration: 350 } : false,
                             marker: {
                                 radius: 4,
                                 lineWidth: 0
                             }
                         },
                         spline: {
-                            animation: isAnimEnabled ? { duration: 1200 } : false,
+                            animation: isAnimEnabled ? { duration: 350 } : false,
                             lineWidth: 3
                         },
                         areaspline: {
-                            animation: isAnimEnabled ? { duration: 1200 } : false,
+                            animation: isAnimEnabled ? { duration: 350 } : false,
                             fillOpacity: 0.18,
                             lineWidth: 2
                         },
                         line: {
-                            animation: isAnimEnabled ? { duration: 1200 } : false,
+                            animation: isAnimEnabled ? { duration: 350 } : false,
                             lineWidth: 2.5
                         },
                         column: {
-                            animation: isAnimEnabled ? { duration: 1000 } : false,
+                            animation: isAnimEnabled ? { duration: 350 } : false,
                             borderRadius: 4,
                             borderWidth: 0
                         },
                         bar: {
-                            animation: isAnimEnabled ? { duration: 1000 } : false,
+                            animation: isAnimEnabled ? { duration: 350 } : false,
                             borderRadius: 4,
                             borderWidth: 0
                         }
@@ -1056,7 +1051,9 @@
         });
 
         $(function () {
-            if (!$.connection || !$.connection.chatHub) {
+            // Chat SignalR legado oculto permanentemente (#chatContainer display:none); omitir conexión para liberar red y servidor
+            var legacyChatEnabled = false;
+            if (!legacyChatEnabled || !$.connection || !$.connection.chatHub) {
                 return;
             }
 
@@ -1793,42 +1790,35 @@
             if (!canvas || !canvas.parentElement) return;
             var ctx = canvas.getContext('2d');
             if (!ctx) return;
-            var particles = [];
 
-            function resize() {
+            function renderStaticBackdrop() {
                 if (!canvas.parentElement) return;
                 var rect = canvas.parentElement.getBoundingClientRect();
-                canvas.width = rect.width || 300;
-                canvas.height = rect.height || 100;
-            }
-            resize();
-            $(window).on('resize', resize);
+                var w = Math.round(rect.width || 300);
+                var h = Math.round(rect.height || 100);
+                if (!w || !h) return;
+                canvas.width = w;
+                canvas.height = h;
+                ctx.clearRect(0, 0, w, h);
 
-            for (var i = 0; i < particleCount; i++) {
-                particles.push({
-                    x: Math.random() * (canvas.width || 300),
-                    y: Math.random() * (canvas.height || 300),
-                    vx: (Math.random() - 0.5) * 0.4,
-                    vy: (Math.random() - 0.5) * 0.4,
-                    radius: Math.random() * 1.6 + 0.8,
-                    alpha: Math.random() * 0.4 + 0.2
-                });
-            }
-
-            function draw() {
-                if (!canvas.width || !canvas.height) {
-                    requestAnimationFrame(draw);
-                    return;
+                // Renderizado determinista de 1 frame estático (0% CPU continua, misma estética visual)
+                var particles = [];
+                var seed = canvasId.length * 137;
+                function rand() {
+                    seed = (seed * 9301 + 49297) % 233280;
+                    return seed / 233280;
                 }
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (var i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: rand() * w,
+                        y: rand() * h,
+                        radius: rand() * 1.6 + 0.8,
+                        alpha: rand() * 0.4 + 0.2
+                    });
+                }
+
                 for (var i = 0; i < particles.length; i++) {
                     var p = particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-
-                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                     ctx.fillStyle = 'rgba(134, 210, 221, ' + p.alpha + ')';
@@ -1849,9 +1839,14 @@
                         }
                     }
                 }
-                requestAnimationFrame(draw);
             }
-            draw();
+
+            renderStaticBackdrop();
+            var resizeTimer = null;
+            $(window).on('resize', function () {
+                if (resizeTimer) clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(renderStaticBackdrop, 200);
+            });
         }
 
         $(document).ready(function () {
@@ -2104,13 +2099,14 @@
                 ];
 
                 var searchCatalogUrl = '@Url.Action("GetSearchMenuCatalog", "Modulo")';
+                var menuCatalogCacheKey = 'sac_menu_catalog_v1_' + '@Env.GetUserInfo("roleid")' + '_' + '@Url.Content("~")';
 
                 function buildMenuIndex() {
                     indexedMenus = [];
                     var colorIdx = 0;
                     var addedUrls = {};
 
-                    $.getJSON(searchCatalogUrl, function (data) {
+                    function applyMenuCatalog(data) {
                         if (data && data.length > 0) {
                             $.each(data, function (idx, item) {
                                 if (!item.url || item.url === '#') return;
@@ -2266,11 +2262,42 @@
                                 color: color
                             });
                         });
+                    }
+
+                    var pathLow = (window.location.pathname || '').toLowerCase();
+                    var isAdminMenuScreen = pathLow.indexOf('/menu') !== -1 || pathLow.indexOf('/role') !== -1;
+                    if (!isAdminMenuScreen) {
+                        try {
+                            var cachedRaw = sessionStorage.getItem(menuCatalogCacheKey);
+                            if (cachedRaw) {
+                                var cachedObj = JSON.parse(cachedRaw);
+                                if (cachedObj && Array.isArray(cachedObj.data) && cachedObj.data.length > 0 && (Date.now() - cachedObj.ts) < 600000) {
+                                    applyMenuCatalog(cachedObj.data);
+                                    return;
+                                }
+                            }
+                        } catch (e) { }
+                    } else {
+                        try { sessionStorage.removeItem(menuCatalogCacheKey); } catch (e) { }
+                    }
+
+                    $.ajax({
+                        url: searchCatalogUrl,
+                        type: 'GET',
+                        dataType: 'json',
+                        global: false,
+                        success: function (data) {
+                            if (Array.isArray(data) && data.length > 0) {
+                                try {
+                                    sessionStorage.setItem(menuCatalogCacheKey, JSON.stringify({ ts: Date.now(), data: data }));
+                                } catch (e) { }
+                            }
+                            applyMenuCatalog(data);
+                        }
                     });
                 }
 
                 buildMenuIndex();
-                setTimeout(buildMenuIndex, 800);
 
                 // Atajo de teclado (Ctrl + K o /) con captura preventiva en fase capture para interceptar la barra de navegador
                 window.addEventListener('keydown', function (e) {
@@ -2443,6 +2470,7 @@
                         data: reqData,
                         dataType: 'json',
                         cache: false,
+                        global: false,
                         success: function (res) {
                             if (!res || !res.success) return;
                             var $badge = $('#fgaAlertBadge');
@@ -2532,8 +2560,12 @@
                 }
 
                 window.actualizarCampanaAlertas = cargarAlertasNavbar;
-                cargarAlertasNavbar();
-                setInterval(cargarAlertasNavbar, 60000);
+                setTimeout(cargarAlertasNavbar, 350);
+                setInterval(function () {
+                    if (!document.hidden) {
+                        cargarAlertasNavbar();
+                    }
+                }, 60000);
 
                 $(document).on('click', '#btnMarcarTodasNavbar', function (e) {
                     e.preventDefault();

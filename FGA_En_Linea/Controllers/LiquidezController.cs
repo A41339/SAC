@@ -3247,6 +3247,16 @@ namespace FGA.Controllers
 
         #endregion
 
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                entClient.SafeClose();
+                spClient.SafeClose();
+            }
+            base.Dispose(disposing);
+        }
+
     }
 
 }

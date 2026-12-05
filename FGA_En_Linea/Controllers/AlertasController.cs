@@ -163,6 +163,13 @@ namespace FGA.Controllers
                 }
                 if (string.IsNullOrEmpty(idEntidad)) idEntidad = "-1";
 
+                string navCacheKey = string.Format("AlertasNavResumen_{0}_{1}", idEntidad, esAdmin ? 1 : 0);
+                var cachedPayload = System.Web.HttpRuntime.Cache?.Get(navCacheKey);
+                if (cachedPayload != null)
+                {
+                    return Json(cachedPayload, JsonRequestBehavior.AllowGet);
+                }
+
                 decimal umbralPorc = 0;
                 decimal umbralMonto = 0;
                 bool filtrarPorUmbralEspecifico = false;
@@ -219,13 +226,25 @@ namespace FGA.Controllers
                     periodoAnterior = (a.PeriodoAnterior != default(DateTime)) ? a.PeriodoAnterior.ToString("MM/yyyy") : ""
                 }).ToList();
 
-                return Json(new
+                var payload = new
                 {
                     success = true,
                     totalNoLeidas = noLeidas,
                     total = list.Count,
                     alertas = items
-                }, JsonRequestBehavior.AllowGet);
+                };
+
+                if (System.Web.HttpRuntime.Cache != null)
+                {
+                    System.Web.HttpRuntime.Cache.Insert(
+                        navCacheKey,
+                        payload,
+                        null,
+                        DateTime.UtcNow.AddSeconds(45),
+                        System.Web.Caching.Cache.NoSlidingExpiration);
+                }
+
+                return Json(payload, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
@@ -258,6 +277,7 @@ namespace FGA.Controllers
                 {
                     spClient.SafeClose();
                 }
+                InvalidarCacheResumenNavbar();
                 return Json(new { success = true, afectados = res });
             }
             catch (Exception ex)
@@ -297,6 +317,7 @@ namespace FGA.Controllers
                 {
                     spClient.SafeClose();
                 }
+                InvalidarCacheResumenNavbar();
                 return Json(new { success = true, afectados = res });
             }
             catch (Exception ex)
@@ -359,6 +380,7 @@ namespace FGA.Controllers
                 {
                     spClient.SafeClose();
                 }
+                InvalidarCacheResumenNavbar();
 
                 var filtradas = (!string.IsNullOrEmpty(idEnt) && idEnt != "-1" && idEnt != FGAConstants.Entidades.Todas)
                     ? (result ?? new FGA_Obtener_Alertas_Financieras_Result[0]).Where(a => Math.Abs(a.VariacionPorcentaje) >= umbralPorc && Math.Abs(a.VariacionMonto) >= umbralMonto).ToList()
@@ -384,6 +406,30 @@ namespace FGA.Controllers
             }
         }
 
+        private static void InvalidarCacheResumenNavbar()
+        {
+            try
+            {
+                var cache = System.Web.HttpRuntime.Cache;
+                if (cache == null) return;
+                var keys = new List<string>();
+                var en = cache.GetEnumerator();
+                while (en.MoveNext())
+                {
+                    string k = en.Key?.ToString() ?? "";
+                    if (k.StartsWith("AlertasNavResumen_"))
+                    {
+                        keys.Add(k);
+                    }
+                }
+                foreach (var k in keys)
+                {
+                    cache.Remove(k);
+                }
+            }
+            catch { }
+        }
+
         private void ObtenerUmbralesConfigurados(out decimal umbralPorc, out decimal umbralMonto)
         {
             umbralPorc = FGAConstants.Alertas.UmbralVariacionPorcGlobal;
@@ -391,16 +437,8 @@ namespace FGA.Controllers
 
             try
             {
-                FGA.Models.Parametros[] lista = null;
-                var paramClient = new FGA_En_Linea.ParametrosService.ParametrosServiceClient();
-                try
-                {
-                    lista = paramClient.GetAll() ?? new FGA.Models.Parametros[0];
-                }
-                finally
-                {
-                    paramClient.SafeClose();
-                }
+                var lista = GetParametrosSistema();
+                if (lista == null || lista.Count == 0) return;
 
                 // Búsqueda flexible por llave o por descripción para el Porcentaje
                 var pPorc = lista.FirstOrDefault(p => p.Llave != null && (
@@ -649,6 +687,7 @@ namespace FGA.Controllers
                     ? FGAConstants.Alertas.MsgConfiguracionGuardada
                     : FGAConstants.Alertas.MsgConfiguracionGlobalRestablecida;
 
+                InvalidarCacheResumenNavbar();
                 return Json(new AlertaOperacionResponse
                 {
                     Success = true,
@@ -812,6 +851,7 @@ namespace FGA.Controllers
                     });
                 }
 
+                InvalidarCacheResumenNavbar();
                 return Json(new AlertaOperacionResponse
                 {
                     Success = true,
@@ -858,6 +898,7 @@ namespace FGA.Controllers
                     });
                 }
 
+                InvalidarCacheResumenNavbar();
                 return Json(new AlertaOperacionResponse
                 {
                     Success = true,

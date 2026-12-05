@@ -114,10 +114,17 @@ namespace FGA.Controllers
             var items = new List<SelectListItem>();
             try
             {
-                var lst = entClient.GetAll();
+                var cachedEntidades = (Session["AllEntidades"] as FGA.Models.Entidad[])?.ToList();
+                var lst = (cachedEntidades != null && cachedEntidades.Count > 0)
+                    ? cachedEntidades
+                    : GetEntidadesCombo();
+                if (lst == null || !lst.Any())
+                {
+                    lst = entClient.GetAll()?.ToList();
+                }
                 if (lst != null && lst.Any())
                 {
-                    foreach (var e in lst.Where(x => x.Activo == true && x.Id != Utilitarios.entidadAdministradora).OrderBy(x => x.Nombre))
+                    foreach (var e in lst.Where(x => x != null && x.Activo == true && x.Id != Utilitarios.entidadAdministradora).OrderBy(x => x.Nombre))
                     {
                         bool sel = e.Id.ToString() == entidadSeleccionada;
                         if (sel) nombreSeleccionado = e.Nombre;

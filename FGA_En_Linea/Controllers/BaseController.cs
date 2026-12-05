@@ -191,10 +191,24 @@ namespace FGA.Controllers
                     try
                     {
                         var usrObj = Session["CurrentUserObj"] as Usuario;
-                        // Sincronización dinámica de usuario y rol exclusivamente a través de DBService (WCF)
-                        var freshUser = WcfHelper.Execute<FGA_En_Linea.UsuarioService.UsuarioServiceClient, FGA.Models.Usuario>(
-                            c => c.Get(userid.ToString())
-                        );
+                        // Sincronización dinámica de usuario y rol con caché en memoria (3 min) para evitar un viaje WCF por cada request/AJAX
+                        string userSyncCacheKey = "UserRoleSync_" + userid;
+                        var freshUser = HttpRuntime.Cache?.Get(userSyncCacheKey) as Usuario;
+                        if (freshUser == null)
+                        {
+                            freshUser = WcfHelper.Execute<FGA_En_Linea.UsuarioService.UsuarioServiceClient, FGA.Models.Usuario>(
+                                c => c.Get(userid.ToString())
+                            );
+                            if (freshUser != null && HttpRuntime.Cache != null)
+                            {
+                                HttpRuntime.Cache.Insert(
+                                    userSyncCacheKey,
+                                    freshUser,
+                                    null,
+                                    DateTime.UtcNow.AddMinutes(3),
+                                    System.Web.Caching.Cache.NoSlidingExpiration);
+                            }
+                        }
 
                         if (freshUser != null && (usrObj == null || usrObj.Role_Usuario_Id != freshUser.Role_Usuario_Id))
                         {
@@ -722,7 +736,12 @@ namespace FGA.Controllers
                 }
                 else if (ObjUser != null)
                 {
-                    var lista = ent.GetAll().Where(o => o.Id == ObjUser.Entidad_Usuario_Id).ToList();
+                    var cachedAll = (Session["AllEntidades"] as Entidad[])?.ToList() ?? GetEntidadesCombo();
+                    var lista = cachedAll.Where(o => o != null && o.Id == ObjUser.Entidad_Usuario_Id).ToList();
+                    if (lista.Count == 0)
+                    {
+                        lista = ent.GetAll().Where(o => o.Id == ObjUser.Entidad_Usuario_Id).ToList();
+                    }
                     ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", selectedId ?? ObjUser.Entidad_Usuario_Id);
                 }
             }
@@ -838,17 +857,21 @@ namespace FGA.Controllers
         }
         #endregion
 
-        private readonly FGA_En_Linea.EntidadService.EntidadServiceClient ent = new FGA_En_Linea.EntidadService.EntidadServiceClient();
-        private readonly FGA_En_Linea.UsuarioService.UsuarioServiceClient usr = new FGA_En_Linea.UsuarioService.UsuarioServiceClient();
-        private readonly FGA_En_Linea.SPService.SPClient sp = new FGA_En_Linea.SPService.SPClient();
+        private readonly Lazy<FGA_En_Linea.EntidadService.EntidadServiceClient> _entLazy = new Lazy<FGA_En_Linea.EntidadService.EntidadServiceClient>(() => new FGA_En_Linea.EntidadService.EntidadServiceClient());
+        private readonly Lazy<FGA_En_Linea.UsuarioService.UsuarioServiceClient> _usrLazy = new Lazy<FGA_En_Linea.UsuarioService.UsuarioServiceClient>(() => new FGA_En_Linea.UsuarioService.UsuarioServiceClient());
+        private readonly Lazy<FGA_En_Linea.SPService.SPClient> _spLazy = new Lazy<FGA_En_Linea.SPService.SPClient>(() => new FGA_En_Linea.SPService.SPClient());
+
+        private FGA_En_Linea.EntidadService.EntidadServiceClient ent => _entLazy.Value;
+        private FGA_En_Linea.UsuarioService.UsuarioServiceClient usr => _usrLazy.Value;
+        private FGA_En_Linea.SPService.SPClient sp => _spLazy.Value;
 
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
-                ent.SafeClose();
-                usr.SafeClose();
-                sp.SafeClose();
+                if (_entLazy.IsValueCreated) _entLazy.Value.SafeClose();
+                if (_usrLazy.IsValueCreated) _usrLazy.Value.SafeClose();
+                if (_spLazy.IsValueCreated) _spLazy.Value.SafeClose();
             }
             base.Dispose(disposing);
         }

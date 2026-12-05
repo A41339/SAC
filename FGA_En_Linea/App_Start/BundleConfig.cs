@@ -7,37 +7,39 @@ namespace FGA
     {
         public static void RegisterBundles(BundleCollection bundles)
         {           
-            bundles.Add(new StyleBundle("~/Content/css").Include(
-                "~/Content/theme/dist/css/AdminLTE.min.css",
-                "~/Content/theme/dist/css/skins/_all-skins.min.css",
-                "~/Content/notifire/noti.css",
-                "~/Content/Site.css",
-                "~/Content/highchart.css",
-                "~/Content/theme/bower_components/bootstrap/dist/css/bootstrap.min.css",
-                "~/Content/theme/bower_components/font-awesome/css/font-awesome.min.css",
-                "~/Content/theme/bower_components/Ionicons/css/ionicons.min.css",
-                "~/Content/theme/bower_components/select2/dist/css/select2.min.css",
-                "~/Content/jquery.datetimepicker.css",
-                "~/Content/theme/plugins/iCheck/flat/blue.css",
-                "~/Content/theme/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css",
-                "~/Content/tabs/JqueryUi.css",
-                "~/Content/DataTable/new/dataTables.bootstrap.css",
-                "~/Content/DataTable/new/jquery.dataTables.min.css",
-                "~/Content/DataTable/new/buttons.dataTables.min.css",
-                "~/Content/jquery-steps/demo/css/jquery.steps.css",
-                "~/Content/jquery-ui.css",
-                "~/Content/dashboard_modern.css",
-                "~/Content/modulo_hub.css",
-                "~/Content/informe_financiero.css",
-                "~/Content/facturacion.css",
-                "~/Content/entidades.css",
-                "~/Content/estructura_fondeo.css",
-                "~/Content/alertas.css",
-                "~/Content/layout_modern.css",
-                "~/Content/chatbot.css",
-                "~/Content/mantenimiento_admin.css",
-                "~/Content/evaluacion.css",
-                "~/Content/indicadores.css"));
+            bundles.Add(new StyleBundle("~/Content/css")
+                .Include(
+                    "~/Content/theme/dist/css/AdminLTE.min.css",
+                    "~/Content/theme/dist/css/skins/_all-skins.min.css",
+                    "~/Content/notifire/noti.css",
+                    "~/Content/Site.css",
+                    "~/Content/highchart.css",
+                    "~/Content/theme/bower_components/bootstrap/dist/css/bootstrap.min.css")
+                .Include("~/Content/theme/bower_components/font-awesome/css/font-awesome.min.css", new CssRewriteUrlTransform())
+                .Include("~/Content/theme/bower_components/Ionicons/css/ionicons.min.css", new CssRewriteUrlTransform())
+                .Include(
+                    "~/Content/theme/bower_components/select2/dist/css/select2.min.css",
+                    "~/Content/jquery.datetimepicker.css",
+                    "~/Content/theme/plugins/iCheck/flat/blue.css",
+                    "~/Content/theme/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css",
+                    "~/Content/tabs/JqueryUi.css",
+                    "~/Content/DataTable/new/dataTables.bootstrap.css",
+                    "~/Content/DataTable/new/jquery.dataTables.min.css",
+                    "~/Content/DataTable/new/buttons.dataTables.min.css",
+                    "~/Content/jquery-steps/demo/css/jquery.steps.css",
+                    "~/Content/jquery-ui.css",
+                    "~/Content/dashboard_modern.css",
+                    "~/Content/modulo_hub.css",
+                    "~/Content/informe_financiero.css",
+                    "~/Content/facturacion.css",
+                    "~/Content/entidades.css",
+                    "~/Content/estructura_fondeo.css",
+                    "~/Content/alertas.css",
+                    "~/Content/layout_modern.css",
+                    "~/Content/chatbot.css",
+                    "~/Content/mantenimiento_admin.css",
+                    "~/Content/evaluacion.css",
+                    "~/Content/indicadores.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/javascript").Include(
                     "~/Content/theme/plugins/jQuery/jQuery-2.1.3.min.js",
@@ -58,8 +60,6 @@ namespace FGA
                     "~/Content/theme/bower_components/fastclick/lib/fastclick.js",
                     "~/Scripts/Site.js",
                     "~/Content/theme/dist/js/adminlte.min.js",
-                    "~/Content/theme/dist/js/demo.js",
-                    "~/Content/theme/dist/js/app.min.js",
                     "~/Scripts/modernizr-2.8.3.js",
                     "~/Content/ModelPopup/jquery.unobtrusive-ajax.js",
                     "~/Content/ModelPopup/modaldialog.js",
