@@ -467,7 +467,10 @@
             var p1 = $('#Periodo1').val();
             var p2 = $('#Periodo2').val();
             var activeTab = $('#tabsContractual li.active a').attr('href') || '';
-            window.location.href = '@Url.Action("Contractual", "Liquidez")' + '?idEntidad=' + encodeURIComponent(ent) + '&periodo1=' + encodeURIComponent(p1) + '&periodo2=' + encodeURIComponent(p2) + activeTab;
+            try {
+                if (activeTab) sessionStorage.setItem('liq_contractual_tab', activeTab);
+            } catch (e) { }
+            window.location.href = '@Url.Action("Contractual", "Liquidez")' + '?idEntidad=' + encodeURIComponent(ent) + '&periodo1=' + encodeURIComponent(p1) + '&periodo2=' + encodeURIComponent(p2);
         }
 
         function cambiarMonedaICL(moneda) {
@@ -851,12 +854,18 @@
         }
 
         $(document).ready(function() {
+            var savedTab = null;
+            try {
+                savedTab = sessionStorage.getItem('liq_contractual_tab');
+                sessionStorage.removeItem('liq_contractual_tab');
+            } catch (e) { }
+
+            if (savedTab && $('#tabsContractual a[href="' + savedTab + '"]').length) {
+                $('#tabsContractual a[href="' + savedTab + '"]').tab('show');
+            }
+
             renderGraficosGap();
             renderGraficoICL();
-
-            if (window.location.hash && $('#tabsContractual a[href="' + window.location.hash + '"]').length) {
-                $('#tabsContractual a[href="' + window.location.hash + '"]').tab('show');
-            }
 
             $('#ddlEntidad').on('change', function () {
                 cargarDatosContractual();
@@ -864,9 +873,6 @@
 
             $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
                 var target = $(e.target).attr('href');
-                if (window.history && window.history.replaceState && target) {
-                    window.history.replaceState(null, null, target);
-                }
                 if (target === '#tab-gap') {
                     renderGraficosGap();
                 } else if (target === '#tab-icl') {
