@@ -327,74 +327,38 @@
 
 
 
-    <!-- BARRA DE FILTROS: ENTIDAD, CORTE, CARTERA, PRODUCTO Y SEGMENTO -->
-
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-
-        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-
+    <!-- BARRA DE FILTROS HOMOLOGADA -->
+    <div class="report-toolbar-card" style="margin-bottom: 16px;">
+        <div class="report-filter-form" style="display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 14px; width: 100%;">
             <!-- Selector de Entidad -->
-
-            <div style="display: flex; align-items: center; gap: 6px;">
-
-                <label for="ddlEntidadAlertas" style="margin: 0; font-size: 13px; font-weight: 700; color: #143750;"><i class="fa fa-university" style="color: #0071AD;"></i> Entidad:</label>
-
-                @Html.DropDownList("ddlEntidadAlertas", Model.Entidades, new { @class = "form-control input-sm", style = "width: 200px; font-weight: 600; border-radius: 6px;", onchange = "cambiarEntidadAlertas(this.value)" })
-
+            <div class="filter-param-item">
+                <label for="ddlEntidadAlertas" class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
+                @Html.DropDownList("ddlEntidadAlertas", Model.Entidades, new { @class = "form-control input-sm filter-param-select", style = "min-width: 200px;", onchange = "cambiarEntidadAlertas(this.value)" })
             </div>
 
+            <div class="toolbar-divider"></div>
 
-
-            <!-- Selector de Fecha de Corte / Análisis -->
-
-            <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap;">
-
-                <label for="txtPeriodoCorte" style="margin: 0; font-size: 12px; font-weight: 700; color: #143750;"><i class="fa fa-calendar" style="color: #0071AD;"></i> Período de corte:</label>
-
-                <div class="modern-input-wrapper" style="position: relative; display: inline-flex; align-items: center;">
-                    <input type="text" id="txtPeriodoCorte" name="txtPeriodoCorte" class="datecontrol form-control modern-date-input" style="width: 110px; height: 32px; font-size: 12px; font-weight: 600; color: #1e3a8a; padding: 4px 8px;" value="@Model.PeriodoValorPicker" />
+            <!-- Selector de Período -->
+            <div class="filter-param-item">
+                <label for="txtPeriodoCorte" class="filter-param-label"><i class="fa fa-calendar"></i> Per&iacute;odo:</label>
+                <div class="filter-param-date-group">
+                    <input type="text" id="txtPeriodoCorte" name="txtPeriodoCorte" class="form-control input-sm datecontrol filter-param-date" value="@Model.PeriodoValorPicker" />
                 </div>
-
             </div>
 
-        </div>
+            <div class="toolbar-divider"></div>
 
-
-
-        <!-- Selector exclusivo por Tipo de Segmento (8 de la SUGEF) -->
-
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-
-            <div style="display: flex; align-items: center; gap: 6px;">
-
-                <label for="selSegmento" style="margin: 0; font-size: 12px; font-weight: 700; color: #143750; white-space: nowrap;">
-
-                    <i class="fa fa-pie-chart" style="color: #0071AD;"></i> Tipo de segmento:
-
-                </label>
-
-                <select id="selSegmento" class="form-control input-sm" style="min-width: 270px; max-width: 330px; border-radius: 6px; font-weight: 600;" onchange="filtrarAlertas()">
-
+            <!-- Selector por Tipo de Segmento (SUGEF) -->
+            <div class="filter-param-item">
+                <label for="selSegmento" class="filter-param-label"><i class="fa fa-pie-chart"></i> Tipo de segmento:</label>
+                <select id="selSegmento" class="form-control input-sm filter-param-select" style="min-width: 260px; max-width: 330px;" onchange="filtrarAlertas()">
                     @foreach (var seg in Model.SegmentosDisponibles)
-
                     {
-
                         <option value="@seg.Value" @(seg.Selected ? "selected" : "")>@seg.Text</option>
-
                     }
-
                 </select>
-
             </div>
-
-            <button type="button" class="btn btn-default btn-sm" onclick="filtrarAlertas()" title="Actualizar datos" style="border-radius: 6px; padding: 5px 10px;">
-
-                <i class="fa fa-refresh" style="color: #0071AD;"></i>
-
-            </button>
-
         </div>
-
     </div>
 
 

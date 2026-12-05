@@ -186,58 +186,66 @@
 </section>
 
 <section class="content" style="padding: 0 20px 14px 20px;">
-    <!-- Barra Unificada y Compacta de Controles y Filtros -->
+    <!-- Barra Unificada y Homologada de Controles y Filtros -->
     <div class="row no-print" style="margin-bottom: 12px;">
         <div class="col-xs-12">
-            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 8px 14px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div class="report-toolbar-card" style="margin-bottom: 0; padding: 10px 16px;">
+                <div class="report-filter-form" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; width: 100%;">
                     <!-- Lado Izquierdo: Filtros Operativos en línea -->
-                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <label for="ddlEntidad" style="margin: 0; font-size: 12px; font-weight: 700; color: #1e3a8a; white-space: nowrap;">
-                                <i class="fa fa-university" style="color: #2F5597;"></i> Entidad:
-                            </label>
-                            <div style="min-width: 200px; max-width: 260px;">
-                                @Html.DropDownList("Entidades", null, new { @id = "ddlEntidad", @class = "form-control modern-select", style = "width: 100%; height: 32px; font-size: 12px; font-weight: 500; border-radius: 6px; border: 1px solid #cbd5e1; padding: 3px 8px;" })
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div class="filter-param-item">
+                            <label for="ddlEntidad" class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
+                            @Html.DropDownList("Entidades", null, new { @id = "ddlEntidad", @class = "form-control input-sm filter-param-select", style = "min-width: 200px; max-width: 250px;" })
+                        </div>
+
+                        <div class="toolbar-divider"></div>
+
+                        <div class="filter-param-item">
+                            <label for="Periodo1" class="filter-param-label"><i class="fa fa-calendar"></i> Per&iacute;odo Inicial:</label>
+                            <div class="filter-param-date-group">
+                                <input name="Periodo1" id="Periodo1" class="form-control input-sm datecontrol filter-param-date" value="@Model.Periodo1" style="width: 110px;" />
                             </div>
                         </div>
 
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <label for="Periodo1" style="margin: 0; font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap;">
-                                <i class="fa fa-calendar" style="color: #2F5597;"></i> Inicio:
-                            </label>
-                            <input name="Periodo1" id="Periodo1" class="datecontrol form-control modern-date-input" value="@Model.Periodo1" style="width: 105px; height: 32px; font-size: 12px; padding: 3px 6px;" />
+                        <div class="toolbar-divider"></div>
+
+                        <div class="filter-param-item">
+                            <label for="Periodo2" class="filter-param-label"><i class="fa fa-calendar"></i> Per&iacute;odo Final:</label>
+                            <div class="filter-param-date-group">
+                                <input name="Periodo2" id="Periodo2" class="form-control input-sm datecontrol filter-param-date" value="@Model.Periodo2" style="width: 110px;" />
+                            </div>
                         </div>
 
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <label for="Periodo2" style="margin: 0; font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap;">
-                                <i class="fa fa-calendar-check-o" style="color: #2F5597;"></i> Corte:
-                            </label>
-                            <input name="Periodo2" id="Periodo2" class="datecontrol form-control modern-date-input" value="@Model.Periodo2" style="width: 105px; height: 32px; font-size: 12px; padding: 3px 6px;" />
-                        </div>
-
-                        <button type="button" id="btnGenerarContractual" class="btn-modern-generate" style="height: 32px; min-width: 38px; padding: 0 12px; font-size: 12px; border-radius: 6px;" onclick="cargarDatosContractual()" title="Generar" aria-label="Generar"><i class="fa fa-search"></i></button>
+                        <button type="button" id="btnGenerarContractual" class="btn-modern-generate" style="height: 34px; min-width: 40px; padding: 0 13px; font-size: 13px; border-radius: 6px;" onclick="cargarDatosContractual()" title="Generar" aria-label="Generar"><i class="fa fa-search"></i></button>
                     </div>
 
-                    <!-- Lado Derecho: Acciones Ejecutivas y Metadatos -->
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <!-- Exportar a Excel -->
-                        <a href="@Url.Action("ExportarExcelContractual", "Liquidez", new { idEntidad = Model.IdEntidad, periodo1 = Model.Periodo1, periodo2 = Model.Periodo2 })" class="btn btn-sm btn-default" style="background: #ffffff; border-color: #cbd5e1; font-weight: 600; font-size: 11.5px; border-radius: 6px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; color: #1e3a8a;">
-                            <i class="fa fa-file-excel-o" style="color: #2b579a;"></i> Excel
-                        </a>
-
-                        <!-- Imprimir / PDF -->
-                        <button type="button" class="btn btn-sm btn-default" onclick="window.print()" style="border-color: #cbd5e1; font-weight: 600; font-size: 11.5px; border-radius: 6px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; color: #1e293b;">
-                            <i class="fa fa-print"></i> PDF
-                        </button>
+                    <!-- Lado Derecho: Descargar y Metadatos -->
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto;">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-report-download dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa fa-download"></i> Descargar <span class="caret" style="margin-left: 4px;"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right" style="border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); border: 1px solid #d1d5db; padding: 4px 0; min-width: 190px;">
+                                <li>
+                                    <a href="@Url.Action("ExportarExcelContractual", "Liquidez", new { idEntidad = Model.IdEntidad, periodo1 = Model.Periodo1, periodo2 = Model.Periodo2 })" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
+                                        <i class="fa fa-file-excel-o text-success" style="margin-right: 8px;"></i> Exportar a Excel (.xlsx)
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="javascript:window.print();" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
+                                        <i class="fa fa-print text-primary" style="margin-right: 8px;"></i> Imprimir / Guardar PDF
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
 
                         <!-- Glosario de Conceptos -->
-                        <button type="button" class="btn btn-sm btn-default" data-toggle="modal" data-target="#modalGlosarioLiquidez" style="border-color: #cbd5e1; font-weight: 600; font-size: 11.5px; border-radius: 6px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; color: #1e3a8a;">
+                        <button type="button" class="btn btn-sm btn-default" data-toggle="modal" data-target="#modalGlosarioLiquidez" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; color: #1e3a8a;">
                             <i class="fa fa-question-circle" style="color: #2b579a;"></i> Glosario
                         </button>
 
                         <!-- Botón desplegable de Metadatos de Auditoría -->
-                        <button type="button" class="btn btn-sm btn-default" data-toggle="collapse" data-target="#infoGobernanzaContractual" style="border-color: #cbd5e1; font-weight: 600; font-size: 11.5px; border-radius: 6px; padding: 4px 8px; color: #64748b;" title="Ver información de fuente, calibración y usuario">
+                        <button type="button" class="btn btn-sm btn-default" data-toggle="collapse" data-target="#infoGobernanzaContractual" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 10px; color: #64748b;" title="Ver información de fuente, calibración y usuario">
                             <i class="fa fa-info-circle" style="color: #0284c7;"></i> Info <i class="fa fa-caret-down" style="font-size: 10px;"></i>
                         </button>
                     </div>
