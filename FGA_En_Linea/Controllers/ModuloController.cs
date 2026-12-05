@@ -9,7 +9,7 @@ namespace FGA.Controllers
 {
     public class ModuloController : BaseController
     {
-        public ActionResult Index(int? id, string modulo = null, string IdEntidad = null, string Periodo = null, string TipoComparacion = null, string Entidades = null)
+        public ActionResult Index(int? id, string modulo = null, string IdEntidad = null, string Periodo = null, string TipoComparacion = null, string Entidades = null, int? parent = null)
         {
             if (string.IsNullOrWhiteSpace(IdEntidad) && !string.IsNullOrWhiteSpace(Entidades))
             {
@@ -303,7 +303,7 @@ namespace FGA.Controllers
                         {
                             isSubMenu = true;
                             subOptionsCount = allPermitted.Count(c => c.Menu_MenuId != null && c.Menu_MenuId.ParentId == aliasModuloId);
-                            targetUrl = Url.Action("Index", "Modulo", new { id = aliasModuloId });
+                            targetUrl = Url.Action("Index", "Modulo", new { id = aliasModuloId, parent = rootId });
                         }
                         else
                         {
@@ -354,9 +354,10 @@ namespace FGA.Controllers
                 // Si el módulo actual tiene un padre (es un sub-módulo), obtener info del padre
                 int? parentMenuId = null;
                 string parentMenuTitulo = "";
-                if (rootPerm.Menu_MenuId.ParentId.HasValue && !esSbr)
+                int? effectiveParentId = parent.HasValue ? parent : rootPerm.Menu_MenuId.ParentId;
+                if (effectiveParentId.HasValue && !esSbr)
                 {
-                    var parentPerm = allPermitted.FirstOrDefault(p => p.Menu_MenuId != null && p.Menu_MenuId.Id == rootPerm.Menu_MenuId.ParentId.Value);
+                    var parentPerm = allPermitted.FirstOrDefault(p => p.Menu_MenuId != null && p.Menu_MenuId.Id == effectiveParentId.Value);
                     if (parentPerm != null && parentPerm.Menu_MenuId != null)
                     {
                         parentMenuId = parentPerm.Menu_MenuId.Id;

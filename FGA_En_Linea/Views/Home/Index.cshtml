@@ -213,7 +213,7 @@
                     {
                         columns: [
                             { text: kpi.titulo, fontSize: 8.5, bold: true, color: '#334155', width: '*' },
-                            { text: kpi.badge, fontSize: 7, bold: true, color: statusColor, fillColor: statusBg, alignment: 'right', width: 'auto' }
+                            { text: ' ' + kpi.badge + ' ', fontSize: 7, bold: true, color: statusColor, background: statusBg, alignment: 'right', width: 'auto' }
                         ],
                         margin: [0, 0, 0, 4]
                     },
@@ -595,39 +595,37 @@
 
     function getContent() {
         $('#contenido').html(getSkeletonLoaderHtml());
-        setTimeout(function () {
-            $.ajax({
-                url: '@Url.Action("GetContent", "Home")',
-                type: 'POST',
-                cache: false,
-                async: true,
-                data: {
-                    'IdEntidad': $('#IdEntidad').val(),
-                    'Periodo1':  $('#Periodo1').val(),
-                    'Periodo2':  $('#Periodo2').val()
-                },
-                success: function (data) {
-                    $('#contenido').html(data);
-                    var from = $("#Periodo2").val().split("/");
-                    if (from.length >= 2) {
-                        var mIdx = parseInt(from[0], 10) - 1;
-                        var yr = from[1];
-                        if (meses[mIdx]) {
-                            $('#lbl_encabezado').html("Infograma. " + meses[mIdx] + ", " + yr + "<br/>" + $('#IdEntidad option:selected').text());
-                        }
+        $.ajax({
+            url: '@Url.Action("GetContent", "Home")',
+            type: 'POST',
+            cache: false,
+            async: true,
+            data: {
+                'IdEntidad': $('#IdEntidad').val(),
+                'Periodo1':  $('#Periodo1').val(),
+                'Periodo2':  $('#Periodo2').val()
+            },
+            success: function (data) {
+                $('#contenido').html(data);
+                var from = $("#Periodo2").val().split("/");
+                if (from.length >= 2) {
+                    var mIdx = parseInt(from[0], 10) - 1;
+                    var yr = from[1];
+                    if (meses[mIdx]) {
+                        $('#lbl_encabezado').html("Infograma. " + meses[mIdx] + ", " + yr + "<br/>" + $('#IdEntidad option:selected').text());
                     }
-                },
-                error: function (xhr, status, error) {
-                    console.error("Error al cargar el dashboard:", error, xhr.responseText);
-                    $('#contenido').html(
-                        '<div class="alert alert-danger" style="margin: 20px; border-radius: 12px; background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 20px;">' +
-                            '<h4 style="margin-top:0; font-weight:700;"><i class="fa fa-exclamation-triangle"></i> Error al Cargar los Datos del Dashboard</h4>' +
-                            '<p style="margin-bottom:0;">No se pudo procesar la solicitud para el per&iacute;odo seleccionado. Verifique las fechas e intente de nuevo.</p>' +
-                        '</div>'
-                    );
                 }
-            });
-        }, 150);
+            },
+            error: function (xhr, status, error) {
+                console.error("Error al cargar el dashboard:", error, xhr.responseText);
+                $('#contenido').html(
+                    '<div class="alert alert-danger" style="margin: 20px; border-radius: 12px; background: #fee2e2; border: 1px solid #fecaca; color: #991b1b; padding: 20px;">' +
+                        '<h4 style="margin-top:0; font-weight:700;"><i class="fa fa-exclamation-triangle"></i> Error al Cargar los Datos del Dashboard</h4>' +
+                        '<p style="margin-bottom:0;">No se pudo procesar la solicitud para el per&iacute;odo seleccionado. Verifique las fechas e intente de nuevo.</p>' +
+                    '</div>'
+                );
+            }
+        });
     }
 
     getContent();

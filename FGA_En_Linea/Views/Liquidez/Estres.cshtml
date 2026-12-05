@@ -457,7 +457,8 @@
             var ent = $('#ddlEntidad').val();
             var p1 = $('#Periodo1').val();
             var p2 = $('#Periodo2').val();
-            window.location.href = '@Url.Action("Estres", "Liquidez")' + '?idEntidad=' + encodeURIComponent(ent) + '&periodo1=' + encodeURIComponent(p1) + '&periodo2=' + encodeURIComponent(p2);
+            var activeTab = $('#tabsEstres li.active a').attr('href') || '';
+            window.location.href = '@Url.Action("Estres", "Liquidez")' + '?idEntidad=' + encodeURIComponent(ent) + '&periodo1=' + encodeURIComponent(p1) + '&periodo2=' + encodeURIComponent(p2) + activeTab;
         }
 
         function renderGraficoCobertura() {
@@ -731,7 +732,7 @@
             else if (activeTab === '#tab-horizonte') renderGraficoSupervivencia();
 
             $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-                var target = $(e.target).attr('href');
+                var target = $(e.target).attr('href'); if (window.history && window.history.replaceState && target) { window.history.replaceState(null, null, target); }
                 setTimeout(function () {
                     if (target === '#tab-razon-cobertura') {
                         var c = $('#chartRazonCoberturaComparativo').highcharts();
@@ -798,6 +799,10 @@
                     }
                 }, 60);
             });
+
+            if (window.location.hash && $('#tabsEstres a[href="' + window.location.hash + '"]').length) {
+                $('#tabsEstres a[href="' + window.location.hash + '"]').tab('show');
+            }
 
             $('#ddlEntidad').on('change', function () {
                 cargarDatosEstres();

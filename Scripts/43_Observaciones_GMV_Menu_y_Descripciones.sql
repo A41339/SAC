@@ -41,16 +41,17 @@ BEGIN TRY
 
     -- -------------------------------------------------------------------------------------
     -- 2. AGREGAR "Riesgo de crédito" DENTRO DE "Cartera de crédito" (ParentId = 4000)
-    --    Redirige al mismo hub de Riesgo de crédito (Modulo/Index/7510) y se mantiene en ambos
+    --    Redirige al mismo hub de Riesgo de crédito (Modulo/Index/7510) y se mantiene en ambos.
+    --    NOTA: Solo busca por Id = 4150 o MenuURL = 'Modulo/Index/7510' para nunca sobreescribir
+    --          la tarjeta existente de "Calidad de la cartera" (Cartera14_21/Index).
     -- -------------------------------------------------------------------------------------
     PRINT '2. Configurando acceso directo [Riesgo de crédito] (Id = 4150) bajo Cartera de crédito (4000)...';
 
-    -- Evitar duplicados si ya existía un acceso directo previo a Modulo/Index/7510 bajo 4000
     DECLARE @IdAccesoRiesgo INT = NULL;
     SELECT TOP 1 @IdAccesoRiesgo = Id
     FROM dbo.Menu
-    WHERE ParentId = 4000
-      AND (Id = 4150 OR MenuURL = N'Modulo/Index/7510' OR MenuText IN (N'Riesgo de crédito', N'Riesgo de credito'));
+    WHERE Id = 4150
+       OR (ParentId = 4000 AND MenuURL = N'Modulo/Index/7510');
 
     IF @IdAccesoRiesgo IS NOT NULL
     BEGIN
@@ -67,16 +68,39 @@ BEGIN TRY
     ELSE
     BEGIN
         SET @IdAccesoRiesgo = 4150;
-        INSERT INTO dbo.Menu (Id, MenuText, MenuURL, ParentId, SortOrder, MenuIcon, Description)
-        VALUES (
-            @IdAccesoRiesgo,
-            N'Riesgo de crédito',
-            N'Modulo/Index/7510',
-            4000,
-            4,
-            N'<i class="fa fa-pie-chart"></i>',
-            N'Conozca los indicadores de alerta temprana, matrices, cosechas y evaluación del riesgo de crédito.'
-        );
+
+        -- Manejo seguro tanto si dbo.Menu.Id es columna IDENTITY como si no lo es
+        IF COLUMNPROPERTY(OBJECT_ID('dbo.Menu'), 'Id', 'IsIdentity') = 1
+        BEGIN
+            DECLARE @SqlInsertIdentity NVARCHAR(MAX) = N'
+                SET IDENTITY_INSERT dbo.Menu ON;
+                INSERT INTO dbo.Menu (Id, MenuText, MenuURL, ParentId, SortOrder, MenuIcon, Description)
+                VALUES (
+                    4150,
+                    N''Riesgo de crédito'',
+                    N''Modulo/Index/7510'',
+                    4000,
+                    4,
+                    N''<i class="fa fa-pie-chart"></i>'',
+                    N''Conozca los indicadores de alerta temprana, matrices, cosechas y evaluación del riesgo de crédito.''
+                );
+                SET IDENTITY_INSERT dbo.Menu OFF;';
+            EXEC sp_executesql @SqlInsertIdentity;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO dbo.Menu (Id, MenuText, MenuURL, ParentId, SortOrder, MenuIcon, Description)
+            VALUES (
+                4150,
+                N'Riesgo de crédito',
+                N'Modulo/Index/7510',
+                4000,
+                4,
+                N'<i class="fa fa-pie-chart"></i>',
+                N'Conozca los indicadores de alerta temprana, matrices, cosechas y evaluación del riesgo de crédito.'
+            );
+        END
+
         PRINT '   -> Nueva opción [Riesgo de crédito] (Id = 4150) creada bajo Cartera de crédito (4000).';
     END
 
@@ -155,38 +179,38 @@ BEGIN TRY
     -- -------------------------------------------------------------------------------------
     PRINT '4. Actualizando descripciones individuales de Estados Financieros (ParentId = 2100)...';
 
-    -- 4.1 Balance General
+    -- 4.1 Balance General (Id = 2130)
     UPDATE dbo.Menu
     SET Description = N'Conozca los activos, pasivos y patrimonio de su entidad.'
-    WHERE ParentId = 2100
-      AND (MenuURL LIKE N'%InformeFinanciero/Balance%' OR MenuText LIKE N'%Balance General%');
+    WHERE Id = 2130
+       OR (ParentId = 2100 AND (MenuURL LIKE N'%InformeFinanciero/Balance%' OR MenuText LIKE N'%Balance General%'));
 
-    -- 4.2 Estado de Resultados
+    -- 4.2 Estado de Resultados (Id = 2120)
     UPDATE dbo.Menu
     SET Description = N'Consulte los resultados de ingresos y gastos de su entidad.'
-    WHERE ParentId = 2100
-      AND (MenuURL LIKE N'%InformeFinanciero/ER%' OR MenuText LIKE N'%Estado de Resultado%');
+    WHERE Id = 2120
+       OR (ParentId = 2100 AND (MenuURL LIKE N'%InformeFinanciero/ER%' OR MenuText LIKE N'%Estado de Resultado%'));
 
-    -- 4.3 Balanza de Comprobación
+    -- 4.3 Balanza de Comprobación (Id = 2135)
     UPDATE dbo.Menu
     SET Description = N'Revise los saldos de todas las cuentas en diferentes períodos.'
-    WHERE ParentId = 2100
-      AND (
-          MenuURL IN (N'InformeFinanciero', N'InformeFinanciero/Index', N'/InformeFinanciero', N'/InformeFinanciero/Index')
-          OR MenuText LIKE N'%Comprobaci%'
-      );
+    WHERE Id = 2135
+       OR (ParentId = 2100 AND (
+           MenuURL IN (N'InformeFinanciero', N'InformeFinanciero/Index', N'/InformeFinanciero', N'/InformeFinanciero/Index')
+           OR MenuText LIKE N'%Comprobaci%'
+       ));
 
-    -- 4.4 Estado de Origen y Aplicación de Fondos
+    -- 4.4 Estado de Origen y Aplicación de Fondos (Id = 2140)
     UPDATE dbo.Menu
     SET Description = N'Conozca las entradas y salidas de recursos al comparar períodos.'
-    WHERE ParentId = 2100
-      AND (MenuURL LIKE N'%InformeFinanciero/Origen%' OR MenuText LIKE N'%Origen%');
+    WHERE Id = 2140
+       OR (ParentId = 2100 AND (MenuURL LIKE N'%InformeFinanciero/Origen%' OR MenuText LIKE N'%Origen%'));
 
-    -- 4.5 Estados Financieros Consolidados
+    -- 4.5 Estados Financieros Consolidados (Id = 2110)
     UPDATE dbo.Menu
     SET Description = N'Consulte la situación financiera y resultados de su entidad.'
-    WHERE ParentId = 2100
-      AND (MenuURL LIKE N'%InformeFinanciero/Consolidado%' OR MenuText LIKE N'%Consolidado%');
+    WHERE Id = 2110
+       OR (ParentId = 2100 AND (MenuURL LIKE N'%InformeFinanciero/Consolidado%' OR MenuText LIKE N'%Consolidado%'));
 
     COMMIT TRANSACTION;
     PRINT '=====================================================================================';
@@ -207,7 +231,7 @@ GO
 -- Verificación de resultados
 SELECT Id, ParentId, SortOrder, MenuText, MenuURL, Description
 FROM dbo.Menu
-WHERE Id IN (7500, 7510, 7511, 7512, 7513, 7514, 7515, 13002, 3000, 4000, 4150)
+WHERE Id IN (7500, 7510, 7511, 7512, 7513, 7514, 7515, 13002, 3000, 4000, 4150, 2110, 2120, 2130, 2135, 2140)
    OR ParentId IN (1500, 2100, 4000, 7500)
 ORDER BY ISNULL(ParentId, 0), SortOrder, Id;
 GO
