@@ -120,6 +120,80 @@ $(function () {
         return false;
     });
 
+    // Helper global para mostrar estado "Procesando..." en el botón de lupa de la barra de filtros
+    window.setSearchButtonLoading = function (target, isLoading) {
+        var $btn = target ? $(target) : $('.modern-filter-toolbar, .report-filter-form')
+            .find('button.btn-modern-generate, button.btn-modern-filter, button#btn_buscar, button[type="submit"]')
+            .not('.no-loading, .dropdown-toggle')
+            .filter(function () {
+                return $(this).data('is-search-btn') === true || $(this).find('.fa-search').length > 0;
+            })
+            .first();
+
+        if (!$btn.length) return;
+        $btn.data('is-search-btn', true);
+
+        if (isLoading) {
+            if (!$btn.data('orig-search-html') && $btn.find('.fa-spinner').length === 0) {
+                $btn.data('orig-search-html', $btn.html());
+            }
+            if (!$btn.data('is-loading')) {
+                $btn.data('is-loading', true);
+                $btn.prop('disabled', true);
+                $btn.html('<i class="fa fa-spinner fa-spin" style="margin-right: 5px;"></i> Procesando...');
+            }
+            clearTimeout($btn.data('loading-failsafe'));
+            $btn.data('loading-failsafe', setTimeout(function () {
+                window.setSearchButtonLoading($btn, false);
+            }, 15000));
+        } else {
+            clearTimeout($btn.data('loading-failsafe'));
+            $btn.data('is-loading', false);
+            $btn.prop('disabled', false);
+            if ($btn.data('orig-search-html')) {
+                $btn.html($btn.data('orig-search-html'));
+            }
+        }
+    };
+
+    // Activar "Procesando..." automáticamente en pantallas que consultan datos por AJAX
+    var activeQueryAjaxCount = 0;
+    var ajaxIgnoredUrls = [
+        'chatbot', 'getpartial', 'getresumen', 'getseriealerta', 'actualizarfiltros',
+        'getgraphoptions', 'gethistoricoindicador', 'alertas/obtener', 'marcarleida',
+        'obtenerpendientes', 'notificac', 'signalr', 'export', 'excel'
+    ];
+
+    function isMainQueryAjax(url) {
+        if (!url) return false;
+        var low = url.toLowerCase();
+        for (var i = 0; i < ajaxIgnoredUrls.length; i++) {
+            if (low.indexOf(ajaxIgnoredUrls[i]) !== -1) return false;
+        }
+        // Si es un gráfico dentro de un modal abierto en el Tablero, no bloquear la barra principal
+        if (low.indexOf('indicadores/graficadetalle') !== -1 && $('#graphModal').hasClass('in')) {
+            return false;
+        }
+        return true;
+    }
+
+    $(document).ajaxSend(function (event, jqxhr, settings) {
+        if (settings && isMainQueryAjax(settings.url)) {
+            jqxhr._isMainQuery = true;
+            activeQueryAjaxCount++;
+            window.setSearchButtonLoading(null, true);
+        }
+    });
+
+    $(document).ajaxComplete(function (event, jqxhr) {
+        if (jqxhr && jqxhr._isMainQuery) {
+            activeQueryAjaxCount = Math.max(0, activeQueryAjaxCount - 1);
+            if (activeQueryAjaxCount === 0) {
+                window.setSearchButtonLoading(null, false);
+            }
+        }
+    });
+
     // Prevención de doble envío en formularios y feedback visual de procesamiento
     $(document).on('submit', 'form:not([target="_blank"])', function (e) {
         var $form = $(this);
@@ -155,7 +229,7 @@ $(function () {
                 if ($btn.is('button') && $btn.data('original-html')) {
                     $btn.html($btn.data('original-html'));
                 }
-            }, 8000);
+            }, 15000);
         }
     });
 });
