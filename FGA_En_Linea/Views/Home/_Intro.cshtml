@@ -1,25 +1,5 @@
 @model FGA.Models.Dashboard
 
-<style>
-    .semaphore-badge.normal,
-    .semaphore-badge.badge-success {
-        background-color: #e6f1f8 !important;
-        color: #0071AD !important;
-        border: 1px solid #B7D8DF !important;
-    }
-    .semaphore-badge.normal i,
-    .semaphore-badge.badge-success i {
-        color: #0071AD !important;
-    }
-    .indicators-panel-title::after {
-        background-color: #0071AD !important;
-        box-shadow: 0 0 0 0 rgba(0, 113, 173, 0.7) !important;
-    }
-    .target-bar-fill.success {
-        background: linear-gradient(90deg, #3d6cb9, #0071AD) !important;
-    }
-</style>
-
 
 
 @functions {
@@ -270,7 +250,7 @@
                     </div>
                     <div class="cuenta-value-row">
                         <div class="cuenta-big-value">@FormatVal(modelData.ResultadoPeriodo, 1, "N0", "")</div>
-                        @MiniBars(resultadoPrev, resultadoVal, "#0284c7", 3)
+                        @MiniBars(resultadoPrev, resultadoVal, "#0071AD", 3)
                     </div>
                     <div class="cuenta-subtable">
                         <div class="subtable-col">
@@ -297,7 +277,7 @@
                     </div>
                     <div class="cuenta-value-row">
                         <div class="cuenta-big-value">@FormatVal(modelData.CarteraCredito, 1, "N0", "")</div>
-                        @MiniBars(carteraPrev, carteraVal, "#2563eb", 4)
+                        @MiniBars(carteraPrev, carteraVal, "#005A8C", 4)
                     </div>
                     <div class="cuenta-subtable">
                         <div class="subtable-col">
@@ -349,54 +329,54 @@
         <div class="perdida-esperada-card" style="background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 16px 20px; box-shadow: var(--card-shadow, 0 4px 12px rgba(0,0,0,0.03)); margin-bottom: 0;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="display: inline-block; width: 6px; height: 18px; background: #0284c7; border-radius: 2px;"></span>
-                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #1e3a8a;">P&eacute;rdida esperada de la cartera de cr&eacute;dito</h4>
+                    <span style="display: inline-block; width: 6px; height: 18px; background: #0071AD; border-radius: 2px;"></span>
+                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #003F6B;">P&eacute;rdida esperada de la cartera de cr&eacute;dito</h4>
                 </div>
             </div>
 
             <div class="table-responsive" style="margin-bottom: 0;">
 
-                <table class="table table-bordered" style="margin-bottom: 0; border: 1px solid #bae6fd; font-size: 13px; background-color: #ffffff;">
+                <table class="table table-bordered" style="margin-bottom: 0; border: 1px solid #B7D8DF; font-size: 13px; background-color: #ffffff;">
                     <thead>
-                        <tr style="background-color: #e0f2fe; color: #0369a1;">
-                            <th rowspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #bae6fd; text-align: left; padding-left: 14px;">Concepto</th>
-                            <th rowspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #bae6fd; min-width: 90px; text-align: center !important;">@(string.IsNullOrEmpty(modelData?.PerdidaEsperadaTabla?.PeriodoAnterior) ? "Anterior" : modelData.PerdidaEsperadaTabla.PeriodoAnterior)</th>
-                            <th rowspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #bae6fd; min-width: 90px; text-align: center !important;">@(string.IsNullOrEmpty(modelData?.PerdidaEsperadaTabla?.PeriodoActual) ? "Actual" : modelData.PerdidaEsperadaTabla.PeriodoActual)</th>
-                            <th colspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #bae6fd; padding: 7px 8px; text-align: center !important;">
-                                <div style="font-size: 13px; font-weight: 700; color: #0369a1; line-height: 1.2;">Variaci&oacute;n mensual</div>
+                        <tr style="background-color: #e0f2fe; color: #005A8C;">
+                            <th rowspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #B7D8DF; text-align: left; padding-left: 14px;">Concepto</th>
+                            <th rowspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #B7D8DF; min-width: 90px; text-align: center !important;">@(string.IsNullOrEmpty(modelData?.PerdidaEsperadaTabla?.PeriodoAnterior) ? "Anterior" : modelData.PerdidaEsperadaTabla.PeriodoAnterior)</th>
+                            <th rowspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #B7D8DF; min-width: 90px; text-align: center !important;">@(string.IsNullOrEmpty(modelData?.PerdidaEsperadaTabla?.PeriodoActual) ? "Actual" : modelData.PerdidaEsperadaTabla.PeriodoActual)</th>
+                            <th colspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #B7D8DF; padding: 7px 8px; text-align: center !important;">
+                                <div style="font-size: 13px; font-weight: 700; color: #005A8C; line-height: 1.2;">Variaci&oacute;n mensual</div>
                                 @if (!string.IsNullOrEmpty(modelData?.PerdidaEsperadaTabla?.PeriodoRefMensual))
                                 {
                                     <div style="margin-top: 4px;">
-                                        <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #0369a1; background: #ffffff; padding: 2px 9px; border-radius: 12px; border: 1px solid #bae6fd; box-shadow: 0 1px 2px rgba(3,105,161,0.06);">
-                                            <i class="fa fa-calendar" style="color: #0284c7; font-size: 10px;"></i> vs. @modelData.PerdidaEsperadaTabla.PeriodoRefMensual
+                                        <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #005A8C; background: #ffffff; padding: 2px 9px; border-radius: 12px; border: 1px solid #B7D8DF; box-shadow: 0 1px 2px rgba(3,105,161,0.06);">
+                                            <i class="fa fa-calendar" style="color: #0071AD; font-size: 10px;"></i> vs. @modelData.PerdidaEsperadaTabla.PeriodoRefMensual
                                         </span>
                                     </div>
                                 }
                             </th>
-                            <th colspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #bae6fd; padding: 7px 8px; text-align: center !important;">
-                                <div style="font-size: 13px; font-weight: 700; color: #0369a1; line-height: 1.2;">Variaci&oacute;n anual</div>
+                            <th colspan="2" style="vertical-align: middle; font-weight: 600; border: 1px solid #B7D8DF; padding: 7px 8px; text-align: center !important;">
+                                <div style="font-size: 13px; font-weight: 700; color: #005A8C; line-height: 1.2;">Variaci&oacute;n anual</div>
                                 @if (!string.IsNullOrEmpty(modelData?.PerdidaEsperadaTabla?.PeriodoRefInteranual))
                                 {
                                     <div style="margin-top: 4px;">
-                                        <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #0369a1; background: #ffffff; padding: 2px 9px; border-radius: 12px; border: 1px solid #bae6fd; box-shadow: 0 1px 2px rgba(3,105,161,0.06);">
-                                            <i class="fa fa-calendar" style="color: #0284c7; font-size: 10px;"></i> vs. @modelData.PerdidaEsperadaTabla.PeriodoRefInteranual
+                                        <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #005A8C; background: #ffffff; padding: 2px 9px; border-radius: 12px; border: 1px solid #B7D8DF; box-shadow: 0 1px 2px rgba(3,105,161,0.06);">
+                                            <i class="fa fa-calendar" style="color: #0071AD; font-size: 10px;"></i> vs. @modelData.PerdidaEsperadaTabla.PeriodoRefInteranual
                                         </span>
                                     </div>
                                 }
                             </th>
                         </tr>
-                        <tr style="background-color: #e0f2fe; color: #0369a1;">
-                            <th style="font-weight: 600; border: 1px solid #bae6fd; font-size: 12px; min-width: 90px; text-align: center !important; vertical-align: middle !important;">Variaci&oacute;n</th>
-                            <th style="font-weight: 600; border: 1px solid #bae6fd; font-size: 12px; min-width: 75px; text-align: center !important; vertical-align: middle !important;">%</th>
-                            <th style="font-weight: 600; border: 1px solid #bae6fd; font-size: 12px; min-width: 90px; text-align: center !important; vertical-align: middle !important;">Variaci&oacute;n</th>
-                            <th style="font-weight: 600; border: 1px solid #bae6fd; font-size: 12px; min-width: 75px; text-align: center !important; vertical-align: middle !important;">%</th>
+                        <tr style="background-color: #e0f2fe; color: #005A8C;">
+                            <th style="font-weight: 600; border: 1px solid #B7D8DF; font-size: 12px; min-width: 90px; text-align: center !important; vertical-align: middle !important;">Variaci&oacute;n</th>
+                            <th style="font-weight: 600; border: 1px solid #B7D8DF; font-size: 12px; min-width: 75px; text-align: center !important; vertical-align: middle !important;">%</th>
+                            <th style="font-weight: 600; border: 1px solid #B7D8DF; font-size: 12px; min-width: 90px; text-align: center !important; vertical-align: middle !important;">Variaci&oacute;n</th>
+                            <th style="font-weight: 600; border: 1px solid #B7D8DF; font-size: 12px; min-width: 75px; text-align: center !important; vertical-align: middle !important;">%</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr style="background-color: #ffffff; color: #1e40af; font-weight: 700; text-align: center !important;">
-                            <td style="text-align: left !important; padding-left: 14px; border: 1px solid #e0f2fe; font-weight: 700; color: #1e40af;">P&eacute;rdida esperada</td>
-                            <td style="text-align: center !important; vertical-align: middle !important; border: 1px solid #e0f2fe; font-size: 14px; color: #1e40af;">@(modelData?.PerdidaEsperadaTabla != null ? modelData.PerdidaEsperadaTabla.MontoAnterior.ToString("N3") : "0.000")</td>
-                            <td style="text-align: center !important; vertical-align: middle !important; border: 1px solid #e0f2fe; font-size: 14px; color: #1e40af;">@(modelData?.PerdidaEsperadaTabla != null ? modelData.PerdidaEsperadaTabla.MontoActual.ToString("N3") : "0.000")</td>
+                        <tr style="background-color: #ffffff; color: #003F6B; font-weight: 700; text-align: center !important;">
+                            <td style="text-align: left !important; padding-left: 14px; border: 1px solid #e0f2fe; font-weight: 700; color: #003F6B;">P&eacute;rdida esperada</td>
+                            <td style="text-align: center !important; vertical-align: middle !important; border: 1px solid #e0f2fe; font-size: 14px; color: #003F6B;">@(modelData?.PerdidaEsperadaTabla != null ? modelData.PerdidaEsperadaTabla.MontoAnterior.ToString("N3") : "0.000")</td>
+                            <td style="text-align: center !important; vertical-align: middle !important; border: 1px solid #e0f2fe; font-size: 14px; color: #003F6B;">@(modelData?.PerdidaEsperadaTabla != null ? modelData.PerdidaEsperadaTabla.MontoActual.ToString("N3") : "0.000")</td>
                             
                             <!-- VariaciÃÂ³n Mensual: Valor -->
                             <td style="text-align: center !important; vertical-align: middle !important; border: 1px solid #e0f2fe; font-size: 13.5px;">
@@ -405,7 +385,7 @@
                                     var v = modelData.PerdidaEsperadaTabla.VarMensualMonto;
                                     if (v > 0)
                                     {
-                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #1e40af; font-weight: 700;">
+                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #003F6B; font-weight: 700;">
                                             <i class="fa fa-caret-up" style="font-size: 14px;"></i> +@v.ToString("N3")
                                         </span>
                                     }
@@ -435,7 +415,7 @@
                                     var p = modelData.PerdidaEsperadaTabla.VarMensualPct;
                                     if (p > 0)
                                     {
-                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #1e40af; background: #dbeafe; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 10px; font-weight: 700;">
+                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #003F6B; background: #dbeafe; border: 1px solid #B7D8DF; padding: 2px 7px; border-radius: 10px; font-weight: 700;">
                                             <i class="fa fa-caret-up" style="font-size: 12px;"></i> +@p.ToString("N1")%
                                         </span>
                                     }
@@ -465,7 +445,7 @@
                                     var v = modelData.PerdidaEsperadaTabla.VarInteranualMonto;
                                     if (v > 0)
                                     {
-                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #1e40af; font-weight: 700;">
+                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #003F6B; font-weight: 700;">
                                             <i class="fa fa-caret-up" style="font-size: 14px;"></i> +@v.ToString("N3")
                                         </span>
                                     }
@@ -495,7 +475,7 @@
                                     var p = modelData.PerdidaEsperadaTabla.VarInteranualPct;
                                     if (p > 0)
                                     {
-                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #1e40af; background: #dbeafe; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 10px; font-weight: 700;">
+                                        <span style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: #003F6B; background: #dbeafe; border: 1px solid #B7D8DF; padding: 2px 7px; border-radius: 10px; font-weight: 700;">
                                             <i class="fa fa-caret-up" style="font-size: 12px;"></i> +@p.ToString("N1")%
                                         </span>
                                     }
@@ -680,7 +660,7 @@
 <div class="modal fade" id="mSuficiencia" tabindex="-1" role="dialog" aria-labelledby="mSuficienciaLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-chart-xl" style="max-width: 1300px; width: 95%; margin: 25px auto;">
         <div class="modal-content" style="border-radius: 14px; overflow: hidden; border: none; box-shadow: 0 16px 40px rgba(0,0,0,0.25);">
-            <div class="modal-header" style="background: linear-gradient(135deg, #2F5597 0%, #1e3a8a 100%); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #0071AD 0%, #003F6B 100%); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 12px; background: transparent;">
                     <img width="38" height="38" src="@Session["Logo"]" style="border-radius: 6px; background: #ffffff; padding: 2px;" />
                     <h3 class="modal-title" style="margin: 0; color: #ffffff !important; font-size: 16px; font-weight: 600;">Nivel y Calidad del Capital &mdash; Suficiencia, CN1, CCN1 y Apalancamiento</h3>
@@ -878,7 +858,7 @@
                 tooltip: {
                     enabled: true,
                     outside: true,
-                    backgroundColor: '#143750',
+                    backgroundColor: '#003F6B',
                     borderColor: '#88D1E2',
                     borderWidth: 1,
                     borderRadius: 8,
@@ -934,13 +914,13 @@
         var prevMora = @morosidadPrev.ToString(inv);
 
         if (animPref) {
-            setTimeout(function () { createSparkline('sparkline_suficiencia', [prevSuf, valSuf], '#2F5597', mSuficiencia); }, 60);
-            setTimeout(function () { createSparkline('sparkline_eficiencia', [prevCosto, valCosto], '#3d6cb9', function () { getGraph('C118'); }); }, 200);
-            setTimeout(function () { createSparkline('sparkline_morosidad', [prevMora, valMora], '#2F5597', function () { getGraph('C22'); }); }, 340);
+            setTimeout(function () { createSparkline('sparkline_suficiencia', [prevSuf, valSuf], '#0071AD', mSuficiencia); }, 60);
+            setTimeout(function () { createSparkline('sparkline_eficiencia', [prevCosto, valCosto], '#0099D6', function () { getGraph('C118'); }); }, 200);
+            setTimeout(function () { createSparkline('sparkline_morosidad', [prevMora, valMora], '#0071AD', function () { getGraph('C22'); }); }, 340);
         } else {
-            createSparkline('sparkline_suficiencia', [prevSuf, valSuf], '#2F5597', mSuficiencia);
-            createSparkline('sparkline_eficiencia', [prevCosto, valCosto], '#3d6cb9', function () { getGraph('C118'); });
-            createSparkline('sparkline_morosidad', [prevMora, valMora], '#2F5597', function () { getGraph('C22'); });
+            createSparkline('sparkline_suficiencia', [prevSuf, valSuf], '#0071AD', mSuficiencia);
+            createSparkline('sparkline_eficiencia', [prevCosto, valCosto], '#0099D6', function () { getGraph('C118'); });
+            createSparkline('sparkline_morosidad', [prevMora, valMora], '#0071AD', function () { getGraph('C22'); });
         }
 
         // Delegacion de clic directo sobre el contenedor del grafico y todos sus elementos
@@ -1001,7 +981,7 @@
                 var maxVal = Math.max.apply(null, rawData);
 
                 var isPos = diff >= 0;
-                var badgeBg = isPos ? 'background-color: #dbeafe; color: #1e40af;' : 'background-color: #ffedd5; color: #c2410c;';
+                var badgeBg = isPos ? 'background-color: #dbeafe; color: #003F6B;' : 'background-color: #ffedd5; color: #c2410c;';
                 var sign = isPos ? '+' : '';
 
                 var formatNum = function (n) {
@@ -1012,11 +992,11 @@
 
                 var selectorHtml =
                     '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">' +
-                    '    <div style="font-size: 13px; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 6px;">' +
-                    '        <i class="fa fa-sliders" style="color: #2F5597;"></i> Indicadores de Capital:' +
+                    '    <div style="font-size: 13px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 6px;">' +
+                    '        <i class="fa fa-sliders" style="color: #0071AD;"></i> Indicadores de Capital:' +
                     '    </div>' +
                     '    <div>' +
-                    '        <select id="suficienciaModalSeriesSelect" class="form-control" style="height: 34px; font-size: 12.5px; font-weight: 600; padding: 2px 12px; border-radius: 6px; border: 1.5px solid #cbd5e1; color: #1e3a8a; background: #ffffff; min-width: 250px;">';
+                    '        <select id="suficienciaModalSeriesSelect" class="form-control" style="height: 34px; font-size: 12.5px; font-weight: 600; padding: 2px 12px; border-radius: 6px; border: 1.5px solid #cbd5e1; color: #003F6B; background: #ffffff; min-width: 250px;">';
 
                 for (var idx = 0; idx < chart.series.length; idx++) {
                     var ser = chart.series[idx];
@@ -1033,7 +1013,7 @@
                     '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 18px;">' +
                     '    <div>' +
                     '        <span style="font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block;">Período Inicial (' + p1Label + ')</span>' +
-                    '        <span style="font-size: 16px; font-weight: 700; color: #1e3a8a;">' + formatNum(v1) + '%</span>' +
+                    '        <span style="font-size: 16px; font-weight: 700; color: #003F6B;">' + formatNum(v1) + '%</span>' +
                     '    </div>' +
                     '    <div style="border-left: 1px solid #cbd5e1; padding-left: 16px;">' +
                     '        <span style="font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block;">Período Final (' + p2Label + ')</span>' +

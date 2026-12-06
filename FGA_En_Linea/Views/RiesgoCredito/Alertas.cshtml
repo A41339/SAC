@@ -12,264 +12,7 @@
 
 
 
-<style>
-    .kpi-grid-row {
-        display: flex;
-        flex-wrap: wrap;
-        margin-right: -6px;
-        margin-left: -6px;
-        margin-bottom: 18px;
-    }
-    .kpi-col-5 {
-        width: 20%;
-        padding-right: 6px;
-        padding-left: 6px;
-        margin-bottom: 10px;
-    }
-    @@media (max-width: 1200px) {
-        .kpi-col-5 {
-            width: 33.333%;
-        }
-    }
-    @@media (max-width: 768px) {
-        .kpi-col-5 {
-            width: 50%;
-        }
-    }
-    @@media (max-width: 480px) {
-        .kpi-col-5 {
-            width: 100%;
-        }
-    }
-    .kpi-alert-card {
-        background: #ffffff;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        padding: 16px 18px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        height: 100%;
-        position: relative;
-        overflow: hidden;
-    }
-    .kpi-alert-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
-    }
-    .kpi-alert-card .kpi-num {
-        font-size: 26px;
-        font-weight: 800;
-        line-height: 1.1;
-        margin: 4px 0 2px 0;
-        font-variant-numeric: tabular-nums;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    }
-    .kpi-icon-box {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        flex-shrink: 0;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.04);
-        transition: transform 0.2s ease;
-    }
-    .kpi-alert-card:hover .kpi-icon-box {
-        transform: scale(1.08);
-    }
-    .badge-estado-critica {
-        background-color: #fff7ed !important;
-        color: #ea580c !important;
-        border: 1px solid #fed7aa !important;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 16px;
-        font-size: 11px;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        letter-spacing: 0.2px;
-        box-shadow: 0 1px 2px rgba(234, 88, 12, 0.08);
-    }
-    .badge-estado-advertencia {
-        background-color: #f1f5f9 !important;
-        color: #475569 !important;
-        border: 1px solid #cbd5e1 !important;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 16px;
-        font-size: 11px;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        letter-spacing: 0.2px;
-    }
-    .badge-estado-rango {
-        background-color: #e6f1f8 !important;
-        color: #0071AD !important;
-        border: 1px solid #B7D8DF !important;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 16px;
-        font-size: 11px;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        letter-spacing: 0.2px;
-    }
-    .tabla-alertas-scroll-container {
-        max-height: 560px;
-        overflow-y: auto !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-    }
-    .tabla-alertas-scroll-container::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-    .tabla-alertas-scroll-container::-webkit-scrollbar-track {
-        background: #f8fafc;
-        border-radius: 4px;
-    }
-    .tabla-alertas-scroll-container::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 4px;
-    }
-    .tabla-alertas-scroll-container::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
-    }
-    .tabla-alertas thead tr th {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        background-color: #f8fafc !important;
-        color: #1e293b !important;
-        font-weight: 700 !important;
-        font-size: 12px;
-        padding: 11px 12px;
-        border-bottom: 2px solid #cbd5e1 !important;
-        border-top: none !important;
-        letter-spacing: 0.2px;
-    }
-    .tabla-alertas tbody tr {
-        padding: 10px 12px;
-        font-size: 12.5px;
-        vertical-align: middle;
-        border-bottom: 1px solid #f1f5f9;
-        transition: all 0.15s ease;
-        border-left: 3px solid transparent;
-        cursor: pointer;
-    }
-    .tabla-alertas tbody tr td {
-        padding: 10px 12px;
-        font-size: 12.5px;
-        vertical-align: middle;
-        border-bottom: 1px solid #f1f5f9;
-    }
-    .tabla-alertas tbody tr:hover {
-        background-color: #f0f7fc !important;
-        border-left-color: #93c5fd;
-    }
-    .tabla-alertas tbody tr.tr-selected {
-        background-color: #e6f1f8 !important;
-        border-left: 4px solid #0071AD !important;
-    }
-    .tabla-alertas tbody tr.alerta-row-hidden {
-        display: none !important;
-        visibility: hidden !important;
-        height: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: none !important;
-    }
-    .header-back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #0284c7;
-        text-decoration: none !important;
-        margin-bottom: 6px;
-        transition: color 0.15s ease;
-    }
-    .header-back-link:hover {
-        color: #0369a1;
-        text-decoration: underline !important;
-    }
-    .nav-cat-pill {
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #334155;
-        font-size: 11.5px;
-        font-weight: 600;
-        padding: 5px 12px;
-        border-radius: 20px;
-        cursor: pointer;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        user-select: none;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-    .nav-cat-pill:hover {
-        background: #f1f5f9;
-        color: #0f172a;
-        border-color: #94a3b8;
-        transform: translateY(-1px);
-    }
-    .nav-cat-pill.active {
-        background: #0071AD !important;
-        color: #ffffff !important;
-        border-color: #0071AD !important;
-        box-shadow: 0 3px 8px rgba(0, 113, 173, 0.3);
-    }
-    .nav-cat-pill.active .badge-pill-count {
-        background: #ffffff !important;
-        color: #0071AD !important;
-    }
-    .badge-pill-count {
-        background: #e2e8f0;
-        color: #1e293b;
-        font-size: 10px;
-        font-weight: 700;
-        padding: 2px 7px;
-        border-radius: 10px;
-    }
-    .btn-ampliar, .btn-chart-expand {
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #0071AD;
-        font-size: 11.5px;
-        font-weight: 600;
-        border-radius: 6px;
-        padding: 5px 12px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
-        text-decoration: none !important;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-    .btn-ampliar:hover, .btn-chart-expand:hover {
-        background: #e6f1f8;
-        color: #004b75;
-        border-color: #B7D8DF;
-        box-shadow: 0 3px 6px rgba(0, 113, 173, 0.15);
-        transform: translateY(-1px);
-    }
-</style>
+
 
 
 
@@ -289,7 +32,7 @@
 
             </div>
 
-            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 10px;">
+            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 10px;">
 
                 <i class="fa fa-bell" style="color: #0071AD;"></i>
 
@@ -411,13 +154,13 @@
 
         <!-- 4. Total de Indicadores -->
         <div class="kpi-col-5">
-            <div class="kpi-alert-card" style="border-top: 3px solid #0284c7; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);">
+            <div class="kpi-alert-card" style="border-top: 3px solid #0071AD; background: linear-gradient(180deg, #E6F1F8 0%, #ffffff 100%);">
                 <div>
                     <div style="font-size: 11px; font-weight: 700; color: #075985; text-transform: uppercase; letter-spacing: 0.3px;">Total Indicadores</div>
-                    <div class="kpi-num" style="color: #0284c7;" id="kpiTotalVal">@Model.TotalIndicadores</div>
+                    <div class="kpi-num" style="color: #0071AD;" id="kpiTotalVal">@Model.TotalIndicadores</div>
                     <div style="font-size: 10.5px; font-weight: 600; color: #64748b;">Métricas monitoreadas</div>
                 </div>
-                <div class="kpi-icon-box" style="background: #e0f2fe; color: #0284c7;">
+                <div class="kpi-icon-box" style="background: #e0f2fe; color: #0071AD;">
                     <i class="fa fa-bullseye"></i>
                 </div>
             </div>
@@ -455,7 +198,7 @@
 
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
 
-                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 8px;">
+                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 8px;">
 
                         <i class="fa fa-list-alt" style="color: #0071AD;"></i>
 
@@ -547,15 +290,15 @@
 
                             <tr>
 
-                                <th style="width: 44%;">Indicador</th>
+                                <th style="width: 42%;">Indicador</th>
 
-                                <th class="text-right" style="width: 14%;">@Model.PeriodoActual</th>
+                                <th class="text-right" style="width: 12%; white-space: nowrap;">@Model.PeriodoActual</th>
 
-                                <th class="text-right" style="width: 14%;">@Model.PeriodoAnterior</th>
+                                <th class="text-right" style="width: 12%; white-space: nowrap;">@Model.PeriodoAnterior</th>
 
-                                <th class="text-center" style="width: 14%;">Límite interno</th>
+                                <th class="text-center" style="width: 15%; white-space: nowrap;">Límite interno</th>
 
-                                <th class="text-center" style="width: 14%;">Estado</th>
+                                <th class="text-center" style="width: 19%; min-width: 114px; white-space: nowrap;">Estado</th>
 
                             </tr>
 
@@ -613,7 +356,7 @@
 
                                     <td>
 
-                                        <div style="font-weight: 700; color: #143750;">@ind.Nombre</div>
+                                        <div style="font-weight: 700; color: #003F6B;">@ind.Nombre</div>
 
                                         <div style="font-size: 11px; color: #64748b;">@ind.Formula</div>
 
@@ -693,7 +436,7 @@
 
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
 
-                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 8px;">
+                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 8px;">
 
                         <i class="fa fa-line-chart" style="color: #0071AD;"></i>
 
@@ -701,7 +444,7 @@
 
                         @if (Model.SegmentoSeleccionado != "Todos")
                         {
-                            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;">
+                            <span class="badge" style="background: #e0f2fe; color: #005A8C; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;">
                                 Seg: @(Model.SegmentosDisponibles.FirstOrDefault(x => x.Selected)?.Text ?? Model.SegmentoSeleccionado)
                             </span>
                         }
@@ -760,7 +503,7 @@
 
                 <div style="margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
 
-                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 8px;">
+                    <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 8px;">
 
                         <i class="fa fa-pie-chart" style="color: #0071AD;"></i>
 
@@ -776,15 +519,15 @@
 
                 <div class="row" style="display: flex; align-items: center;">
 
-                    <div class="col-xs-7">
+                    <div class="col-xs-6" style="padding-right: 4px;">
 
                         <div id="chartDonutAlertas" style="height: 250px; width: 100%;"></div>
 
                     </div>
 
-                    <div class="col-xs-5" style="padding-left: 0;">
+                    <div class="col-xs-6" style="padding-left: 4px;">
 
-                        <table class="table table-condensed" style="font-size: 12.5px; margin-bottom: 0;">
+                        <table class="table table-condensed tabla-resumen-alertas" style="font-size: 12.5px; margin-bottom: 0;">
 
                             <thead>
 
@@ -873,7 +616,7 @@
     <div class="modal fade" id="modalTendenciaAmpliada" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-lg" style="width: 92%; max-width: 1200px; margin: 25px auto;">
             <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.18);">
-                <div class="modal-header" style="background: linear-gradient(135deg, #143750 0%, #0071AD 100%); color: #ffffff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #003F6B 0%, #0071AD 100%); color: #ffffff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <i class="fa fa-line-chart" style="font-size: 20px;"></i>
                         <div>
@@ -888,8 +631,8 @@
                 </div>
                 <div class="modal-body" style="padding: 20px;">
                     <div style="display: flex; align-items: center; justify-content: space-around; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Valor Actual (@Model.PeriodoActual):</span> <strong id="modalKpiActual" style="font-size: 14px; color: #143750;">--</strong></div>
-                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Valor Anterior (@Model.PeriodoAnterior):</span> <strong id="modalKpiAnterior" style="font-size: 14px; color: #143750;">--</strong></div>
+                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Valor Actual (@Model.PeriodoActual):</span> <strong id="modalKpiActual" style="font-size: 14px; color: #003F6B;">--</strong></div>
+                        <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Valor Anterior (@Model.PeriodoAnterior):</span> <strong id="modalKpiAnterior" style="font-size: 14px; color: #003F6B;">--</strong></div>
                         <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Límite Interno:</span> <strong id="modalKpiLimite" style="font-size: 14px; color: #ea580c;">--</strong></div>
                         <div><span style="font-size: 11.5px; color: #64748b; font-weight: 600;">Familia:</span> <strong id="modalKpiFamilia" style="font-size: 13px; color: #0071AD;">--</strong></div>
                     </div>
@@ -1659,7 +1402,7 @@
                     title: { text: null },
                     xAxis: { categories: dataMeses, labels: { style: { fontWeight: '600', color: '#334155' } } },
                     yAxis: {
-                        title: { text: 'Porcentaje (%)', style: { fontWeight: '700', color: '#143750' } },
+                        title: { text: 'Porcentaje (%)', style: { fontWeight: '700', color: '#003F6B' } },
                         min: rangoYModal.min,
                         max: rangoYModal.max,
                         endOnTick: true,
@@ -1671,7 +1414,7 @@
                             dataLabels: {
                                 enabled: true,
                                 format: '{y:.1f}%',
-                                style: { fontWeight: '700', fontSize: '11px', color: '#1e3a8a' }
+                                style: { fontWeight: '700', fontSize: '11px', color: '#003F6B' }
                             }
                         }
                     },

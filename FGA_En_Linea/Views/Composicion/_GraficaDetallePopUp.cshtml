@@ -14,7 +14,7 @@
 <script type="text/javascript">
     if (typeof Highcharts !== 'undefined') {
         Highcharts.setOptions({
-            colors: ['#2F5597', '#0284c7', '#959595', '#ea580c', '#565656', '#6DB5CB', '#143750', '#f59e0b', '#0071AD', '#B7D8DF'],
+            colors: ['#0071AD', '#0071AD', '#959595', '#ea580c', '#565656', '#6DB5CB', '#003F6B', '#f59e0b', '#0071AD', '#B7D8DF'],
             chart: {
                 options3d: {
                     enabled: false
@@ -94,7 +94,7 @@
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <div style="display: inline-flex; align-items: center; gap: 5px;">
-                <span style="font-size: 11px; font-weight: 600; color: #475569; white-space: nowrap;"><i class="fa fa-sliders" style="color: #0284c7;"></i> Tipo:</span>
+                <span style="font-size: 11px; font-weight: 600; color: #475569; white-space: nowrap;"><i class="fa fa-sliders" style="color: #0071AD;"></i> Tipo:</span>
                 <select id="selTipoGraficoComposicion" onchange="window.cambiarTipoGrafico(this.value)" class="form-control" style="height: 28px; padding: 2px 8px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; color: #0f172a; background: #ffffff; cursor: pointer;">
                     <option value="column">📊 Columnas</option>
                     <option value="matrix3d">3D</option>
@@ -103,9 +103,9 @@
                 </select>
             </div>
             <button type="button" class="btn-toggle-3d" id="btnToggle3DComposicion" onclick="window.toggle3DCartera(this)" title="Alternar vista 3D" style="height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #475569; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
-                <i class="fa fa-cube" style="color: #0284c7; font-size: 13px;"></i> <span id="lblToggle3DComposicion">Vista 3D</span>
+                <i class="fa fa-cube" style="color: #0071AD; font-size: 13px;"></i> <span id="lblToggle3DComposicion">Vista 3D</span>
             </button>
-            <a class="btn-ampliar" data-toggle="tooltip" data-placement="top" title="Ampliar gr&aacute;fico" href="javascript:mPopUp()" style="height: 28px; padding: 0 11px; font-size: 11.5px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;">
+            <a class="btn-ampliar" data-toggle="tooltip" data-placement="top" title="Ampliar gr&aacute;fico" href="javascript:mPopUp()">
                 <i class="fa fa-expand"></i> Ampliar
             </a>
         </div>
@@ -115,16 +115,16 @@
     <div id="histograma3DControllerComposicion" style="display: none; align-items: center; justify-content: space-between; padding: 8px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; gap: 10px; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn btn-sm btn-default btn-orbit-3d" onclick="window.toggleAutoRotar3D()" style="height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); transition: all 0.2s ease;">
-                <i class="fa fa-refresh" style="color: #0284c7;"></i> <span>Girar 360°</span>
+                <i class="fa fa-refresh" style="color: #0071AD;"></i> <span>Girar 360°</span>
             </button>
             <div style="display: inline-flex; align-items: center; gap: 2px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-                <button type="button" class="btn-preset-3d active" onclick="window.setPresetAngulo3D(48, 0, 225, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 700; border: none; background: #e0f2fe; color: #0369a1; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista frontal aérea calibrada sin oclusiones">Aérea 48°</button>
+                <button type="button" class="btn-preset-3d active" onclick="window.setPresetAngulo3D(48, 0, 225, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 700; border: none; background: #e0f2fe; color: #005A8C; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista frontal aérea calibrada sin oclusiones">Aérea 48°</button>
                 <button type="button" class="btn-preset-3d" onclick="window.setPresetAngulo3D(15, 0, 235, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 600; border: none; background: transparent; color: #475569; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista frontal para comparar alturas de barras">Frontal</button>
                 <button type="button" class="btn-preset-3d" onclick="window.setPresetAngulo3D(28, 40, 230, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 600; border: none; background: transparent; color: #475569; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista isométrica tridimensional equilibrada">Isométrica</button>
             </div>
         </div>
         <div style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #e2e8f0; padding: 4px 11px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
-            <i class="fa fa-mouse-pointer" style="color: #0284c7; font-size: 11px;"></i>
+            <i class="fa fa-mouse-pointer" style="color: #0071AD; font-size: 11px;"></i>
             <span style="font-size: 11px; font-weight: 600; color: #64748b;">Arrastrar para rotar &bull; Rueda para zoom</span>
         </div>
     </div>
@@ -140,7 +140,7 @@
 <div class="modal fade" id="mPopUp" tabindex="-1" role="dialog" aria-labelledby="deleteLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" style="width: 98%; max-width: 1700px; margin: 10px auto;">
         <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); background: #ffffff;">
-            <div class="modal-header" style="background: linear-gradient(135deg, #1b3866 0%, #2F5597 100%); color: #ffffff; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #003F6B 0%, #0071AD 100%); color: #ffffff; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 10px; background: transparent;">
                     <div style="width: 38px; height: 38px; min-width: 38px; border-radius: 8px; background: #ffffff; padding: 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.12);">
                         <img id="imgLogoModal" class="img-logo-entidad" src="@Session["Logo"]" alt="Logo" style="max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; display: block; margin: auto;" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" />
@@ -171,16 +171,16 @@
             <div id="histograma3DControllerModal" style="display: none; align-items: center; justify-content: space-between; padding: 8px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; gap: 10px; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <button type="button" class="btn btn-sm btn-default btn-orbit-3d" onclick="window.toggleAutoRotar3D()" style="height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); transition: all 0.2s ease;">
-                        <i class="fa fa-refresh" style="color: #0284c7;"></i> <span>Girar 360°</span>
+                        <i class="fa fa-refresh" style="color: #0071AD;"></i> <span>Girar 360°</span>
                     </button>
                     <div style="display: inline-flex; align-items: center; gap: 2px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-                        <button type="button" class="btn-preset-3d active" onclick="window.setPresetAngulo3D(48, 0, 225, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 700; border: none; background: #e0f2fe; color: #0369a1; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista frontal aérea calibrada sin oclusiones">Aérea 48°</button>
+                        <button type="button" class="btn-preset-3d active" onclick="window.setPresetAngulo3D(48, 0, 225, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 700; border: none; background: #e0f2fe; color: #005A8C; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista frontal aérea calibrada sin oclusiones">Aérea 48°</button>
                         <button type="button" class="btn-preset-3d" onclick="window.setPresetAngulo3D(15, 0, 235, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 600; border: none; background: transparent; color: #475569; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista frontal para comparar alturas de barras">Frontal</button>
                 <button type="button" class="btn-preset-3d" onclick="window.setPresetAngulo3D(28, 40, 230, this)" style="height: 24px; padding: 0 10px; font-size: 11px; font-weight: 600; border: none; background: transparent; color: #475569; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;" title="Vista isométrica tridimensional equilibrada">Isométrica</button>
                     </div>
                 </div>
                 <div style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #e2e8f0; padding: 4px 11px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
-                    <i class="fa fa-mouse-pointer" style="color: #0284c7; font-size: 11px;"></i>
+                    <i class="fa fa-mouse-pointer" style="color: #0071AD; font-size: 11px;"></i>
                     <span style="font-size: 11px; font-weight: 600; color: #64748b;">Arrastrar para rotar &bull; Rueda para zoom</span>
                 </div>
             </div>
@@ -243,8 +243,8 @@
     window.echarts3DAlpha = 48;
     window.echarts3DBeta = 0;
     window.echarts3DDistance = 225;
-    window.coloresPlano2D = ['#2F5597', '#0284c7', '#959595', '#ea580c', '#565656', '#6DB5CB', '#143750', '#f59e0b', '#0071AD', '#B7D8DF'];
-    window.paletaInstitucionalFGA = ['#2F5597', '#0284c7', '#959595', '#ea580c', '#565656', '#6DB5CB', '#143750', '#f59e0b', '#0071AD', '#B7D8DF'];
+    window.coloresPlano2D = ['#0071AD', '#0071AD', '#959595', '#ea580c', '#565656', '#6DB5CB', '#003F6B', '#f59e0b', '#0071AD', '#B7D8DF'];
+    window.paletaInstitucionalFGA = ['#0071AD', '#0071AD', '#959595', '#ea580c', '#565656', '#6DB5CB', '#003F6B', '#f59e0b', '#0071AD', '#B7D8DF'];
 
     // Mapeo riguroso de colores institucionales FGA / FFC
     window.obtenerColorInstitucional = function (name, idx, sColor) {
@@ -253,9 +253,9 @@
         }
         var n = (name || '').toLowerCase();
         if (n.indexOf('al d') > -1 || n.indexOf('vigente') > -1) {
-            return '#2F5597'; // Azul Corporativo FFC
+            return '#0071AD'; // Azul Corporativo FFC
         } else if (n.indexOf('1 a 30') > -1 || n.indexOf('1-30') > -1 || n.indexOf('hasta30') > -1) {
-            return '#0284c7'; // Azul Claro FFC
+            return '#0071AD'; // Azul Claro FFC
         } else if (n.indexOf('31 a 60') > -1 || n.indexOf('31-60') > -1 || n.indexOf('hasta60') > -1) {
             return '#959595'; // Gris Auxiliar FFC
         } else if (n.indexOf('61 a 90') > -1 || n.indexOf('61-90') > -1 || n.indexOf('hasta90') > -1) {
@@ -263,7 +263,7 @@
         } else if (n.indexOf('90') > -1 || n.indexOf('mayor') > -1 || n.indexOf('vencid') > -1) {
             return '#565656'; // Gris Principal FFC
         } else if (n.indexOf('judicial') > -1) {
-            return '#143750'; // Azul Oscuro FFC
+            return '#003F6B'; // Azul Oscuro FFC
         }
         return window.paletaInstitucionalFGA[idx % window.paletaInstitucionalFGA.length];
     };
@@ -635,7 +635,7 @@
                     var truePct = isPct ? valReal : (d.pct > 0 ? d.pct : valReal);
                     var valFormatted = (typeof Highcharts !== 'undefined' && Highcharts.numberFormat) ? Highcharts.numberFormat(valReal, 2, '.', ',') : valReal.toFixed(2);
                     var pctFormatted = (typeof Highcharts !== 'undefined' && Highcharts.numberFormat) ? Highcharts.numberFormat(truePct, 2, '.', ',') : truePct.toFixed(2);
-                    var sColor = (d.itemStyle && d.itemStyle.color) ? d.itemStyle.color : '#0284c7';
+                    var sColor = (d.itemStyle && d.itemStyle.color) ? d.itemStyle.color : '#0071AD';
 
                     var html = '<div class="fga-chart-tooltip" style="min-width: 220px; padding: 10px 14px; font-family: ' + chartFontFamily + ';">';
                     html += '<div class="tt-header">Período: ' + d.mes + '</div>';
@@ -654,7 +654,7 @@
                         html += '</tr>';
                         if (d.hasMultipleSeries && d.pct > 0 && d.pct < 100 && !d.hasNegative) {
                             html += '<tr>';
-                            html += '<td class="tt-bullet" style="color:#0284c7;">&#9679;</td>';
+                            html += '<td class="tt-bullet" style="color:#0071AD;">&#9679;</td>';
                             html += '<td class="tt-name">Concentración:</td>';
                             html += '<td class="tt-val">' + (typeof Highcharts !== 'undefined' && Highcharts.numberFormat ? Highcharts.numberFormat(d.pct, 2, '.', ',') : d.pct.toFixed(2)) + '%</td>';
                             html += '</tr>';
@@ -883,7 +883,7 @@
                             }
                             return valFormatted;
                         },
-                        color: '#1e3a8a',
+                        color: '#003F6B',
                         fontSize: 11,
                         fontWeight: '700',
                         fontFamily: chartFontFamily,
@@ -893,16 +893,16 @@
                         borderRadius: 4,
                         padding: [3, 6],
                         textStyle: {
-                            color: '#0369a1',
+                            color: '#005A8C',
                             fontSize: 10.5,
                             fontWeight: '800',
                             fontFamily: chartFontFamily,
                             backgroundColor: '#ffffff',
-                            borderColor: '#0284c7',
+                            borderColor: '#0071AD',
                             borderWidth: 1.5,
                             borderRadius: 5,
                             padding: [3, 7],
-                            shadowColor: 'rgba(2, 132, 199, 0.3)',
+                            shadowColor: 'rgba(0, 113, 173, 0.3)',
                             shadowBlur: 6,
                             shadowOffsetY: 2
                         }
@@ -998,7 +998,7 @@
         if (isRotating) {
             btnOrbit.html('<i class="fa fa-pause"></i> <span>Pausar</span>').removeClass('btn-default').addClass('btn-warning').css('background', '#d97706');
         } else {
-            btnOrbit.html('<i class="fa fa-refresh" style="color: #0284c7;"></i> <span>Girar 360°</span>').removeClass('btn-warning').addClass('btn-default').css('background', '#ffffff');
+            btnOrbit.html('<i class="fa fa-refresh" style="color: #0071AD;"></i> <span>Girar 360°</span>').removeClass('btn-warning').addClass('btn-default').css('background', '#ffffff');
         }
 
         if (typeof echarts !== 'undefined') {
@@ -1023,13 +1023,13 @@
 
         $('.btn-preset-3d').removeClass('active').css({ 'background': 'transparent', 'color': '#475569', 'font-weight': '600' });
         if (btnElem) {
-            $(btnElem).addClass('active').css({ 'background': '#e0f2fe', 'color': '#0369a1', 'font-weight': '700' });
+            $(btnElem).addClass('active').css({ 'background': '#e0f2fe', 'color': '#005A8C', 'font-weight': '700' });
         } else {
             // Activar botón correspondiente por ángulo
             if (alpha === 48) {
-                $('.btn-preset-3d:contains("Aérea")').addClass('active').css({ 'background': '#e0f2fe', 'color': '#0369a1', 'font-weight': '700' });
+                $('.btn-preset-3d:contains("Aérea")').addClass('active').css({ 'background': '#e0f2fe', 'color': '#005A8C', 'font-weight': '700' });
             } else if (alpha === 15) {
-                $('.btn-preset-3d:contains("Frontal")').addClass('active').css({ 'background': '#e0f2fe', 'color': '#0369a1', 'font-weight': '700' });
+                $('.btn-preset-3d:contains("Frontal")').addClass('active').css({ 'background': '#e0f2fe', 'color': '#005A8C', 'font-weight': '700' });
             }
         }
 
@@ -1466,7 +1466,7 @@
         var lblMain = document.getElementById('lblToggle3DComposicion') || document.getElementById('lblToggle3D');
         var lblModal = document.getElementById('lblToggle3DModal');
 
-        var activeStyle = "height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #bae6fd; background: #f0f9ff; color: #0369a1; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.04);";
+        var activeStyle = "height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #B7D8DF; background: #E6F1F8; color: #005A8C; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.04);";
         var inactiveStyle = "height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #475569; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.04);";
 
         var modalActiveStyle = "height: 28px; padding: 0 11px; font-size: 11.5px; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.22); color: #ffffff; cursor: pointer; transition: all 0.2s ease;";
@@ -1623,7 +1623,7 @@
                 var suf = isPct ? '%' : '';
 
                 var isPos = diff >= 0;
-                var badgeBg = isPos ? 'background-color: #dbeafe; color: #1e40af;' : 'background-color: #ffedd5; color: #c2410c;';
+                var badgeBg = isPos ? 'background-color: #dbeafe; color: #003F6B;' : 'background-color: #ffedd5; color: #c2410c;';
                 var sign = isPos ? '+' : '';
 
                 var diffFormatted = sign + formatNum(diff) + (isPct ? ' p.p.' : suf);
@@ -1632,11 +1632,11 @@
                 if (seriesList.length > 1) {
                     selectorHtml =
                         '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">' +
-                        '    <div style="font-size: 12.5px; font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 6px;">' +
-                        '        <i class="fa fa-sliders" style="color: #2F5597;"></i> Indicadores de la serie:' +
+                        '    <div style="font-size: 12.5px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 6px;">' +
+                        '        <i class="fa fa-sliders" style="color: #0071AD;"></i> Indicadores de la serie:' +
                         '    </div>' +
                         '    <div>' +
-                        '        <select id="composicionModalSeriesSelect" class="form-control" style="height: 28px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; color: #1e3a8a; background: #ffffff; min-width: 240px;">';
+                        '        <select id="composicionModalSeriesSelect" class="form-control" style="height: 28px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; color: #003F6B; background: #ffffff; min-width: 240px;">';
 
                     for (var idx = 0; idx < seriesList.length; idx++) {
                         var ser = seriesList[idx];
@@ -1654,7 +1654,7 @@
                     '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 14px;">' +
                     '    <div>' +
                     '        <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block; line-height: 1.2;">Período Inicial (' + p1Label + ')</span>' +
-                    '        <span style="font-size: 14.5px; font-weight: 700; color: #1e3a8a;">' + formatNum(v1) + suf + '</span>' +
+                    '        <span style="font-size: 14.5px; font-weight: 700; color: #003F6B;">' + formatNum(v1) + suf + '</span>' +
                     '    </div>' +
                     '    <div style="border-left: 1px solid #cbd5e1; padding-left: 14px;">' +
                     '        <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block; line-height: 1.2;">Período Final (' + p2Label + ')</span>' +

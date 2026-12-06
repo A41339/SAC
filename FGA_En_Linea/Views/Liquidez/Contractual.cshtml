@@ -4,163 +4,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    .sub-tab-link {
-        font-weight: 700;
-        font-size: 13px;
-        color: #475569;
-        border-radius: 8px 8px 0 0;
-        padding: 10px 20px;
-        transition: all 0.2s ease;
-    }
-    .sub-tab-link:hover {
-        color: #0071AD;
-        background: #f8fafc;
-    }
-    .nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
-        color: #0071AD !important;
-        border-top: 3px solid #0071AD !important;
-        border-bottom-color: transparent !important;
-        font-weight: 800 !important;
-        background: #ffffff !important;
-    }
-    .header-back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #0284c7;
-        text-decoration: none !important;
-        margin-bottom: 6px;
-        transition: color 0.15s ease;
-    }
-    .header-back-link:hover {
-        color: #0369a1;
-        text-decoration: underline !important;
-    }
 
-    /* Estilos forzados de cabecera azul corporativa (#2b579a) para tablas de Liquidez */
-    table.tabla-liquidez-azul thead,
-    table.tabla-liquidez-azul thead tr,
-    table.tabla-liquidez-azul thead th,
-    .modern-data-table.tabla-liquidez-azul thead tr,
-    .modern-data-table.tabla-liquidez-azul thead th {
-        background: #2b579a !important;
-        background-color: #2b579a !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-bottom: 2px solid #1e3f70 !important;
-        font-weight: 700 !important;
-        vertical-align: middle !important;
-        text-shadow: none !important;
-    }
-
-    /* 1. Badges ejecutivos en pestañas */
-    .tab-badge-pill {
-        font-size: 10px !important;
-        font-weight: 700 !important;
-        padding: 2px 7px !important;
-        border-radius: 10px !important;
-        margin-left: 6px !important;
-        vertical-align: middle !important;
-        display: inline-block !important;
-    }
-    .tab-badge-pill.pill-blue { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-    .tab-badge-pill.pill-green { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-    .tab-badge-pill.pill-orange { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-    .tab-badge-pill.pill-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-
-    /* 2. Soporte responsivo de tablas y primera columna anclada (sin cortes verticales) */
-    .table-sticky-container {
-        width: 100%;
-        overflow-x: auto;
-        overflow-y: visible !important;
-        max-height: none !important;
-        position: relative;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-    }
-    .table-sticky-container th.col-sticky-first,
-    .table-sticky-container td.col-sticky-first {
-        position: sticky;
-        left: 0;
-        background-color: #ffffff;
-        z-index: 10;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.06);
-    }
-    .table-sticky-container thead th.col-sticky-first {
-        z-index: 30;
-        background-color: #2b579a !important;
-    }
-
-    /* 3. Micro-Heatmap en celdas numéricas */
-    .cell-heatmap-neg {
-        background-color: #fff7ed !important;
-        color: #c2410c !important;
-        font-weight: 700 !important;
-    }
-    .cell-heatmap-pos {
-        background-color: #eff6ff !important;
-        color: #1e40af !important;
-        font-weight: 700 !important;
-    }
-
-    /* 4. Botón expandir gráfico */
-    .btn-chart-expand {
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #1e3a8a;
-        border-radius: 6px;
-        padding: 6px 14px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        position: relative;
-        z-index: 5;
-        letter-spacing: 0.2px;
-        margin: 2px 0 2px 6px;
-    }
-    .btn-chart-expand:hover {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-color: #93c5fd;
-        box-shadow: 0 2px 4px rgba(30, 58, 138, 0.08);
-    }
-
-    .highcharts-container, svg.highcharts-root {
-        overflow: visible !important;
-    }
-
-    @@media print {
-        .main-header, .main-sidebar, .breadcrumb, .header-back-link, .modern-filter-card, .no-print, .nav-tabs, footer {
-            display: none !important;
-        }
-        .content-wrapper, .content, body {
-            background: #ffffff !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-        .modern-table-card {
-            box-shadow: none !important;
-            border: none !important;
-            padding: 0 !important;
-        }
-        .tab-content > .tab-pane {
-            display: block !important;
-            visibility: visible !important;
-            page-break-after: always;
-        }
-        .tab-content > .tab-pane:last-child {
-            page-break-after: auto;
-        }
-    }
-</style>
 
 <section class="content-header" style="padding: 12px 20px 8px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
@@ -168,8 +12,8 @@
             <a href="@Url.Action("Index", "Liquidez", new { idEntidad = Model.IdEntidad })" class="header-back-link no-auto-override" data-preserve-back="true" title="Volver a Submódulo de Liquidez">
                 <i class="fa fa-arrow-left"></i> Volver a Submódulo de Liquidez
             </a>
-            <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 8px;">
-                <i class="fa fa-book" style="color: #0284c7;"></i>
+            <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 8px;">
+                <i class="fa fa-book" style="color: #0071AD;"></i>
                 Liquidez Contractual
             </h1>
             <p style="margin: 3px 0 0 0; font-size: 12.5px; color: #64748b;">
@@ -185,7 +29,7 @@
     </ol>
 </section>
 
-<section class="content" style="padding: 0 20px 14px 20px;">
+<section class="content liquidez-page" style="padding: 0 20px 14px 20px;">
     <!-- Barra Unificada y Homologada de Controles y Filtros -->
     <div class="row no-print" style="margin-bottom: 12px;">
         <div class="col-xs-12">
@@ -240,13 +84,13 @@
                         </div>
 
                         <!-- Glosario de Conceptos -->
-                        <button type="button" class="btn btn-sm btn-default" data-toggle="modal" data-target="#modalGlosarioLiquidez" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; color: #1e3a8a;">
-                            <i class="fa fa-question-circle" style="color: #2b579a;"></i> Glosario
+                        <button type="button" class="btn btn-sm btn-default" data-toggle="modal" data-target="#modalGlosarioLiquidez" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; color: #003F6B;">
+                            <i class="fa fa-question-circle" style="color: #0071AD;"></i> Glosario
                         </button>
 
                         <!-- Botón desplegable de Metadatos de Auditoría -->
                         <button type="button" class="btn btn-sm btn-default" data-toggle="collapse" data-target="#infoGobernanzaContractual" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 10px; color: #64748b;" title="Ver información de fuente, calibración y usuario">
-                            <i class="fa fa-info-circle" style="color: #0284c7;"></i> Info <i class="fa fa-caret-down" style="font-size: 10px;"></i>
+                            <i class="fa fa-info-circle" style="color: #0071AD;"></i> Info <i class="fa fa-caret-down" style="font-size: 10px;"></i>
                         </button>
                     </div>
                 </div>
@@ -255,12 +99,12 @@
                 <div id="infoGobernanzaContractual" class="collapse" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #475569;">
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                         <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-                            <div><i class="fa fa-database" style="color: #2b579a;"></i> <strong>Fuente:</strong> @Model.FuenteDatos</div>
-                            <div><i class="fa fa-calendar-check-o" style="color: #0284c7;"></i> <strong>Corte:</strong> @Model.Periodo2</div>
+                            <div><i class="fa fa-database" style="color: #0071AD;"></i> <strong>Fuente:</strong> @Model.FuenteDatos</div>
+                            <div><i class="fa fa-calendar-check-o" style="color: #0071AD;"></i> <strong>Corte:</strong> @Model.Periodo2</div>
                             <div><i class="fa fa-clock-o" style="color: #64748b;"></i> <strong>Ejecución:</strong> @Model.FechaCalculo.ToString("dd/MM/yyyy HH:mm")</div>
                             <div><i class="fa fa-user-circle" style="color: #64748b;"></i> <strong>Usuario:</strong> @Model.UsuarioActual</div>
                         </div>
-                        <span class="badge" style="background: #eff6ff; color: #1e40af; font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid #bfdbfe;">
+                        <span class="badge" style="background: #E6F1F8; color: #003F6B; font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid #B7D8DF;">
                             <i class="fa fa-check-circle"></i> Integridad Validada
                         </span>
                     </div>
@@ -276,12 +120,12 @@
                 <ul class="nav nav-tabs" id="tabsContractual" style="border-bottom: 1px solid #e2e8f0; margin-bottom: 16px;">
                     <li class="active">
                         <a href="#tab-indicadores" data-toggle="tab" class="sub-tab-link">
-                            <i class="fa fa-pie-chart" style="color: #0284c7; margin-right: 5px;"></i> Indicadores
+                            <i class="fa fa-pie-chart" style="color: #0071AD; margin-right: 5px;"></i> Indicadores
                         </a>
                     </li>
                     <li>
                         <a href="#tab-icl" data-toggle="tab" class="sub-tab-link">
-                            <i class="fa fa-shield" style="color: #2b579a; margin-right: 5px;"></i> ICL (Colones / Dólares)
+                            <i class="fa fa-shield" style="color: #0071AD; margin-right: 5px;"></i> ICL (Colones / Dólares)
                         </a>
                     </li>
                     <li>
@@ -321,7 +165,7 @@
         <div class="modal-content" style="border-radius: 8px;">
             <div class="modal-header" style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; border-top-left-radius: 8px; border-top-right-radius: 8px;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title" id="tituloModalIndicadorLiquidez" style="font-weight: 700; color: #143750;">Evolución Histórica</h4>
+                <h4 class="modal-title" id="tituloModalIndicadorLiquidez" style="font-weight: 700; color: #003F6B;">Evolución Histórica</h4>
             </div>
             <div class="modal-body">
                 <div id="chartHistoricoIndicadorLiquidez" style="height: 350px; width: 100%;"></div>
@@ -337,7 +181,7 @@
 <div class="modal fade" id="modalGlosarioLiquidez" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="width: 90%; max-width: 950px;">
         <div class="modal-content" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);">
-            <div class="modal-header" style="background-color: #2b579a; color: #ffffff; border-top-left-radius: 8px; border-top-right-radius: 8px; padding: 14px 20px;">
+            <div class="modal-header" style="background-color: #0071AD; color: #ffffff; border-top-left-radius: 8px; border-top-right-radius: 8px; padding: 14px 20px;">
                 <button type="button" class="close" data-dismiss="modal" style="color: #ffffff; opacity: 0.9;">&times;</button>
                 <h4 class="modal-title" style="font-weight: 700; color: #ffffff; font-size: 16px;">
                     <i class="fa fa-book" style="margin-right: 6px;"></i> Glosario de Conceptos y Métricas de Liquidez
@@ -347,8 +191,8 @@
                 <div class="row">
                     <!-- GAP Contractual -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2b579a; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-exchange" style="color: #2b579a; margin-right: 6px;"></i> GAP Contractual</h5>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0071AD; border-radius: 6px; padding: 12px 16px; height: 100%;">
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-exchange" style="color: #0071AD; margin-right: 6px;"></i> GAP Contractual</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Diferencia matemática entre las <strong>entradas</strong> (recaudo de cartera, cupones, disponibilidades) y las <strong>salidas</strong> (vencimientos de CDP, deuda, gastos) pactadas formalmente en 7 bandas temporales (1-30d a &gt;360d).
                             </p>
@@ -356,8 +200,8 @@
                     </div>
                     <!-- ICL -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-shield" style="color: #0284c7; margin-right: 6px;"></i> ICL (Índice de Cobertura de Liquidez)</h5>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0071AD; border-radius: 6px; padding: 12px 16px; height: 100%;">
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-shield" style="color: #0071AD; margin-right: 6px;"></i> ICL (Índice de Cobertura de Liquidez)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Razón entre el Fondo de Activos Líquidos (FAL) y las Salidas Netas de Efectivo a 30 días. La meta regulatoria SUGEF exige un ratio &ge; <strong>100% (1.00x)</strong> para garantizar resistencia ante corridas de depósitos.
                             </p>
@@ -366,7 +210,7 @@
                     <!-- FAL -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #475569; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-cubes" style="color: #475569; margin-right: 6px;"></i> FAL (Fondo de Activos Líquidos)</h5>
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-cubes" style="color: #475569; margin-right: 6px;"></i> FAL (Fondo de Activos Líquidos)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Recursos líquidos de inmediata disponibilidad sin restricciones: efectivo en bóveda, depósitos a la vista en bancos/BCCR y títulos de deuda soberana negociables.
                             </p>
@@ -374,8 +218,8 @@
                     </div>
                     <!-- Razón de Cobertura -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2b579a; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-check-square-o" style="color: #2b579a; margin-right: 6px;"></i> Razón de Cobertura (30 Días)</h5>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0071AD; border-radius: 6px; padding: 12px 16px; height: 100%;">
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-check-square-o" style="color: #0071AD; margin-right: 6px;"></i> Razón de Cobertura (30 Días)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Modelo proyectivo: <code>(Activos Líquidos + Ingresos Contractuales) / (Egresos + Salidas Proyectivas)</code>. Si es superior a <strong>1.00x</strong>, la entidad cubre sus compromisos sin apalancamiento adicional.
                             </p>
@@ -384,7 +228,7 @@
                     <!-- Horizonte de Supervivencia -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-hourglass-half" style="color: #f59e0b; margin-right: 6px;"></i> Horizonte de Supervivencia</h5>
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-hourglass-half" style="color: #f59e0b; margin-right: 6px;"></i> Horizonte de Supervivencia</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Estimación cuantitativa de días que la entidad puede subsistir operando con sus flujos y reservas líquidas acumuladas hasta agotar la caja (cruce con ¢0) bajo escenarios de estrés severo.
                             </p>
@@ -393,7 +237,7 @@
                     <!-- IFNE -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #64748b; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-balance-scale" style="color: #64748b; margin-right: 6px;"></i> IFNE (Financiación Neta Estable)</h5>
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-balance-scale" style="color: #64748b; margin-right: 6px;"></i> IFNE (Financiación Neta Estable)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Métrica estructural a 1 año que compara la Financiación Estable Disponible (FED) versus la Financiación Estable Requerida (FER). Meta directriz: &ge; <strong>1.00x (100%)</strong>.
                             </p>
@@ -412,7 +256,7 @@
 <div class="modal fade" id="modalChartFullscreen" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="width: 95%; max-width: 1400px; margin: 20px auto;">
         <div class="modal-content" style="border-radius: 10px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.25); border: none;">
-            <div class="modal-header" style="background: #2b579a; color: #ffffff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
+            <div class="modal-header" style="background: #0071AD; color: #ffffff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
                 <h4 class="modal-title" id="modalChartFullscreenTitle" style="font-weight: 700; font-size: 15px; margin: 0; color: #ffffff; display: flex; align-items: center; gap: 8px;">
                     <i class="fa fa-line-chart"></i> Visualización Detallada
                 </h4>
@@ -464,7 +308,7 @@
             $('#modalChartFullscreen').modal('show');
             $('#modalChartFullscreen').one('shown.bs.modal', function() {
                 var opts = Highcharts.merge(chart.userOptions, {
-                    chart: { renderTo: 'containerChartFullscreen' },
+                    chart: { renderTo: 'containerChartFullscreen', height: 540 },
                     credits: { enabled: false }
                 });
                 new Highcharts.Chart(opts);
@@ -513,7 +357,7 @@
                     $('#tituloModalIndicadorLiquidez').text('Evolución Histórica: ' + res.nombre);
                     Highcharts.chart('chartHistoricoIndicadorLiquidez', {
                         chart: { type: 'spline' },
-                        title: { text: res.nombre, style: { fontWeight: '700', color: '#143750', fontSize: '15px' } },
+                        title: { text: res.nombre, style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
                         subtitle: { text: 'Trayectoria histórica calculada según saldos contables normativos' },
                         xAxis: { categories: res.categorias },
                         yAxis: { title: { text: res.esPorcentaje ? 'Porcentaje (%)' : 'Ratio (x)' } },
@@ -524,7 +368,7 @@
                         series: [{
                             name: res.nombre,
                             data: res.valores,
-                            color: '#0284c7',
+                            color: '#0071AD',
                             lineWidth: 3,
                             marker: { radius: 4 }
                         }],
@@ -585,7 +429,7 @@
                         useHTML: true,
                         shared: true,
                         formatter: function () {
-                            var s = '<div style="font-size:12px; font-weight:700; color:#143750; margin-bottom:4px;">' + this.x + '</div>';
+                            var s = '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:4px;">' + this.x + '</div>';
                             $.each(this.points, function () {
                                 var valStr = this.y.toFixed(2) + ' veces';
                                 s += '<div style="margin:2px 0; font-size:12.5px;"><span style="color:' + this.series.color + '">●</span> ' + this.series.name + ': <strong>' + valStr + '</strong></div>';
@@ -596,7 +440,7 @@
                     series: [{
                         name: 'ICL',
                         data: histValores,
-                        color: '#0284c7',
+                        color: '#0071AD',
                         marker: { radius: 4, symbol: 'circle' }
                     }, {
                         name: 'Referencia mínima',
@@ -615,15 +459,15 @@
             if (chartBarrasEl) {
                 Highcharts.chart('chartGapContractualBarras', {
                     chart: { type: 'column' },
-                    title: { text: 'Entradas y salidas contractuales por banda', style: { fontWeight: '700', color: '#143750', fontSize: '15px' } },
-                    subtitle: { text: 'Comparación de flujos contractuales. Datos en millones de colones.' },
+                    title: { text: null },
+                    subtitle: { text: null },
                     xAxis: { categories: gapModelData.bandas },
                     yAxis: { title: { text: 'Monto en Millones (₡)' } },
                     tooltip: {
                         shared: true,
                         useHTML: true,
                         formatter: function () {
-                            var s = '<div style="font-size:12px; font-weight:700; color:#143750; margin-bottom:5px; padding-bottom:3px; border-bottom:1px solid #cbd5e1;">Banda: ' + this.x + '</div>';
+                            var s = '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:5px; padding-bottom:3px; border-bottom:1px solid #cbd5e1;">Banda: ' + this.x + '</div>';
                             var entradas = 0;
                             var salidas = 0;
                             this.points.forEach(function (point) {
@@ -636,7 +480,7 @@
                                 if (point.series.name.indexOf('Salidas') >= 0) salidas = point.y;
                             });
                             var netGap = entradas - salidas;
-                            var gapColor = netGap >= 0 ? '#1e40af' : '#ea580c';
+                            var gapColor = netGap >= 0 ? '#003F6B' : '#ea580c';
                             var gapSign = netGap >= 0 ? '+₡' : '-₡';
                             var gapText = netGap >= 0 ? 'Superávit' : 'Déficit';
                             var netStr = gapSign + Math.abs(netGap).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MM';
@@ -668,10 +512,16 @@
                         }
                     },
                     series: [
-                        { name: 'Entradas', data: gapModelData.entradasTotales, color: '#2b579a' },
+                        { name: 'Entradas', data: gapModelData.entradasTotales, color: '#0071AD' },
                         { name: 'Salidas', data: gapModelData.salidasTotales, color: '#ea580c' }
                     ],
-                    exporting: { enabled: true },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'Entradas y salidas contractuales por banda', style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
+                            subtitle: { text: 'Comparación de flujos contractuales. Datos en millones de colones.' }
+                        }
+                    },
                     credits: { enabled: false }
                 });
             }
@@ -681,7 +531,7 @@
             if (chartEntEl) {
                 Highcharts.chart('chartComposicionEntradas', {
                     chart: { type: 'bar' },
-                    title: { text: 'Composición de entradas de efectivo', style: { fontWeight: '700', color: '#143750', fontSize: '14px' } },
+                    title: { text: 'Composición de entradas de efectivo', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
                     subtitle: { text: 'Vencimiento de inversiones y recuperación de cartera (MM ₡)' },
                     xAxis: { categories: gapModelData.bandas },
                     yAxis: { title: { text: 'Millones de colones (₡)' } },
@@ -702,7 +552,7 @@
                     },
                     series: [
                         { name: 'Vencimiento de inversiones', data: gapModelData.vencimientoInversiones, color: '#ea580c' },
-                        { name: 'Recuperación de cartera', data: gapModelData.recaudoCartera, color: '#2b579a' }
+                        { name: 'Recuperación de cartera', data: gapModelData.recaudoCartera, color: '#0071AD' }
                     ],
                     legend: { reversed: false },
                     credits: { enabled: false }
@@ -714,7 +564,7 @@
             if (chartSalEl) {
                 Highcharts.chart('chartComposicionSalidas', {
                     chart: { type: 'bar' },
-                    title: { text: 'Composición de las salidas contractuales', style: { fontWeight: '700', color: '#143750', fontSize: '14px' } },
+                    title: { text: 'Composición de las salidas contractuales', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
                     subtitle: { text: 'Otras cuentas por pagar, obligaciones y CDPs (MM ₡)' },
                     xAxis: { categories: gapModelData.bandas },
                     yAxis: { title: { text: 'Millones de colones (₡)' } },
@@ -736,7 +586,7 @@
                     series: [
                         { name: 'Otras cuentas por pagar', data: gapModelData.otrasCuentas, color: '#94a3b8' },
                         { name: 'Obligaciones con entidades', data: gapModelData.obligaciones, color: '#ea580c' },
-                        { name: 'Vencimientos de CDPs', data: gapModelData.cdps, color: '#2b579a' }
+                        { name: 'Vencimientos de CDPs', data: gapModelData.cdps, color: '#0071AD' }
                     ],
                     legend: { reversed: false },
                     credits: { enabled: false }
@@ -747,7 +597,7 @@
         function verDetalleEntradasSalidas(tipo, bandaSeleccionada) {
             var esEntradas = (tipo === 'entradas');
             var titulo = esEntradas ? 'Composición de Entradas de Efectivo Contractuales' : 'Composición de Salidas Contractuales';
-            $('#tituloModalEntradasSalidas').html('<i class="fa ' + (esEntradas ? 'fa-arrow-down' : 'fa-arrow-up') + '" style="margin-right: 6px; color:' + (esEntradas ? '#2b579a' : '#ea580c') + ';"></i> ' + titulo);
+            $('#tituloModalEntradasSalidas').html('<i class="fa ' + (esEntradas ? 'fa-arrow-down' : 'fa-arrow-up') + '" style="margin-right: 6px; color:' + (esEntradas ? '#0071AD' : '#ea580c') + ';"></i> ' + titulo);
             
             $('#modalDetalleEntradasSalidas').modal('show');
             setTimeout(function() {
@@ -761,7 +611,7 @@
 
                 if (esEntradas) {
                     seriesData = [
-                        { name: 'Disponibilidades (11000000)', data: gapModelData.disponibilidades, color: '#2b579a' },
+                        { name: 'Disponibilidades (11000000)', data: gapModelData.disponibilidades, color: '#0071AD' },
                         { name: 'Recuperación de Cartera', data: gapModelData.recaudoCartera, color: '#475569' },
                         { name: 'Vencimiento Inversiones', data: gapModelData.vencimientoInversiones, color: '#94a3b8' }
                     ];
@@ -769,12 +619,12 @@
                     htmlTabla = '<div class="table-responsive" style="border: 1px solid #cbd5e1; border-radius: 6px; overflow-x: auto;">' +
                         '<table class="table table-bordered table-striped tabla-liquidez-azul" style="width: 100%; font-size: 12px; margin-bottom: 0;">' +
                         '<thead><tr>' +
-                        '<th style="text-align: left; background: #2b579a !important; color: #fff !important; padding: 10px 14px; min-width: 190px;">Concepto</th>';
+                        '<th style="text-align: left; background: #0071AD !important; color: #fff !important; padding: 10px 14px; min-width: 190px;">Concepto</th>';
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
-                        htmlTabla += '<th style="text-align: right; background: #2b579a !important; color: #fff !important; padding: 10px 10px; min-width: 105px; white-space: nowrap;">' + gapModelData.bandas[i] + '</th>';
+                        htmlTabla += '<th style="text-align: right; background: #0071AD !important; color: #fff !important; padding: 10px 10px; min-width: 105px; white-space: nowrap;">' + gapModelData.bandas[i] + '</th>';
                     }
                     htmlTabla += '</tr></thead><tbody>' +
-                        '<tr><td style="font-weight: 600; color: #1e3a8a; white-space: nowrap;"><i class="fa fa-circle" style="color: #2b579a; font-size: 10px; margin-right: 6px;"></i> Disponibilidades</td>';
+                        '<tr><td style="font-weight: 600; color: #003F6B; white-space: nowrap;"><i class="fa fa-circle" style="color: #0071AD; font-size: 10px; margin-right: 6px;"></i> Disponibilidades</td>';
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
                         htmlTabla += '<td style="text-align: right; font-family: monospace; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.disponibilidades[i]) + '</td>';
                     }
@@ -786,14 +636,14 @@
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
                         htmlTabla += '<td style="text-align: right; font-family: monospace; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.vencimientoInversiones[i]) + '</td>';
                     }
-                    htmlTabla += '</tr><tr style="background: #eff6ff; font-weight: 700; border-top: 2px solid #2b579a;"><td style="color: #1e3a8a; white-space: nowrap;">Total Entradas</td>';
+                    htmlTabla += '</tr><tr style="background: #E6F1F8; font-weight: 700; border-top: 2px solid #0071AD;"><td style="color: #003F6B; white-space: nowrap;">Total Entradas</td>';
                     for (var i = 0; i < gapModelData.bandas.length; i++) {
-                        htmlTabla += '<td style="text-align: right; font-family: monospace; color: #1e3a8a; font-weight: 800; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.entradasTotales[i]) + '</td>';
+                        htmlTabla += '<td style="text-align: right; font-family: monospace; color: #003F6B; font-weight: 800; white-space: nowrap; padding: 8px 10px;">' + fmtMonto(gapModelData.entradasTotales[i]) + '</td>';
                     }
                     htmlTabla += '</tr></tbody></table></div>';
                 } else {
                     seriesData = [
-                        { name: "Vencimientos de CDP's", data: gapModelData.cdps, color: '#2b579a' },
+                        { name: "Vencimientos de CDP's", data: gapModelData.cdps, color: '#0071AD' },
                         { name: 'Obligaciones con Entidades', data: gapModelData.obligaciones, color: '#475569' },
                         { name: 'Otras Cuentas por Pagar', data: gapModelData.otrasCuentas, color: '#94a3b8' }
                     ];
@@ -829,7 +679,7 @@
 
                 Highcharts.chart('chartDetalleEntradasSalidas', {
                     chart: { type: 'column' },
-                    title: { text: titulo, style: { fontWeight: '700', color: '#143750', fontSize: '15px' } },
+                    title: { text: titulo, style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
                     subtitle: { text: 'Desglose detallado por banda temporal (Millones de ¢)' },
                     xAxis: { categories: gapModelData.bandas },
                     yAxis: {
@@ -839,7 +689,7 @@
                             formatter: function() {
                                 return '¢' + this.total.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                             },
-                            style: { fontWeight: 'bold', color: '#143750', fontSize: '11px' }
+                            style: { fontWeight: 'bold', color: '#003F6B', fontSize: '11px' }
                         }
                     },
                     tooltip: {

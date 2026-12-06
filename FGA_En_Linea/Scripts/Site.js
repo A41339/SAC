@@ -122,7 +122,7 @@ $(function () {
 
     // Helper global para mostrar estado "Procesando..." en el botón de lupa de la barra de filtros
     window.setSearchButtonLoading = function (target, isLoading) {
-        var $btn = target ? $(target) : $('.modern-filter-toolbar, .report-filter-form')
+        var $btn = target ? $(target) : $('.modern-filter-toolbar, .report-filter-form, .alertas-filter-form')
             .find('button.btn-modern-generate, button.btn-modern-filter, button#btn_buscar, button[type="submit"]')
             .not('.no-loading, .dropdown-toggle')
             .filter(function () {

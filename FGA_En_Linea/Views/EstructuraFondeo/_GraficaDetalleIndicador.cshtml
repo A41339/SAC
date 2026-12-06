@@ -1,6 +1,6 @@
 @model FGA.Model.IndicadorHistoricoViewModel
 
-<div class="modal-header" style="background: linear-gradient(135deg, #1b3866 0%, #2F5597 100%); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; border: none;">
+<div class="modal-header" style="background: linear-gradient(135deg, #003F6B 0%, #0071AD 100%); padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; border: none;">
     <div style="display: flex; align-items: center; gap: 10px;">
         @if (Session["Logo"] != null)
         {
@@ -29,7 +29,7 @@
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 14px;">
         <div>
             <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block; line-height: 1.2;">Periodo Inicial (@Model.PeriodoI)</span>
-            <span style="font-size: 14.5px; font-weight: 700; color: #1e3a8a;">@(Model.EsPorcentaje ? Model.PrimerValor.ToString("N2") + "%" : Model.PrimerValor.ToString("N2"))</span>
+            <span style="font-size: 14.5px; font-weight: 700; color: #003F6B;">@(Model.EsPorcentaje ? Model.PrimerValor.ToString("N2") + "%" : Model.PrimerValor.ToString("N2"))</span>
         </div>
         <div style="border-left: 1px solid #cbd5e1; padding-left: 14px;">
             <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block; line-height: 1.2;">Periodo Final (@Model.PeriodoF)</span>
@@ -37,7 +37,7 @@
         </div>
         <div style="border-left: 1px solid #cbd5e1; padding-left: 14px;">
             <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block; line-height: 1.2;">Variación</span>
-            <span class="badge" style="@(Model.VariacionPeriodo >= 0 ? "background-color: #dbeafe; color: #1e40af;" : "background-color: #ffedd5; color: #c2410c;") font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+            <span class="badge" style="@(Model.VariacionPeriodo >= 0 ? "background-color: #dbeafe; color: #003F6B;" : "background-color: #ffedd5; color: #c2410c;") font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
                 @(Model.VariacionPeriodo >= 0 ? "+" : "")@(Model.EsPorcentaje ? Model.VariacionPeriodo.ToString("N2") + "%" : Model.VariacionPeriodo.ToString("N2"))
             </span>
         </div>
@@ -73,7 +73,7 @@
                 },
                 title: {
                     text: 'Comportamiento del Indicador en el Periodo',
-                    style: { fontSize: '15px', fontWeight: '700', color: '#1e3a8a' }
+                    style: { fontSize: '15px', fontWeight: '700', color: '#003F6B' }
                 },
                 subtitle: {
                     text: '@Model.Nombre',
@@ -98,7 +98,7 @@
                                 height: 16,
                                 style: { color: '#475569', fontWeight: '600', fontSize: '12px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', cursor: 'pointer' },
                                 states: {
-                                    hover: { fill: '#eff6ff', stroke: '#93c5fd', style: { color: '#1e3a8a' } },
+                                    hover: { fill: '#E6F1F8', stroke: '#6DB5CB', style: { color: '#003F6B' } },
                                     select: { fill: '#e0f2fe' }
                                 }
                             }
@@ -115,7 +115,7 @@
                     maxPadding: 0.18,
                     title: {
                         text: esPorcentaje ? 'Porcentaje (%)' : 'Valor',
-                        style: { color: '#1e3a8a', fontSize: '13px', fontWeight: '700' }
+                        style: { color: '#003F6B', fontSize: '13px', fontWeight: '700' }
                     },
                     labels: {
                         formatter: function() { return this.value + sufijo; },
@@ -126,21 +126,21 @@
                 tooltip: {
                     shared: true,
                     useHTML: true,
-                    headerFormat: '<span style="font-size:12.5px; font-weight:700; color:#1e3a8a;">{point.key}</span><br/>',
-                    pointFormat: '<span style="color:#2F5597; font-weight:700;">\u25CF @Model.Nombre: </span><b>{point.y:,.2f}' + sufijo + '</b><br/>'
+                    headerFormat: '<span style="font-size:12.5px; font-weight:700; color:#003F6B;">{point.key}</span><br/>',
+                    pointFormat: '<span style="color:#0071AD; font-weight:700;">\u25CF @Model.Nombre: </span><b>{point.y:,.2f}' + sufijo + '</b><br/>'
                 },
                 plotOptions: {
                     areaspline: {
                         fillColor: {
                             linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
                             stops: [
-                                [0, 'rgba(47, 85, 151, 0.28)'],
-                                [1, 'rgba(47, 85, 151, 0.01)']
+                                [0, 'rgba(0, 113, 173, 0.28)'],
+                                [1, 'rgba(0, 113, 173, 0.01)']
                             ]
                         },
                         marker: {
                             radius: 4,
-                            fillColor: '#2F5597',
+                            fillColor: '#0071AD',
                             lineWidth: 2,
                             lineColor: '#ffffff'
                         },
@@ -154,11 +154,11 @@
                 series: [{
                     name: '@Model.Nombre',
                     data: valores,
-                    color: '#2F5597',
+                    color: '#0071AD',
                     dataLabels: {
                         enabled: valores.length <= 15,
                         format: '{y:,.2f}' + sufijo,
-                        style: { fontSize: '12px', color: '#1e3a8a', fontWeight: '700' }
+                        style: { fontSize: '12px', color: '#003F6B', fontWeight: '700' }
                     }
                 }]
             });

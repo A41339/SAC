@@ -10,8 +10,8 @@
 <section class="content-header" style="padding: 20px 20px 14px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
         <div>
-            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 10px;">
-                <i class="fa fa-line-chart" style="color: #2F5597;"></i>
+            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 10px;">
+                <i class="fa fa-line-chart" style="color: #0071AD;"></i>
                 Estado de Resultados
             </h1>
             <p style="margin: 6px 0 0 0; font-size: 13px; color: #64748b;">
@@ -38,7 +38,7 @@
                 <!-- Entidad -->
                 <div class="filter-param-item">
                     <label class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
-                    @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "document.getElementById('formFiltroER').submit();" })
+                    @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "$('#formFiltroER').submit();" })
                 </div>
 
                 <div class="toolbar-divider"></div>
@@ -47,9 +47,13 @@
                 <div class="filter-param-item">
                     <label class="filter-param-label"><i class="fa fa-calendar"></i> Per&iacute;odo:</label>
                     <div class="filter-param-date-group">
-                        <input type="text" name="Periodo" id="Periodo" value="@Model.PeriodoReferencia.ToString("MM/yyyy")" class="form-control input-sm datecontrol filter-param-date" onchange="document.getElementById('formFiltroER').submit();" />
+                        <input type="text" name="Periodo" id="Periodo" value="@Model.PeriodoReferencia.ToString("MM/yyyy")" class="form-control input-sm datecontrol filter-param-date" onchange="$('#formFiltroER').submit();" />
                     </div>
                 </div>
+
+                <button type="submit" id="btnGenerarER" class="btn-modern-generate" style="height: 34px; min-width: 40px; padding: 0 13px; font-size: 13px; border-radius: 6px;" title="Buscar" aria-label="Buscar">
+                    <i class="fa fa-search"></i>
+                </button>
 
                 <div class="toolbar-divider"></div>
 
@@ -58,8 +62,10 @@
                     <label class="filter-param-label"><i class="fa fa-pie-chart"></i> Modalidad:</label>
                     <div class="pill-group">
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = "Mensual", TipoComparacion = Model.TipoComparacion })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
                            class="pill-item @(Model.Modalidad == "Mensual" ? "active" : "")">Mensual</a>
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = "Acumulado", TipoComparacion = Model.TipoComparacion })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
                            class="pill-item @(Model.Modalidad == "Acumulado" ? "active" : "")">Acumulado</a>
                     </div>
                 </div>
@@ -71,10 +77,13 @@
                     <label class="filter-param-label"><i class="fa fa-sliders"></i> Comparativo:</label>
                     <div class="pill-group">
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Mensual" })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
                            class="pill-item @(Model.TipoComparacion == "Mensual" ? "active" : "")">Mensual</a>
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Trimestral" })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
                            class="pill-item @(Model.TipoComparacion == "Trimestral" ? "active" : "")">Trimestral</a>
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Interanual" })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
                            class="pill-item @(Model.TipoComparacion == "Interanual" ? "active" : "")">Interanual</a>
                     </div>
                 </div>
@@ -111,19 +120,19 @@
         <ul class="nav nav-tabs er-nav-tabs">
             <li class="active">
                 <a href="#tab_er" data-toggle="tab">
-                    <i class="fa fa-file-text-o" style="color: #2F5597; margin-right: 6px;"></i>
+                    <i class="fa fa-file-text-o" style="color: #0071AD; margin-right: 6px;"></i>
                     Estado de Resultados
                 </a>
             </li>
             <li>
                 <a href="#tab_analisis" data-toggle="tab">
-                    <i class="fa fa-bar-chart" style="color: #2F5597; margin-right: 6px;"></i>
+                    <i class="fa fa-bar-chart" style="color: #0071AD; margin-right: 6px;"></i>
                     An&aacute;lisis Financiero
                 </a>
             </li>
             <li>
                 <a href="#tab_composicion" data-toggle="tab">
-                    <i class="fa fa-pie-chart" style="color: #2F5597; margin-right: 6px;"></i>
+                    <i class="fa fa-pie-chart" style="color: #0071AD; margin-right: 6px;"></i>
                     Composici&oacute;n
                 </a>
             </li>
@@ -164,13 +173,13 @@
                         <table id="tbERNativo" class="table-rdl-balance">
                             <thead>
                                 <tr>
-                                    <th class="th-concept" style="min-width: 320px; text-align: left; background-color: #f1f5f9 !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">Concepto / Cuenta</th>
+                                    <th class="th-concept" style="min-width: 320px; text-align: left; background-color: #f1f5f9 !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">Concepto / Cuenta</th>
                                     @for (int i = 0; i < 5; i++)
                                     {
-                                        <th class="th-period" style="min-width: 105px; text-align: right; background-color: #f8fafc !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">@Model.EncabezadosPeriodos[i]</th>
+                                        <th class="th-period" style="min-width: 105px; text-align: right; background-color: #f8fafc !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">@Model.EncabezadosPeriodos[i]</th>
                                     }
-                                    <th class="th-var" style="min-width: 115px; text-align: right; background-color: #e2e8f0 !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">Var. Absoluta</th>
-                                    <th class="th-var" style="min-width: 105px; text-align: right; background-color: #e2e8f0 !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important; border-right: 1px solid #cbd5e1 !important;">Var. Relativa</th>
+                                    <th class="th-var" style="min-width: 115px; text-align: right; background-color: #e2e8f0 !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">Var. Absoluta</th>
+                                    <th class="th-var" style="min-width: 105px; text-align: right; background-color: #e2e8f0 !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important; border-right: 1px solid #cbd5e1 !important;">Var. Relativa</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -540,8 +549,8 @@
 
                 <!-- Fila 3: Nota Informativa al Pie -->
                 <div class="er-comp-note" style="margin-top: 15px; margin-bottom: 25px;">
-                    <i class="fa fa-info-circle" style="color: #2F5597; font-size: 20px; flex-shrink: 0;"></i>
-                    <span style="font-size: 13px; color: #1e3a8a; line-height: 1.4;">
+                    <i class="fa fa-info-circle" style="color: #0071AD; font-size: 20px; flex-shrink: 0;"></i>
+                    <span style="font-size: 13px; color: #003F6B; line-height: 1.4;">
                         <strong>Nota:</strong> Los montos se presentan en millones de colones y corresponden al per&iacute;odo seleccionado.
                     </span>
                 </div>
@@ -557,7 +566,7 @@
 <div class="modal fade" id="modalAmpliarGraficoER" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="width: 85%; max-width: 1200px;">
         <div class="modal-content" style="border-radius: 8px;">
-            <div class="modal-header" style="background: #2F5597; color: #ffffff; border-radius: 8px 8px 0 0; padding: 12px 18px;">
+            <div class="modal-header" style="background: #0071AD; color: #ffffff; border-radius: 8px 8px 0 0; padding: 12px 18px;">
                 <button type="button" class="close" data-dismiss="modal" style="color: #ffffff; opacity: 0.9;">&times;</button>
                 <h4 class="modal-title" id="modalGraficoTituloER" style="font-weight: 700; font-size: 15px;"></h4>
             </div>
@@ -613,8 +622,8 @@
                     thousandsSep: '.',
                     loading: 'Cargando...',
                     contextButtonTitle: 'Menú contextual',
-                    viewData: '<i class="fa fa-table" style="color: #2F5597; margin-right: 8px;"></i> Ver tabla de datos',
-                    hideData: '<i class="fa fa-table" style="color: #2F5597; margin-right: 8px;"></i> Ocultar tabla de datos'
+                    viewData: '<i class="fa fa-table" style="color: #0071AD; margin-right: 8px;"></i> Ver tabla de datos',
+                    hideData: '<i class="fa fa-table" style="color: #0071AD; margin-right: 8px;"></i> Ocultar tabla de datos'
                 },
                 credits: { enabled: false }
             });
@@ -655,7 +664,7 @@
                                 cursor: 'pointer'
                             },
                             states: {
-                                hover: { fill: '#eff6ff', stroke: '#93c5fd', style: { color: '#1e3a8a' } },
+                                hover: { fill: '#E6F1F8', stroke: '#6DB5CB', style: { color: '#003F6B' } },
                                 select: { fill: '#e0f2fe' }
                             }
                         },
@@ -737,7 +746,7 @@
                 series: [{
                     name: 'Ingresos',
                     data: [
-                        { name: 'Cartera de crédito', y: @((Model.DatosComposicion?.CarteraUltimo ?? 0m).ToString("0.00", invCulture)), color: '#2F5597' },
+                        { name: 'Cartera de crédito', y: @((Model.DatosComposicion?.CarteraUltimo ?? 0m).ToString("0.00", invCulture)), color: '#0071AD' },
                         { name: 'Instrumentos financieros', y: @((Model.DatosComposicion?.InversionesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#f58220' },
                         { name: 'Ingresos por disponibilidad', y: @((Model.DatosComposicion?.DisponibilidadesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#94a3b8' },
                         { name: 'Otros ingresos', y: @((Model.DatosComposicion?.OtrosIngresosUltimo ?? 0m).ToString("0.00", invCulture)), color: '#4172be' }
@@ -805,7 +814,7 @@
                         name: 'Ingresos financieros totales (millones)',
                         type: 'column',
                         yAxis: 0,
-                        color: '#2F5597',
+                        color: '#0071AD',
                         data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.DatosComposicion.TotalIngresosFinancieros)),
                         dataLabels: {
                             enabled: true,
@@ -908,7 +917,7 @@
                 series: [{
                     name: 'Gastos',
                     data: [
-                        { name: 'Gastos por obligaciones con el público', y: @((Model.DatosComposicion?.GastosPublicoUltimo ?? 0m).ToString("0.00", invCulture)), color: '#2F5597' },
+                        { name: 'Gastos por obligaciones con el público', y: @((Model.DatosComposicion?.GastosPublicoUltimo ?? 0m).ToString("0.00", invCulture)), color: '#0071AD' },
                         { name: 'Gastos por obligaciones con entidades', y: @((Model.DatosComposicion?.GastosEntidadesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#f58220' },
                         { name: 'Otros gastos financieros', y: @((Model.DatosComposicion?.OtrosGastosFinancierosUltimo ?? 0m).ToString("0.00", invCulture)), color: '#4172be' }
                     ]
@@ -975,7 +984,7 @@
                         name: 'Gastos financieros (millones)',
                         type: 'column',
                         yAxis: 0,
-                        color: '#2F5597',
+                        color: '#0071AD',
                         data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.DatosComposicion.TotalGastosFinancieros.Select(x => Math.Abs(x)).ToArray())),
                         dataLabels: {
                             enabled: true,

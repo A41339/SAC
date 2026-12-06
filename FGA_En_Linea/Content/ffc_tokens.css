@@ -1,0 +1,847 @@
+/* ==========================================================================
+   FFC / SAC - SISTEMA DE DISEÑO CORPORATIVO UNIFICADO (DESIGN TOKENS FFC)
+   Fuente única de verdad visual cargada al final del bundle global ~/Content/css
+   - Paleta Corporativa FFC: #0071AD (Primario), #003F6B (Oscuro), #FE7235 (Naranja)
+   - Barra de filtros homologada en una sola línea compacta (etiqueta a la izquierda)
+   - Encabezados flex sin recortes de breadcrumb ni desbordes de tablas
+   ========================================================================== */
+
+:root {
+    /* 1. Paleta Corporativa Oficial FFC */
+    --ffc-primary: #0071AD;
+    --ffc-primary-hover: #005A8C;
+    --ffc-primary-dark: #003F6B;
+    --ffc-primary-bright: #0099D6;
+    --ffc-primary-mid: #6DB5CB;
+    --ffc-primary-soft: #E6F1F8;
+    --ffc-primary-border: #B7D8DF;
+
+    --ffc-orange: #FE7235;
+    --ffc-orange-dark: #C2410C;
+    --ffc-orange-soft: #FFF1EB;
+    --ffc-orange-border: #FED7AA;
+
+    /* 2. Neutros Institucionales (Slate) */
+    --ffc-bg: #F1F5F9;
+    --ffc-surface: #FFFFFF;
+    --ffc-surface-muted: #F8FAFC;
+    --ffc-border: #E2E8F0;
+    --ffc-border-strong: #CBD5E1;
+    --ffc-text: #0F172A;
+    --ffc-text-body: #334155;
+    --ffc-text-muted: #64748B;
+
+    /* 3. Estados Semánticos */
+    --ffc-success: #059669;
+    --ffc-success-soft: #ECFDF5;
+    --ffc-warning: #D97706;
+    --ffc-warning-soft: #FFFBEB;
+    --ffc-danger: #DC2626;
+    --ffc-danger-soft: #FEF2F2;
+
+    /* 4. Geometría, Tipografía y Sombras Estándar */
+    --ffc-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ffc-radius-sm: 6px;
+    --ffc-radius-md: 8px;
+    --ffc-radius-lg: 12px;
+    --ffc-radius-pill: 9999px;
+    --ffc-control-h: 36px;
+    --ffc-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --ffc-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+    --ffc-shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+
+    /* 5. Alias de compatibilidad hacia hojas históricas */
+    --color-azul: #0071AD;
+    --color-verde: #0071AD;
+    --color-celeste: #0099D6;
+    --color-naranja: #FE7235;
+    --color-naranja-claro: #FFB347;
+    --bg-main: #F1F5F9;
+    --sidebar-bg: #003F6B;
+    --sidebar-active: #0071AD;
+    --header-bg: #003F6B;
+    --primary-blue: #0071AD;
+    --accent-teal: #0071AD;
+    --accent-teal-dark: #003F6B;
+    --accent-teal-light: #0099D6;
+    --accent-teal-mint: #B7D8DF;
+    --accent-teal-ice: #E6F1F8;
+    --accent-orange: #FE7235;
+    --success-green: #0071AD;
+    --font-family-base: var(--ffc-font-sans);
+}
+
+/* ==========================================================================
+   A. BASE GLOBAL Y SHELL CORPORATIVO FFC (HEADER + SIDEBAR)
+   ========================================================================== */
+html, body {
+    font-family: var(--ffc-font-sans) !important;
+    background-color: var(--ffc-bg) !important;
+    color: var(--ffc-text-body) !important;
+    zoom: 1 !important;
+}
+
+.wrapper,
+.content-wrapper,
+.right-side {
+    background-color: var(--ffc-bg) !important;
+    background: var(--ffc-bg) !important;
+    overflow-x: clip;
+}
+
+/* Encabezado superior y menú lateral en Azul Corporativo FFC (#003F6B -> #0071AD) */
+.skin-blue .main-header,
+.skin-blue .main-header .navbar,
+.skin-blue .main-header .logo,
+.skin-blue .main-header .logo:hover {
+    background: linear-gradient(90deg, #003F6B 0%, #005A8C 55%, #0071AD 100%) !important;
+    background-color: #003F6B !important;
+}
+
+.skin-blue .main-sidebar,
+.skin-blue .left-side,
+.main-sidebar.modern-sidebar {
+    background: linear-gradient(180deg, #003F6B 0%, #005282 55%, #00669E 100%) !important;
+    background-color: #003F6B !important;
+}
+
+.sidebar-menu > li.active > a,
+.sidebar-menu > li:hover > a {
+    border-left-color: var(--ffc-orange) !important;
+}
+
+.sidebar-menu > li.active > a {
+    background: #ffffff !important;
+    color: var(--ffc-primary-dark) !important;
+    box-shadow: 0 3px 10px rgba(0, 31, 56, 0.22) !important;
+}
+
+.sidebar-menu > li.active > a i,
+.sidebar-menu > li.active > a span {
+    color: var(--ffc-primary) !important;
+}
+
+/* ==========================================================================
+   B. ENCABEZADOS DE PÁGINA (.content-header) Y BREADCRUMBS FLEX (SIN RECORTES)
+   ========================================================================== */
+.content-header {
+    position: relative !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px 18px !important;
+    padding: 14px 24px 12px 24px !important;
+    background: var(--ffc-surface) !important;
+    border-bottom: 2px solid var(--ffc-primary) !important;
+    box-shadow: 0 2px 8px rgba(0, 63, 107, 0.06) !important;
+    margin-bottom: 18px !important;
+}
+
+/* Fila superior dedicada para el enlace "Volver a..." cuando es hijo directo */
+.content-header > .header-back-container,
+.content-header > div:has(> .header-back-link:only-child) {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    margin: 0 0 2px 0 !important;
+    order: 0 !important;
+    text-align: left !important;
+}
+
+/* Bloque de título (ya sea <h1> directo o <div> contenedor): siempre alineado a la izquierda */
+.content-header > h1,
+.content-header > div:not(.header-back-container):not(:has(> .header-back-link:only-child)) {
+    flex: 1 1 320px !important;
+    min-width: 0 !important;
+    order: 1 !important;
+    text-align: left !important;
+}
+
+.content-header h1,
+.content-header .modern-page-title {
+    margin: 0 !important;
+    font-family: var(--ffc-font-sans) !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    color: var(--ffc-primary-dark) !important;
+    line-height: 1.3 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.content-header h1 > i.fa,
+.content-header .modern-page-title > i.fa {
+    color: var(--ffc-primary) !important;
+    font-size: 19px !important;
+}
+
+.content-header h1 > small,
+.content-header p {
+    display: block !important;
+    flex-basis: 100% !important;
+    margin: 4px 0 0 0 !important;
+    padding: 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
+    color: var(--ffc-text-muted) !important;
+    line-height: 1.4 !important;
+}
+
+.header-back-container {
+    margin-bottom: 4px !important;
+    flex-basis: 100%;
+}
+
+.header-back-link,
+.content-header .header-back-link,
+.content-header a.header-back-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--ffc-primary) !important;
+    text-decoration: none !important;
+    margin-bottom: 4px !important;
+    transition: color 0.15s ease !important;
+}
+
+.header-back-link:hover,
+.content-header a.header-back-link:hover {
+    color: var(--ffc-primary-dark) !important;
+    text-decoration: underline !important;
+}
+
+/* Breadcrumb en flujo flex: nunca se recorta en el borde derecho ni encima títulos */
+.content-header > .breadcrumb,
+.content-header .breadcrumb,
+.breadcrumb.modern-breadcrumb-pill {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    float: none !important;
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    margin: 2px 0 0 auto !important;
+    align-self: center !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+    background: var(--ffc-surface) !important;
+    border: 1px solid var(--ffc-border) !important;
+    border-radius: var(--ffc-radius-pill) !important;
+    padding: 4px 12px !important;
+    box-shadow: var(--ffc-shadow-sm) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    list-style: none !important;
+}
+
+.content-header > .breadcrumb > li:first-child > a i,
+.breadcrumb.modern-breadcrumb-pill > li:first-child > a i,
+.content-header > .breadcrumb > li > a:not(.breadcrumb-parent-pill):not(.breadcrumb-hub-link) {
+    color: var(--ffc-primary) !important;
+}
+
+.breadcrumb-parent-pill,
+.breadcrumb-hub-link,
+.content-header > .breadcrumb > li > a.breadcrumb-parent-pill,
+.content-header > .breadcrumb > li > a.breadcrumb-hub-link {
+    background-color: var(--ffc-primary-soft) !important;
+    color: var(--ffc-primary) !important;
+    border: 1px solid var(--ffc-primary-border) !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+    padding: 2px 10px !important;
+    border-radius: var(--ffc-radius-pill) !important;
+}
+
+.breadcrumb-parent-pill:hover,
+.breadcrumb-hub-link:hover,
+.content-header > .breadcrumb > li > a.breadcrumb-parent-pill:hover,
+.content-header > .breadcrumb > li > a.breadcrumb-hub-link:hover {
+    background-color: var(--ffc-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--ffc-primary) !important;
+}
+
+.content-header > .breadcrumb > li.active,
+.breadcrumb.modern-breadcrumb-pill > li.active {
+    color: var(--ffc-text) !important;
+    font-weight: 600 !important;
+    font-size: 12px !important;
+}
+
+section.content {
+    padding: 0 24px 24px 24px !important;
+}
+
+/* ==========================================================================
+   C. BARRA DE FILTROS HOMOLOGADA EN UNA SOLA LÍNEA COMPACTA
+      Aplica por igual a .modern-filter-card, .report-toolbar-card y .hub-filter-card
+   ========================================================================== */
+.modern-filter-card,
+.report-toolbar-card,
+.hub-filter-card {
+    background: var(--ffc-surface) !important;
+    border: 1px solid var(--ffc-border) !important;
+    border-radius: var(--ffc-radius-lg) !important;
+    padding: 12px 18px !important;
+    margin-bottom: 18px !important;
+    box-shadow: var(--ffc-shadow-sm) !important;
+    overflow: visible !important;
+}
+
+.modern-filter-toolbar,
+.report-filter-form {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px 16px !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+/* Etiqueta a la izquierda del control en TODAS las pantallas */
+.modern-filter-toolbar > .filter-item,
+.modern-filter-card .filter-item,
+.report-toolbar-card .filter-param-item,
+.hub-filter-card .hub-filter-item {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    align-self: center !important;
+    gap: 7px !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+}
+
+.hub-filter-card .hub-filter-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px 18px !important;
+}
+
+.hub-filter-card .hub-filter-item > div:first-child {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+}
+
+.hub-filter-card .hub-filter-item label {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--ffc-text-body) !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+}
+
+.hub-filter-card .hub-filter-item label i {
+    color: var(--ffc-primary) !important;
+}
+
+.hub-filter-card .hub-filter-item select.form-control {
+    width: auto !important;
+    min-width: 210px !important;
+}
+
+.hub-filter-card .hub-filter-item .modern-input-wrapper {
+    width: auto !important;
+}
+
+.modern-filter-toolbar .filter-item > label,
+.modern-filter-card .filter-item > label,
+.report-toolbar-card .filter-param-label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--ffc-text-body) !important;
+    white-space: nowrap !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+.modern-filter-toolbar .filter-item > label i,
+.modern-filter-card .filter-item > label i,
+.report-toolbar-card .filter-param-label i {
+    color: var(--ffc-primary) !important;
+    font-size: 13px !important;
+}
+
+/* Altura y geometría uniforme de TODOS los selectores y campos fecha (36px / 8px) */
+.modern-filter-card select.form-control,
+.modern-filter-card .modern-select,
+.modern-filter-card input.modern-date-input,
+.modern-filter-card input.datecontrol,
+.modern-filter-card input.form-control,
+.report-toolbar-card select.form-control,
+.report-toolbar-card .filter-param-select,
+.report-toolbar-card input.filter-param-date,
+.report-toolbar-card input.datecontrol,
+.report-toolbar-card input.form-control,
+.hub-filter-card select.form-control,
+.hub-filter-card input.form-control {
+    height: var(--ffc-control-h) !important;
+    min-height: var(--ffc-control-h) !important;
+    line-height: 1.4 !important;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    color: var(--ffc-text) !important;
+    background-color: var(--ffc-surface) !important;
+    border: 1px solid var(--ffc-border-strong) !important;
+    border-radius: var(--ffc-radius-md) !important;
+    box-shadow: none !important;
+    max-width: 100% !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.modern-filter-card input.modern-date-input,
+.modern-filter-card input.datecontrol,
+.report-toolbar-card input.filter-param-date,
+.report-toolbar-card input.datecontrol {
+    width: 132px !important;
+    min-width: 124px !important;
+    padding-right: 30px !important;
+}
+
+.modern-filter-card .modern-input-wrapper,
+.report-toolbar-card .modern-input-wrapper {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    width: auto !important;
+}
+
+.modern-filter-card select.form-control:focus,
+.modern-filter-card input.form-control:focus,
+.report-toolbar-card select.form-control:focus,
+.report-toolbar-card input.form-control:focus,
+.hub-filter-card select.form-control:focus {
+    border-color: var(--ffc-primary) !important;
+    box-shadow: 0 0 0 3px rgba(0, 113, 173, 0.16) !important;
+    outline: none !important;
+}
+
+.modern-filter-card .select2-container--default .select2-selection--single,
+.modern-filter-card .select2-container--default .select2-selection--multiple {
+    min-height: var(--ffc-control-h) !important;
+    border: 1px solid var(--ffc-border-strong) !important;
+    border-radius: var(--ffc-radius-md) !important;
+}
+
+.modern-filter-card .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 34px !important;
+    font-size: 12.5px !important;
+}
+
+/* ==========================================================================
+   D. BOTONES CORPORATIVOS UNIFICADOS (LUPA, DESCARGAR, AMPLIAR, PÍLDORAS)
+   ========================================================================== */
+.btn-modern-generate,
+.btn-modern-filter,
+.btn-report-download,
+#btnMarcarTodasNavbar,
+.fga-btn-mark-all,
+.btn-modern-export {
+    background: linear-gradient(135deg, #0071AD 0%, #005A8C 100%) !important;
+    background-color: var(--ffc-primary) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--ffc-primary-hover) !important;
+    border-radius: var(--ffc-radius-md) !important;
+    height: var(--ffc-control-h) !important;
+    padding: 0 15px !important;
+    font-family: var(--ffc-font-sans) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    box-shadow: 0 2px 5px rgba(0, 113, 173, 0.22) !important;
+    transition: all 0.18s ease !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+
+.btn-modern-generate:hover,
+.btn-modern-filter:hover,
+.btn-report-download:hover,
+#btnMarcarTodasNavbar:hover,
+.fga-btn-mark-all:hover,
+.btn-modern-export:hover {
+    background: linear-gradient(135deg, #005A8C 0%, #003F6B 100%) !important;
+    background-color: var(--ffc-primary-dark) !important;
+    border-color: var(--ffc-primary-dark) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 10px rgba(0, 63, 107, 0.28) !important;
+}
+
+.btn-modern-generate i,
+.btn-modern-filter i,
+.btn-report-download i,
+#btnMarcarTodasNavbar i,
+.fga-btn-mark-all i {
+    color: #ffffff !important;
+}
+
+#btnMarcarTodasNavbar,
+.fga-btn-mark-all {
+    height: auto !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+}
+
+/* Botones de selección rápida (Tablero) */
+.btn-quick-period {
+    height: var(--ffc-control-h) !important;
+    padding: 0 11px !important;
+    border-radius: var(--ffc-radius-sm) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border: 1px solid var(--ffc-border-strong) !important;
+    background: var(--ffc-surface-muted) !important;
+    color: var(--ffc-text-body) !important;
+    transition: all 0.15s ease !important;
+}
+
+.btn-quick-period:hover,
+.btn-quick-period.active {
+    background: var(--ffc-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--ffc-primary) !important;
+}
+
+/* Botón Ampliar homologado en TODAS las pantallas (unifica .btn-ampliar y .btn-chart-expand) */
+a.btn-ampliar,
+button.btn-ampliar,
+.btn-ampliar,
+.modern-table-card a.btn-ampliar,
+.modern-table-card button.btn-ampliar,
+.modern-table-card .btn-ampliar,
+.box-header a.btn-ampliar,
+.box-header button.btn-ampliar,
+.box-header .btn-ampliar,
+button.btn-chart-expand,
+a.btn-chart-expand,
+.btn-chart-expand {
+    background-color: var(--ffc-primary-soft) !important;
+    background: var(--ffc-primary-soft) !important;
+    color: var(--ffc-primary) !important;
+    border: 1px solid var(--ffc-primary-border) !important;
+    border-radius: var(--ffc-radius-md) !important;
+    height: 32px !important;
+    padding: 0 13px !important;
+    font-family: var(--ffc-font-sans) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    box-shadow: 0 1px 2px rgba(0, 113, 173, 0.08) !important;
+    text-decoration: none !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}
+
+a.btn-ampliar:hover,
+button.btn-ampliar:hover,
+.btn-ampliar:hover,
+.modern-table-card a.btn-ampliar:hover,
+.modern-table-card button.btn-ampliar:hover,
+.modern-table-card .btn-ampliar:hover,
+.box-header a.btn-ampliar:hover,
+.box-header button.btn-ampliar:hover,
+.box-header .btn-ampliar:hover,
+button.btn-chart-expand:hover,
+a.btn-chart-expand:hover,
+.btn-chart-expand:hover {
+    background-color: var(--ffc-primary) !important;
+    background: var(--ffc-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--ffc-primary) !important;
+    box-shadow: 0 3px 8px rgba(0, 113, 173, 0.25) !important;
+}
+
+.btn-chart-expand i,
+.btn-ampliar i,
+.modern-table-card .btn-ampliar i,
+.box-header .btn-ampliar i {
+    color: inherit !important;
+}
+
+/* Píldoras de selección (Modalidad / Comparativo / Filtros rápidos) */
+.pill-group {
+    display: inline-flex !important;
+    background: var(--ffc-bg) !important;
+    border-radius: var(--ffc-radius-md) !important;
+    padding: 3px !important;
+    border: 1px solid var(--ffc-border) !important;
+    gap: 3px !important;
+    height: var(--ffc-control-h) !important;
+    align-items: center !important;
+}
+
+.pill-item.active,
+.pill-item.active-modalidad,
+button.pill-item.active,
+a.pill-item.active {
+    background: var(--ffc-surface) !important;
+    color: var(--ffc-primary) !important;
+    border: 1px solid var(--ffc-primary-border) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 1px 3px rgba(0, 113, 173, 0.12) !important;
+}
+
+/* ==========================================================================
+   E. PESTAÑAS (TABS), TARJETAS KPI, TABLAS Y CORRECCIÓN DE DESBORDE DATATABLES
+   ========================================================================== */
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:hover,
+.nav-tabs > li.active > a:focus,
+.nav-tabs-custom > .nav-tabs > li.active > a,
+.balance-modern-tabs > li.active > a,
+.er-nav-tabs > li.active > a,
+.cierre-tab-nav > li.active > a,
+.facturacion-nav-tabs > li.active > a,
+.informe-tab-nav > li.active > a {
+    color: var(--ffc-primary) !important;
+    border-top: 3px solid var(--ffc-primary) !important;
+    font-weight: 700 !important;
+    background-color: var(--ffc-surface) !important;
+}
+
+.nav-tabs-custom > .nav-tabs > li.active {
+    border-top-color: var(--ffc-primary) !important;
+}
+
+.nav-tabs > li > a:hover {
+    color: var(--ffc-primary) !important;
+    background-color: var(--ffc-primary-soft) !important;
+}
+
+/* Tarjetas contenedoras y KPI homogéneas */
+.modern-table-card,
+.kpi-alert-card,
+.kpi-stat-card,
+.icl-kpi-card,
+.simula-kpi-card,
+.stat-metric-card {
+    border-radius: var(--ffc-radius-lg) !important;
+    border: 1px solid var(--ffc-border) !important;
+    box-shadow: var(--ffc-shadow-sm) !important;
+}
+
+.kpi-alert-card .kpi-num,
+.kpi-stat-value,
+.kpi-number-display,
+.kpi-number,
+.modern-data-table td,
+.table-rdl-balance td {
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Tablas corporativas FFC */
+table.tabla-liquidez-azul thead,
+table.tabla-liquidez-azul thead tr,
+table.tabla-liquidez-azul thead th,
+.table-sticky-container thead th.col-sticky-first,
+.table-rdl-balance thead th,
+.table-facturacion thead th {
+    background: var(--ffc-primary-dark) !important;
+    background-color: var(--ffc-primary-dark) !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid var(--ffc-primary) !important;
+}
+
+.modern-data-table:not(.tabla-liquidez-azul) thead th {
+    background-color: var(--ffc-surface-muted) !important;
+    color: var(--ffc-primary-dark) !important;
+    border-bottom: 2px solid var(--ffc-primary-border) !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+}
+
+.modern-data-table tbody tr:hover {
+    background-color: #F4F9FC !important;
+}
+
+/* Corrección de desborde horizontal en DataTables dentro de columnas estrechas (ej. IndEconomico col-md-4) */
+.dataTables_wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.dataTables_wrapper .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.dataTables_wrapper .dataTables_filter {
+    float: none !important;
+    text-align: right !important;
+    max-width: 100% !important;
+    margin-bottom: 10px !important;
+}
+
+.dataTables_wrapper .dataTables_filter label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+    flex-wrap: nowrap !important;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    height: 32px !important;
+    border-radius: var(--ffc-radius-sm) !important;
+    border: 1px solid var(--ffc-border-strong) !important;
+    padding: 4px 10px !important;
+    min-width: 90px !important;
+    max-width: 100% !important;
+    width: 145px !important;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus {
+    border-color: var(--ffc-primary) !important;
+    box-shadow: 0 0 0 3px rgba(0, 113, 173, 0.15) !important;
+}
+
+.table-responsive {
+    border: none !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   F. MODALES CORPORATIVOS UNIFICADOS (ELIMINA TEAL #0d7377 Y AZULES DISPARES)
+   ========================================================================== */
+.modal-content {
+    border-radius: var(--ffc-radius-lg) !important;
+    border: none !important;
+    overflow: hidden;
+    box-shadow: var(--ffc-shadow-lg) !important;
+}
+
+.modal-header:not(.modal-header-danger):not(.ffc-modal-light) {
+    background: linear-gradient(135deg, #003F6B 0%, #0071AD 100%) !important;
+    color: #ffffff !important;
+    border-bottom: none !important;
+    padding: 14px 20px !important;
+}
+
+.modal-header:not(.modal-header-danger):not(.ffc-modal-light) .modal-title,
+.modal-header:not(.modal-header-danger):not(.ffc-modal-light) h4,
+.modal-header:not(.modal-header-danger):not(.ffc-modal-light) i.fa {
+    color: #ffffff !important;
+}
+
+.modal-header:not(.modal-header-danger):not(.ffc-modal-light) .close {
+    color: #ffffff !important;
+    opacity: 0.85 !important;
+    text-shadow: none !important;
+}
+
+.modal-header:not(.modal-header-danger):not(.ffc-modal-light) .close:hover {
+    opacity: 1 !important;
+}
+
+/* Preservar estilo rojo suave en modales de confirmación de eliminación */
+.modal-header[style*="#fef2f2"],
+.modal-header[style*="#dc2626"],
+.modal-header.modal-header-danger {
+    background: #fef2f2 !important;
+    border-bottom: 1px solid #fecaca !important;
+    color: #991b1b !important;
+}
+
+.modal-header[style*="#fef2f2"] .modal-title,
+.modal-header[style*="#fef2f2"] h4,
+.modal-header[style*="#fef2f2"] i.fa,
+.modal-header[style*="#dc2626"] .modal-title {
+    color: #991b1b !important;
+}
+
+/* ==========================================================================
+   G. COMPONENTES ESPECÍFICOS DE TABLERO (ANTES EMBEBIDOS EN Home/Index Y _Intro)
+   ========================================================================== */
+.system-health-chip {
+    background: linear-gradient(135deg, #E6F1F8 0%, #D0E6F3 100%) !important;
+    color: #003F6B !important;
+    border: 1.5px solid #0071AD !important;
+    box-shadow: 0 2px 10px rgba(0, 113, 173, 0.22) !important;
+}
+.system-health-chip i { color: #0071AD !important; }
+.health-pulse-dot {
+    background-color: #0071AD !important;
+    box-shadow: 0 0 0 0 rgba(0, 113, 173, 0.7) !important;
+}
+.semaphore-badge.normal,
+.semaphore-badge.badge-success {
+    background-color: #E6F1F8 !important;
+    color: #0071AD !important;
+    border: 1px solid #B7D8DF !important;
+}
+.badge-estado-critica,
+.badge-estado-advertencia,
+.badge-estado-rango,
+.semaphore-badge,
+.tab-badge-pill {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+}
+.semaphore-badge.normal i,
+.semaphore-badge.badge-success i {
+    color: #0071AD !important;
+}
+.indicators-panel-title::after {
+    background-color: #0071AD !important;
+    box-shadow: 0 0 0 0 rgba(0, 113, 173, 0.7) !important;
+}
+.target-bar-fill.success {
+    background: linear-gradient(90deg, #6DB5CB, #0071AD) !important;
+}
+
+/* Buscador global focus FFC */
+#globalMenuSearch:focus {
+    border-color: var(--ffc-primary) !important;
+}
+#globalMenuSearch:focus + .header-search-icon {
+    color: var(--ffc-primary) !important;
+}
+
+/* Responsivo: en pantallas pequeñas el breadcrumb pasa limpio debajo del título */
+@media (max-width: 991px) {
+    .content-header {
+        padding: 12px 16px !important;
+    }
+    section.content {
+        padding: 0 16px 20px 16px !important;
+    }
+    .content-header > .breadcrumb,
+    .breadcrumb.modern-breadcrumb-pill {
+        margin-left: 0 !important;
+        margin-top: 6px !important;
+    }
+}

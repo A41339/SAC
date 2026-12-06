@@ -7,10 +7,10 @@
 <section class="content-header" style="padding: 20px 20px 14px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
         <div>
-            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 10px;">
-                <i class="fa fa-book" style="color: #2F5597;"></i>
+            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 10px;">
+                <i class="fa fa-book" style="color: #0071AD;"></i>
                 Balanza de Comprobaci&oacute;n
-                <span class="badge" style="background-color: #2F5597; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 4px;">
+                <span class="badge" style="background-color: #0071AD; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 4px;">
                     @Model.Modalidad
                 </span>
             </h1>
@@ -43,7 +43,7 @@
                     <!-- Grupo 1: Entidad -->
                     <div class="filter-param-item">
                         <label class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
-                        @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "document.getElementById('frmBalanzaFiltros').submit();" })
+                        @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "$('#frmBalanzaFiltros').submit();" })
                     </div>
 
                     <div class="toolbar-divider"></div>
@@ -54,9 +54,13 @@
                         <div class="filter-param-date-group">
                             <input type="text" name="Periodo" id="Periodo" class="form-control input-sm datecontrol filter-param-date"
                                    value="@Model.PeriodoReferencia.ToString("MM/yyyy")"
-                                   onchange="document.getElementById('frmBalanzaFiltros').submit();" />
+                                   onchange="$('#frmBalanzaFiltros').submit();" />
                         </div>
                     </div>
+
+                    <button type="submit" id="btnGenerarBalanza" class="btn-modern-generate" style="height: 34px; min-width: 40px; padding: 0 13px; font-size: 13px; border-radius: 6px;" title="Buscar" aria-label="Buscar">
+                        <i class="fa fa-search"></i>
+                    </button>
 
                     <div class="toolbar-divider"></div>
 
@@ -184,14 +188,14 @@
             <table id="tbBalanzaNativo" class="table-rdl-balance">
                 <thead>
                     <tr>
-                        <th class="th-concept" style="min-width: 90px; width: 95px; text-align: center; color: #143750 !important; background-color: #f1f5f9 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">Cuenta</th>
-                        <th class="th-concept" style="min-width: 280px; text-align: left; color: #143750 !important; background-color: #f1f5f9 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">Nombre de la Cuenta</th>
+                        <th class="th-concept" style="min-width: 90px; width: 95px; text-align: center; color: #003F6B !important; background-color: #f1f5f9 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">Cuenta</th>
+                        <th class="th-concept" style="min-width: 280px; text-align: left; color: #003F6B !important; background-color: #f1f5f9 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">Nombre de la Cuenta</th>
                         @for (int i = 0; i < 5; i++)
                         {
-                            <th class="th-period" style="min-width: 105px; text-align: right; color: #143750 !important; background-color: #f8fafc !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">@Model.EncabezadosPeriodos[i]</th>
+                            <th class="th-period" style="min-width: 105px; text-align: right; color: #003F6B !important; background-color: #f8fafc !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">@Model.EncabezadosPeriodos[i]</th>
                         }
-                        <th class="th-var" style="min-width: 115px; text-align: right; color: #143750 !important; background-color: #e2e8f0 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">Var. Absoluta</th>
-                        <th class="th-var" style="min-width: 105px; text-align: right; color: #143750 !important; background-color: #e2e8f0 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important; border-right: 1px solid #cbd5e1 !important;">Var. Relativa</th>
+                        <th class="th-var" style="min-width: 115px; text-align: right; color: #003F6B !important; background-color: #e2e8f0 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">Var. Absoluta</th>
+                        <th class="th-var" style="min-width: 105px; text-align: right; color: #003F6B !important; background-color: #e2e8f0 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important; border-right: 1px solid #cbd5e1 !important;">Var. Relativa</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -302,13 +306,13 @@
     // Cambiar Modalidad (Mensual vs Acumulado)
     function cambiarModalidad(mod) {
         document.getElementById('inputModalidad').value = mod;
-        document.getElementById('frmBalanzaFiltros').submit();
+        $('#frmBalanzaFiltros').submit();
     }
 
     // Cambiar Tipo de Comparación
     function cambiarComparativo(tipo) {
         document.getElementById('inputTipoComparacion').value = tipo;
-        document.getElementById('frmBalanzaFiltros').submit();
+        $('#frmBalanzaFiltros').submit();
     }
 
     // Colapsar / Expandir Cuentas Padre

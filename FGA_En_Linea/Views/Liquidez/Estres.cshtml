@@ -4,164 +4,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    .sub-tab-link {
-        font-weight: 700;
-        font-size: 13px;
-        color: #475569;
-        border-radius: 8px 8px 0 0;
-        padding: 10px 20px;
-        transition: all 0.2s ease;
-    }
-    .sub-tab-link:hover {
-        color: #ea580c;
-        background: #f8fafc;
-    }
-    .nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
-        color: #ea580c !important;
-        border-top: 3px solid #ea580c !important;
-        border-bottom-color: transparent !important;
-        font-weight: 800 !important;
-        background: #ffffff !important;
-    }
-    .header-back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #0284c7;
-        text-decoration: none !important;
-        margin-bottom: 6px;
-        transition: color 0.15s ease;
-    }
-    .header-back-link:hover {
-        color: #0369a1;
-        text-decoration: underline !important;
-    }
 
-    /* Estilos forzados de cabecera azul corporativa (#2b579a) para tablas de Liquidez */
-    table.tabla-liquidez-azul thead,
-    table.tabla-liquidez-azul thead tr,
-    table.tabla-liquidez-azul thead th,
-    .modern-data-table.tabla-liquidez-azul thead tr,
-    .modern-data-table.tabla-liquidez-azul thead th {
-        background: #2b579a !important;
-        background-color: #2b579a !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-bottom: 2px solid #1e3f70 !important;
-        font-weight: 700 !important;
-        vertical-align: middle !important;
-        text-shadow: none !important;
-    }
-
-    /* 1. Badges ejecutivos en pestañas */
-    .tab-badge-pill {
-        font-size: 10px !important;
-        font-weight: 700 !important;
-        padding: 2px 7px !important;
-        border-radius: 10px !important;
-        margin-left: 6px !important;
-        vertical-align: middle !important;
-        display: inline-block !important;
-    }
-    .tab-badge-pill.pill-blue { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-    .tab-badge-pill.pill-green { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
-    .tab-badge-pill.pill-orange { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-    .tab-badge-pill.pill-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .tab-badge-pill.pill-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-
-    /* 2. Soporte responsivo de tablas y primera columna anclada (sin cortes verticales) */
-    .table-sticky-container {
-        width: 100%;
-        overflow-x: auto;
-        overflow-y: visible !important;
-        max-height: none !important;
-        position: relative;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-    }
-    .table-sticky-container th.col-sticky-first,
-    .table-sticky-container td.col-sticky-first {
-        position: sticky;
-        left: 0;
-        background-color: #ffffff;
-        z-index: 10;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.06);
-    }
-    .table-sticky-container thead th.col-sticky-first {
-        z-index: 30;
-        background-color: #2b579a !important;
-    }
-
-    /* 3. Micro-Heatmap en celdas numéricas */
-    .cell-heatmap-neg {
-        background-color: #fff7ed !important;
-        color: #c2410c !important;
-        font-weight: 700 !important;
-    }
-    .cell-heatmap-pos {
-        background-color: #eff6ff !important;
-        color: #1e40af !important;
-        font-weight: 700 !important;
-    }
-
-    /* 4. Botón expandir gráfico */
-    .btn-chart-expand {
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #1e3a8a;
-        border-radius: 6px;
-        padding: 6px 14px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        position: relative;
-        z-index: 5;
-        letter-spacing: 0.2px;
-        margin: 2px 0 2px 6px;
-    }
-    .btn-chart-expand:hover {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-color: #93c5fd;
-        box-shadow: 0 2px 4px rgba(30, 58, 138, 0.08);
-    }
-
-    .highcharts-container, svg.highcharts-root {
-        overflow: visible !important;
-    }
-
-    @@media print {
-        .main-header, .main-sidebar, .breadcrumb, .header-back-link, .modern-filter-card, .no-print, .nav-tabs, footer {
-            display: none !important;
-        }
-        .content-wrapper, .content, body {
-            background: #ffffff !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-        .modern-table-card {
-            box-shadow: none !important;
-            border: none !important;
-            padding: 0 !important;
-        }
-        .tab-content > .tab-pane {
-            display: block !important;
-            visibility: visible !important;
-            page-break-after: always;
-        }
-        .tab-content > .tab-pane:last-child {
-            page-break-after: auto;
-        }
-    }
-</style>
 
 <section class="content-header" style="padding: 12px 20px 8px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
@@ -169,7 +12,7 @@
             <a href="@Url.Action("Index", "Liquidez", new { idEntidad = Model.IdEntidad })" class="header-back-link no-auto-override" data-preserve-back="true" title="Volver a Submódulo de Liquidez">
                 <i class="fa fa-arrow-left"></i> Volver a Submódulo de Liquidez
             </a>
-            <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 8px;">
+            <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 8px;">
                 <i class="fa fa-bolt" style="color: #d97706;"></i>
                 Escenarios de Estrés
             </h1>
@@ -186,7 +29,7 @@
     </ol>
 </section>
 
-<section class="content" style="padding: 0 20px 14px 20px;">
+<section class="content liquidez-page liquidez-estres-page" style="padding: 0 20px 14px 20px;">
     <!-- Barra Unificada y Homologada de Controles y Filtros -->
     <div class="row no-print" style="margin-bottom: 12px;">
         <div class="col-xs-12">
@@ -241,13 +84,13 @@
                         </div>
 
                         <!-- Glosario de Conceptos -->
-                        <button type="button" class="btn btn-sm btn-default" data-toggle="modal" data-target="#modalGlosarioLiquidez" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; color: #1e3a8a;">
-                            <i class="fa fa-question-circle" style="color: #2b579a;"></i> Glosario
+                        <button type="button" class="btn btn-sm btn-default" data-toggle="modal" data-target="#modalGlosarioLiquidez" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 5px; color: #003F6B;">
+                            <i class="fa fa-question-circle" style="color: #0071AD;"></i> Glosario
                         </button>
 
                         <!-- Botón desplegable de Metadatos de Auditoría -->
                         <button type="button" class="btn btn-sm btn-default" data-toggle="collapse" data-target="#infoGobernanzaEstres" style="border-color: #cbd5e1; font-weight: 600; font-size: 12px; border-radius: 6px; padding: 6px 10px; color: #64748b;" title="Ver información de fuente, calibración y usuario">
-                            <i class="fa fa-info-circle" style="color: #0284c7;"></i> Info <i class="fa fa-caret-down" style="font-size: 10px;"></i>
+                            <i class="fa fa-info-circle" style="color: #0071AD;"></i> Info <i class="fa fa-caret-down" style="font-size: 10px;"></i>
                         </button>
                     </div>
                 </div>
@@ -256,12 +99,12 @@
                 <div id="infoGobernanzaEstres" class="collapse" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #475569;">
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                         <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-                            <div><i class="fa fa-database" style="color: #2b579a;"></i> <strong>Fuente:</strong> @Model.FuenteDatos</div>
-                            <div><i class="fa fa-calendar-check-o" style="color: #0284c7;"></i> <strong>Corte:</strong> @Model.Periodo2</div>
+                            <div><i class="fa fa-database" style="color: #0071AD;"></i> <strong>Fuente:</strong> @Model.FuenteDatos</div>
+                            <div><i class="fa fa-calendar-check-o" style="color: #0071AD;"></i> <strong>Corte:</strong> @Model.Periodo2</div>
                             <div><i class="fa fa-clock-o" style="color: #64748b;"></i> <strong>Ejecución:</strong> @Model.FechaCalculo.ToString("dd/MM/yyyy HH:mm")</div>
                             <div><i class="fa fa-user-circle" style="color: #64748b;"></i> <strong>Usuario:</strong> @Model.UsuarioActual</div>
                         </div>
-                        <span class="badge" style="background: #eff6ff; color: #1e40af; font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid #bfdbfe;">
+                        <span class="badge" style="background: #E6F1F8; color: #003F6B; font-size: 11px; font-weight: 700; padding: 3px 8px; border: 1px solid #B7D8DF;">
                             <i class="fa fa-check-circle"></i> Modelo Calibrado
                         </span>
                     </div>
@@ -277,12 +120,12 @@
                 <ul class="nav nav-tabs" id="tabsEstres" style="border-bottom: 1px solid #e2e8f0; margin-bottom: 16px;">
                     <li class="active">
                         <a href="#tab-supuestos" data-toggle="tab" class="sub-tab-link">
-                            <i class="fa fa-sliders" style="color: #0284c7; margin-right: 5px;"></i> Supuestos de Sensibilización
+                            <i class="fa fa-sliders" style="color: #0071AD; margin-right: 5px;"></i> Supuestos de Sensibilización
                         </a>
                     </li>
                     <li>
                         <a href="#tab-razon-cobertura" data-toggle="tab" class="sub-tab-link">
-                            <i class="fa fa-check-square-o" style="color: #2b579a; margin-right: 5px;"></i> Razón de Cobertura
+                            <i class="fa fa-check-square-o" style="color: #0071AD; margin-right: 5px;"></i> Razón de Cobertura
                         </a>
                     </li>
                     <li>
@@ -328,7 +171,7 @@
 <div class="modal fade" id="modalGlosarioLiquidez" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="width: 90%; max-width: 950px;">
         <div class="modal-content" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15);">
-            <div class="modal-header" style="background-color: #2b579a; color: #ffffff; border-top-left-radius: 8px; border-top-right-radius: 8px; padding: 14px 20px;">
+            <div class="modal-header" style="background-color: #0071AD; color: #ffffff; border-top-left-radius: 8px; border-top-right-radius: 8px; padding: 14px 20px;">
                 <button type="button" class="close" data-dismiss="modal" style="color: #ffffff; opacity: 0.9;">&times;</button>
                 <h4 class="modal-title" style="font-weight: 700; color: #ffffff; font-size: 16px;">
                     <i class="fa fa-book" style="margin-right: 6px;"></i> Glosario de Conceptos y Métricas de Liquidez
@@ -338,8 +181,8 @@
                 <div class="row">
                     <!-- GAP Contractual -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2b579a; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-exchange" style="color: #2b579a; margin-right: 6px;"></i> GAP Contractual</h5>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0071AD; border-radius: 6px; padding: 12px 16px; height: 100%;">
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-exchange" style="color: #0071AD; margin-right: 6px;"></i> GAP Contractual</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Diferencia matemática entre las <strong>entradas</strong> (recaudo de cartera, cupones, disponibilidades) y las <strong>salidas</strong> (vencimientos de CDP, deuda, gastos) pactadas formalmente en 7 bandas temporales (1-30d a &gt;360d).
                             </p>
@@ -347,8 +190,8 @@
                     </div>
                     <!-- ICL -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-shield" style="color: #0284c7; margin-right: 6px;"></i> ICL (Índice de Cobertura de Liquidez)</h5>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0071AD; border-radius: 6px; padding: 12px 16px; height: 100%;">
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-shield" style="color: #0071AD; margin-right: 6px;"></i> ICL (Índice de Cobertura de Liquidez)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Razón entre el Fondo de Activos Líquidos (FAL) y las Salidas Netas de Efectivo a 30 días. La meta regulatoria SUGEF exige un ratio &ge; <strong>100% (1.00x)</strong> para garantizar resistencia ante corridas de depósitos.
                             </p>
@@ -357,7 +200,7 @@
                     <!-- FAL -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #475569; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-cubes" style="color: #475569; margin-right: 6px;"></i> FAL (Fondo de Activos Líquidos)</h5>
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-cubes" style="color: #475569; margin-right: 6px;"></i> FAL (Fondo de Activos Líquidos)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Recursos líquidos de inmediata disponibilidad sin restricciones: efectivo en bóveda, depósitos a la vista en bancos/BCCR y títulos de deuda soberana negociables.
                             </p>
@@ -365,8 +208,8 @@
                     </div>
                     <!-- Razón de Cobertura -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
-                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #2b579a; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-check-square-o" style="color: #2b579a; margin-right: 6px;"></i> Razón de Cobertura (30 Días)</h5>
+                        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0071AD; border-radius: 6px; padding: 12px 16px; height: 100%;">
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-check-square-o" style="color: #0071AD; margin-right: 6px;"></i> Razón de Cobertura (30 Días)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Modelo proyectivo: <code>(Activos Líquidos + Ingresos Contractuales) / (Egresos + Salidas Proyectivas)</code>. Si es superior a <strong>1.00x</strong>, la entidad cubre sus compromisos sin apalancamiento adicional.
                             </p>
@@ -375,7 +218,7 @@
                     <!-- Horizonte de Supervivencia -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-hourglass-half" style="color: #f59e0b; margin-right: 6px;"></i> Horizonte de Supervivencia</h5>
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-hourglass-half" style="color: #f59e0b; margin-right: 6px;"></i> Horizonte de Supervivencia</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Estimación cuantitativa de días que la entidad puede subsistir operando con sus flujos y reservas líquidas acumuladas hasta agotar la caja (cruce con ¢0) bajo escenarios de estrés severo.
                             </p>
@@ -384,7 +227,7 @@
                     <!-- IFNE -->
                     <div class="col-md-6 col-xs-12" style="margin-bottom: 16px;">
                         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #64748b; border-radius: 6px; padding: 12px 16px; height: 100%;">
-                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #1e3a8a;"><i class="fa fa-balance-scale" style="color: #64748b; margin-right: 6px;"></i> IFNE (Financiación Neta Estable)</h5>
+                            <h5 style="margin: 0 0 6px 0; font-weight: 700; color: #003F6B;"><i class="fa fa-balance-scale" style="color: #64748b; margin-right: 6px;"></i> IFNE (Financiación Neta Estable)</h5>
                             <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
                                 Métrica estructural a 1 año que compara la Financiación Estable Disponible (FED) versus la Financiación Estable Requerida (FER). Meta directriz: &ge; <strong>1.00x (100%)</strong>.
                             </p>
@@ -403,7 +246,7 @@
 <div class="modal fade" id="modalChartFullscreen" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="width: 95%; max-width: 1400px; margin: 20px auto;">
         <div class="modal-content" style="border-radius: 10px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.25); border: none;">
-            <div class="modal-header" style="background: #2b579a; color: #ffffff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
+            <div class="modal-header" style="background: #0071AD; color: #ffffff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;">
                 <h4 class="modal-title" id="modalChartFullscreenTitle" style="font-weight: 700; font-size: 15px; margin: 0; color: #ffffff; display: flex; align-items: center; gap: 8px;">
                     <i class="fa fa-line-chart"></i> Visualización Detallada
                 </h4>
@@ -455,7 +298,7 @@
             $('#modalChartFullscreen').modal('show');
             $('#modalChartFullscreen').one('shown.bs.modal', function() {
                 var opts = Highcharts.merge(chart.userOptions, {
-                    chart: { renderTo: 'containerChartFullscreen' },
+                    chart: { renderTo: 'containerChartFullscreen', height: 540 },
                     credits: { enabled: false }
                 });
                 new Highcharts.Chart(opts);
@@ -478,8 +321,8 @@
             if (el) {
                 Highcharts.chart('chartRazonCoberturaComparativo', {
                     chart: { type: 'column', height: 350 },
-                    title: { text: 'Razón de Cobertura a 30 Días por Escenario', style: { fontWeight: '700', color: '#143750', fontSize: '15px' } },
-                    subtitle: { text: 'Meta directriz de suficiencia mayor a 1.00x' },
+                    title: { text: null },
+                    subtitle: { text: null },
                     legend: { enabled: false },
                     xAxis: { categories: ['Contractual', 'Simulación Moderada', 'Simulación Severa'] },
                     yAxis: {
@@ -500,12 +343,12 @@
                             }
                         }, {
                             value: 1.10,
-                            color: '#2b579a',
+                            color: '#0071AD',
                             dashStyle: 'ShortDot',
                             width: 2.0,
                             zIndex: 9,
                             label: {
-                                text: '<span style="background-color: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.06); white-space: nowrap;"><i class="fa fa-bullseye" style="margin-right: 4px;"></i> Apetito Interno (1.10x)</span>',
+                                text: '<span style="background-color: #E6F1F8; color: #003F6B; border: 1px solid #6DB5CB; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.06); white-space: nowrap;"><i class="fa fa-bullseye" style="margin-right: 4px;"></i> Apetito Interno (1.10x)</span>',
                                 align: 'left',
                                 x: 10,
                                 y: -14,
@@ -528,8 +371,8 @@
                         useHTML: true,
                         formatter: function () {
                             var val = this.y;
-                            var estado = val >= 1.0 ? '<span style="color:#2b579a;font-weight:700;"><i class="fa fa-check-circle"></i> Cobertura Conforme (≥ 1.00x)</span>' : '<span style="color:#ea580c;font-weight:700;"><i class="fa fa-warning"></i> Presión de Liquidez (< 1.00x)</span>';
-                            return '<div style="font-size:12px; font-weight:700; color:#143750; margin-bottom:4px;">' + this.x + '</div>' +
+                            var estado = val >= 1.0 ? '<span style="color:#0071AD;font-weight:700;"><i class="fa fa-check-circle"></i> Cobertura Conforme (≥ 1.00x)</span>' : '<span style="color:#ea580c;font-weight:700;"><i class="fa fa-warning"></i> Presión de Liquidez (< 1.00x)</span>';
+                            return '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:4px;">' + this.x + '</div>' +
                                    '<div style="margin:4px 0; font-size:13px;">Ratio: <strong style="font-family:monospace; font-size:14px;">' + val.toFixed(2) + 'x</strong></div>' +
                                    '<div style="font-size:11px; margin-top:4px;">' + estado + '</div>';
                         }
@@ -537,12 +380,18 @@
                     series: [{
                         name: 'Razón Cobertura',
                         data: [
-                            { y: @Model.RazonCobertura.RazonCobertura_Base.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#2b579a' },
+                            { y: @Model.RazonCobertura.RazonCobertura_Base.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#0071AD' },
                             { y: @Model.RazonCobertura.RazonCobertura_Moderado.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#64748b' },
                             { y: @Model.RazonCobertura.RazonCobertura_Severo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#ea580c' }
                         ]
                     }],
-                    exporting: { enabled: true },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'Razón de Cobertura a 30 Días por Escenario', style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
+                            subtitle: { text: 'Meta directriz de suficiencia mayor a 1.00x' }
+                        }
+                    },
                     credits: { enabled: false }
                 });
             }
@@ -553,8 +402,8 @@
             if (el) {
                 Highcharts.chart('chartICLEstresadoComparativo', {
                     chart: { type: 'column', height: 350 },
-                    title: { text: 'ICL bajo Escenarios de Estrés (Haircut FAL & Salida Top 20)', style: { fontWeight: '700', color: '#143750', fontSize: '15px' } },
-                    subtitle: { text: 'Mínimo regulatorio SUGEF sobre 100% (1.00x)' },
+                    title: { text: null },
+                    subtitle: { text: null },
                     legend: { enabled: false },
                     xAxis: { categories: ['Contractual / Base', 'Moderado (FAL -20%, Top 20 -25%)', 'Severo (FAL -50%, Top 20 -50%)'] },
                     yAxis: {
@@ -575,12 +424,12 @@
                             }
                         }, {
                             value: 1.10,
-                            color: '#2b579a',
+                            color: '#0071AD',
                             dashStyle: 'ShortDot',
                             width: 2.0,
                             zIndex: 9,
                             label: {
-                                text: '<span style="background-color: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.06); white-space: nowrap;"><i class="fa fa-bullseye" style="margin-right: 4px;"></i> Apetito Interno (1.10x)</span>',
+                                text: '<span style="background-color: #E6F1F8; color: #003F6B; border: 1px solid #6DB5CB; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.06); white-space: nowrap;"><i class="fa fa-bullseye" style="margin-right: 4px;"></i> Apetito Interno (1.10x)</span>',
                                 align: 'left',
                                 x: 10,
                                 y: -14,
@@ -604,8 +453,8 @@
                         formatter: function () {
                             var val = this.y;
                             var pct = (val * 100).toFixed(0);
-                            var estado = val >= 1.0 ? '<span style="color:#2b579a;font-weight:700;"><i class="fa fa-check-circle"></i> Cumple Meta Regulatoria</span>' : '<span style="color:#ea580c;font-weight:700;"><i class="fa fa-exclamation-triangle"></i> Incumplimiento Normativo</span>';
-                            return '<div style="font-size:12px; font-weight:700; color:#143750; margin-bottom:4px;">' + this.x + '</div>' +
+                            var estado = val >= 1.0 ? '<span style="color:#0071AD;font-weight:700;"><i class="fa fa-check-circle"></i> Cumple Meta Regulatoria</span>' : '<span style="color:#ea580c;font-weight:700;"><i class="fa fa-exclamation-triangle"></i> Incumplimiento Normativo</span>';
+                            return '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:4px;">' + this.x + '</div>' +
                                    '<div style="margin:4px 0; font-size:13px;">ICL: <strong style="font-family:monospace; font-size:14px;">' + val.toFixed(2) + 'x (' + pct + '%)</strong></div>' +
                                    '<div style="font-size:11px; margin-top:4px;">' + estado + '</div>';
                         }
@@ -613,12 +462,18 @@
                     series: [{
                         name: 'ICL Estresado',
                         data: [
-                            { y: @Model.ICLEstresado.ICLBase.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#2b579a' },
+                            { y: @Model.ICLEstresado.ICLBase.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#0071AD' },
                             { y: @Model.ICLEstresado.ICLModerado.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#64748b' },
                             { y: @Model.ICLEstresado.ICLSevero.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), color: '#ea580c' }
                         ]
                     }],
-                    exporting: { enabled: true },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'ICL bajo Escenarios de Estrés (Haircut FAL & Salida Top 20)', style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
+                            subtitle: { text: 'Mínimo regulatorio SUGEF sobre 100% (1.00x)' }
+                        }
+                    },
                     credits: { enabled: false }
                 });
             }
@@ -629,8 +484,8 @@
             if (elBanda) {
                 Highcharts.chart('chartBrechasBanda', {
                     chart: { type: 'column' },
-                    title: { text: 'Brechas de Liquidez por Banda', style: { fontWeight: '700', color: '#143750', fontSize: '15px' } },
-                    subtitle: { text: 'Entradas vs Salidas estresadas y GAP de la banda (Millones de ¢)' },
+                    title: { text: null },
+                    subtitle: { text: null },
                     xAxis: { categories: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.Bandas)) },
                     yAxis: {
                         title: { text: 'Millones de Colones (¢)' },
@@ -643,11 +498,17 @@
                         }]
                     },
                     series: [
-                        { type: 'column', name: 'Entradas Estresadas', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.EntradasBase)), color: '#2b579a' },
+                        { type: 'column', name: 'Entradas Estresadas', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.EntradasBase)), color: '#0071AD' },
                         { type: 'column', name: 'Salidas Estresadas', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.SalidasBase)), color: '#64748b' },
-                        { type: 'spline', name: 'GAP por Banda', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.BrechasBase)), color: '#0284c7', lineWidth: 2, marker: { radius: 4 } }
+                        { type: 'spline', name: 'GAP por Banda', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.BrechasBase)), color: '#0071AD', lineWidth: 2, marker: { radius: 4 } }
                     ],
-                    exporting: { enabled: true },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'Brechas de Liquidez por Banda', style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
+                            subtitle: { text: 'Entradas vs Salidas estresadas y GAP de la banda (Millones de ¢)' }
+                        }
+                    },
                     credits: { enabled: false }
                 });
             }
@@ -656,8 +517,8 @@
             if (elFAL) {
                 Highcharts.chart('chartBrechasAcumuladoFAL', {
                     chart: { type: 'spline' },
-                    title: { text: 'Brecha Acumulada considera el FAL de Liquidez bajo Estrés', style: { fontWeight: '700', color: '#143750', fontSize: '13.5px' }, margin: 20 },
-                    subtitle: { text: 'Trayectoria multiescenario de acumulación de liquidez (Millones de ¢)' },
+                    title: { text: null },
+                    subtitle: { text: null },
                     xAxis: { categories: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.Bandas)) },
                     yAxis: {
                         title: { text: 'GAP Acumulado con FAL (MM ¢)' },
@@ -683,11 +544,17 @@
                         valueSuffix: ' MM'
                     },
                     series: [
-                        { name: 'Escenario Base', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.AcumuladoBase)), color: '#2b579a', lineWidth: 3, marker: { symbol: 'circle', radius: 4 } },
+                        { name: 'Escenario Base', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.AcumuladoBase)), color: '#0071AD', lineWidth: 3, marker: { symbol: 'circle', radius: 4 } },
                         { name: 'Escenario Moderado', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.AcumuladoModerado)), color: '#64748b', lineWidth: 3, marker: { symbol: 'diamond', radius: 5 } },
                         { name: 'Escenario Severo', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.BrechasEstres.AcumuladoSevero)), color: '#ea580c', lineWidth: 3, marker: { symbol: 'square', radius: 4 } }
                     ],
-                    exporting: { enabled: true },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'Brecha Acumulada considera el FAL de Liquidez bajo Estrés', style: { fontWeight: '700', color: '#003F6B', fontSize: '13.5px' }, margin: 20 },
+                            subtitle: { text: 'Trayectoria multiescenario de acumulación de liquidez (Millones de ¢)' }
+                        }
+                    },
                     credits: { enabled: false }
                 });
             }
@@ -698,8 +565,8 @@
             if (el) {
                 Highcharts.chart('chartTrayectoriaSupervivencia', {
                     chart: { type: 'areaspline' },
-                    title: { text: 'Evolución de Recursos Líquidos Disponibles hasta Agotamiento', style: { fontWeight: '700', color: '#143750', fontSize: '15px' } },
-                    subtitle: { text: 'Proyección acumulada calculada según el modelo de estrés normativo' },
+                    title: { text: null },
+                    subtitle: { text: null },
                     xAxis: { categories: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Horizonte.TrayectoriaCategorias)) },
                     yAxis: {
                         title: { text: 'Recursos Líquidos (MM ¢)' },
@@ -725,11 +592,17 @@
                         valueSuffix: ' MM'
                     },
                     series: [
-                        { name: 'Escenario Base (@Model.Horizonte.DiasSupervivenciaBase.ToString("N0")d)', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Horizonte.TrayectoriaBase)), color: '#2b579a', fillColor: 'rgba(43, 87, 154, 0.12)' },
+                        { name: 'Escenario Base (@Model.Horizonte.DiasSupervivenciaBase.ToString("N0")d)', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Horizonte.TrayectoriaBase)), color: '#0071AD', fillColor: 'rgba(0, 113, 173, 0.12)' },
                         { name: 'Escenario Moderado (@Model.Horizonte.DiasSupervivenciaModerado.ToString("N0")d)', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Horizonte.TrayectoriaModerado)), color: '#64748b', fillColor: 'rgba(100, 116, 139, 0.12)' },
                         { name: 'Escenario Severo (Agotamiento: Día @Model.Horizonte.DiasSupervivenciaSevero.ToString("N0"))', data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.Horizonte.TrayectoriaSevero)), color: '#ea580c', fillColor: 'rgba(234, 88, 12, 0.12)' }
                     ],
-                    exporting: { enabled: true },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'Evolución de Recursos Líquidos Disponibles hasta Agotamiento', style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
+                            subtitle: { text: 'Proyección acumulada calculada según el modelo de estrés normativo' }
+                        }
+                    },
                     credits: { enabled: false }
                 });
             }
@@ -752,7 +625,7 @@
                             if (window.ultimoResultadoSimulacion && window.ultimoResultadoSimulacion.razonCobertura) {
                                 var rc = window.ultimoResultadoSimulacion.razonCobertura;
                                 c.series[0].setData([
-                                    { y: rc.RazonCobertura_Base, color: '#2b579a' },
+                                    { y: rc.RazonCobertura_Base, color: '#0071AD' },
                                     { y: rc.RazonCobertura_Moderado, color: '#64748b' },
                                     { y: rc.RazonCobertura_Severo, color: '#ea580c' }
                                 ], false);
@@ -767,7 +640,7 @@
                             if (window.ultimoResultadoSimulacion && window.ultimoResultadoSimulacion.iclEstresado) {
                                 var icl = window.ultimoResultadoSimulacion.iclEstresado;
                                 c.series[0].setData([
-                                    { y: icl.ICLBase, color: '#2b579a' },
+                                    { y: icl.ICLBase, color: '#0071AD' },
                                     { y: icl.ICLModerado, color: '#64748b' },
                                     { y: icl.ICLSevero, color: '#ea580c' }
                                 ], false);

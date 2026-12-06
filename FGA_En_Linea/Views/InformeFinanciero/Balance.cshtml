@@ -7,8 +7,8 @@
 <section class="content-header" style="padding: 20px 20px 14px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
         <div>
-            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 10px;">
-                <i class="fa fa-university" style="color: #2F5597;"></i>
+            <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 10px;">
+                <i class="fa fa-university" style="color: #0071AD;"></i>
                 Balance General
             </h1>
             <p style="margin: 6px 0 0 0; font-size: 13px; color: #64748b;">
@@ -32,7 +32,7 @@
                 <!-- Grupo 1: Entidad -->
                 <div class="filter-param-item">
                     <label class="filter-param-label"><i class="fa fa-university"></i> Entidad:</label>
-                    @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "document.getElementById('formFiltroBalance').submit();" })
+                    @Html.DropDownList("Entidades", null, new { @class = "form-control input-sm filter-param-select", onchange = "$('#formFiltroBalance').submit();" })
                 </div>
 
                 <div class="toolbar-divider"></div>
@@ -43,9 +43,13 @@
                     <div class="filter-param-date-group">
                         <input type="text" name="Periodo" id="Periodo" class="form-control input-sm datecontrol filter-param-date"
                                value="@Model.PeriodoReferencia.ToString("MM/yyyy")"
-                               onchange="document.getElementById('formFiltroBalance').submit();" />
+                               onchange="$('#formFiltroBalance').submit();" />
                     </div>
                 </div>
+
+                <button type="submit" id="btnGenerarBalance" class="btn-modern-generate" style="height: 34px; min-width: 40px; padding: 0 13px; font-size: 13px; border-radius: 6px;" title="Buscar" aria-label="Buscar">
+                    <i class="fa fa-search"></i>
+                </button>
 
                 <div class="toolbar-divider"></div>
 
@@ -54,14 +58,17 @@
                     <label class="filter-param-label"><i class="fa fa-sliders"></i> Comparativo:</label>
                     <div class="pill-group">
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Mensual" })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarBalance', true);"
                            class="pill-item @(Model.TipoComparacion.Equals("Mensual", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                             Mensual
                         </a>
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Trimestral" })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarBalance', true);"
                            class="pill-item @(Model.TipoComparacion.Equals("Trimestral", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                             Trimestral
                         </a>
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Interanual" })"
+                           onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarBalance', true);"
                            class="pill-item @(Model.TipoComparacion.Equals("Interanual", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                             Interanual
                         </a>
@@ -137,7 +144,7 @@
             <ul class="nav nav-tabs balance-modern-tabs" style="border-bottom: 2px solid #e2e8f0; margin-bottom: 22px; background: #ffffff;">
                 <li class="active">
                     <a href="#tab_balance" data-toggle="tab">
-                        <i class="fa fa-balance-scale" style="color: #0284c7; margin-right: 7px;"></i> Balance General
+                        <i class="fa fa-balance-scale" style="color: #0071AD; margin-right: 7px;"></i> Balance General
                     </a>
                 </li>
                 <li>
@@ -204,13 +211,13 @@
                             <table id="tbBalanceNativo" class="table-rdl-balance">
                                 <thead>
                                     <tr>
-                                        <th class="th-concept" style="min-width: 290px; text-align: left; background-color: #f1f5f9 !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">Concepto / Cuenta</th>
+                                        <th class="th-concept" style="min-width: 290px; text-align: left; background-color: #f1f5f9 !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">Concepto / Cuenta</th>
                                         @for (int i = 0; i < 5; i++)
                                         {
-                                            <th class="th-period" style="min-width: 105px; text-align: right; background-color: #f8fafc !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">@Model.EncabezadosPeriodos[i]</th>
+                                            <th class="th-period" style="min-width: 105px; text-align: right; background-color: #f8fafc !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">@Model.EncabezadosPeriodos[i]</th>
                                         }
-                                        <th class="th-var" style="min-width: 115px; text-align: right; background-color: #e2e8f0 !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important;">Var. Absoluta</th>
-                                        <th class="th-var" style="min-width: 105px; text-align: right; background-color: #e2e8f0 !important; color: #143750 !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #2F5597 !important; border-left: 1px solid #cbd5e1 !important; border-right: 1px solid #cbd5e1 !important;">Var. Relativa</th>
+                                        <th class="th-var" style="min-width: 115px; text-align: right; background-color: #e2e8f0 !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important;">Var. Absoluta</th>
+                                        <th class="th-var" style="min-width: 105px; text-align: right; background-color: #e2e8f0 !important; color: #003F6B !important; border-top: 1px solid #cbd5e1 !important; border-bottom: 2.5px solid #0071AD !important; border-left: 1px solid #cbd5e1 !important; border-right: 1px solid #cbd5e1 !important;">Var. Relativa</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -505,7 +512,7 @@
                                             <td class="text-right" style="@tdStyle text-align: right; border-left: 1px solid #f1f5f9 !important;">
                                                 @fila.Periodos[i].ToString("N2")
                                             </td>
-                                            <td class="text-right col-rep" style="@(fila.EsGranTotal || fila.EsSubtotalItalica || fila.EsSeccion ? tdStyle : "background-color: #f0f9ff; font-weight: 600; color: #0284c7; border-bottom: 1px solid #e0f2fe !important;") text-align: right;">
+                                            <td class="text-right col-rep" style="@(fila.EsGranTotal || fila.EsSubtotalItalica || fila.EsSeccion ? tdStyle : "background-color: #E6F1F8; font-weight: 600; color: #0071AD; border-bottom: 1px solid #e0f2fe !important;") text-align: right;">
                                                 @(fila.PorcentajesRepresenta[i].ToString("0.0"))%
                                             </td>
                                         }
@@ -590,8 +597,12 @@
                             </div>
                         </div>
                         <div class="row" style="margin: 0; align-items: center; display: flex; flex-wrap: wrap;">
-                            <div class="col-xs-12 col-sm-5" style="padding: 0;">
+                            <div class="col-xs-12 col-sm-5" style="padding: 0; position: relative;">
                                 <div id="chartActivoDonut" style="height: 290px; width: 100%;"></div>
+                                <div id="donutCenterActivoBalance" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; z-index: 2; line-height: 1.2;">
+                                    <div style="font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap;">&#8353;@comp.TotalActivoUltimo.ToString("N2")</div>
+                                    <div style="font-size: 10.5px; color: #64748b; font-weight: 500; margin-top: 2px;">millones</div>
+                                </div>
                             </div>
                             <div class="col-xs-12 col-sm-7" style="padding-left: 10px; padding-right: 0;">
                                 <table class="table" style="font-size: 11.5px; margin-bottom: 6px; width: 100%;">
@@ -605,21 +616,21 @@
                                     <tbody>
                                         <tr style="border-bottom: 1px solid #f1f5f9;">
                                             <td style="padding: 7px 4px; color: #334155;">
-                                                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2F5597;margin-right:6px;"></span> Cartera de cr&eacute;dito
+                                                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#003F6B;margin-right:6px;"></span> Cartera de cr&eacute;dito
                                             </td>
                                             <td style="padding: 7px 4px; text-align: right; font-weight: 600; color: #1e293b;">@comp.CarteraUltimo.ToString("N2")</td>
                                             <td style="padding: 7px 4px; text-align: right; color: #475569;">@comp.PorcCarteraUltimo.ToString("0.00")%</td>
                                         </tr>
                                         <tr style="border-bottom: 1px solid #f1f5f9;">
                                             <td style="padding: 7px 4px; color: #334155;">
-                                                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0284c7;margin-right:6px;"></span> Inv. en instrumentos financieros
+                                                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0071AD;margin-right:6px;"></span> Inv. en instrumentos financieros
                                             </td>
                                             <td style="padding: 7px 4px; text-align: right; font-weight: 600; color: #1e293b;">@comp.InversionesUltimo.ToString("N2")</td>
                                             <td style="padding: 7px 4px; text-align: right; color: #475569;">@comp.PorcInversionesUltimo.ToString("0.00")%</td>
                                         </tr>
                                         <tr style="border-bottom: 1px solid #f1f5f9;">
                                             <td style="padding: 7px 4px; color: #334155;">
-                                                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#5DADE2;margin-right:6px;"></span> Disponibilidades
+                                                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#6DB5CB;margin-right:6px;"></span> Disponibilidades
                                             </td>
                                             <td style="padding: 7px 4px; text-align: right; font-weight: 600; color: #1e293b;">@comp.DisponibilidadesUltimo.ToString("N2")</td>
                                             <td style="padding: 7px 4px; text-align: right; color: #475569;">@comp.PorcDisponibilidadesUltimo.ToString("0.00")%</td>
@@ -723,11 +734,11 @@
             </div>
 
             <!-- Banner Informativo Inferior (Exacto a Maqueta) -->
-            <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; margin-top: 6px; margin-bottom: 24px;">
-                <div style="width: 22px; height: 22px; border-radius: 50%; background-color: #0284c7; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; flex-shrink: 0;">
+            <div style="background-color: #E6F1F8; border: 1px solid #B7D8DF; border-radius: 8px; padding: 12px 18px; display: flex; align-items: center; gap: 12px; margin-top: 6px; margin-bottom: 24px;">
+                <div style="width: 22px; height: 22px; border-radius: 50%; background-color: #0071AD; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; flex-shrink: 0;">
                     i
                 </div>
-                <div style="font-size: 12.5px; color: #0369a1; font-weight: 500;">
+                <div style="font-size: 12.5px; color: #005A8C; font-weight: 500;">
                     <strong>Nota:</strong> Toda la informaci&oacute;n se presenta en millones de colones y corresponde al per&iacute;odo de referencia seleccionado.
                 </div>
             </div>
@@ -826,7 +837,7 @@
 
             // 1. Composición del pasivo y patrimonio (100% Stacked)
             Highcharts.chart('chartComposicionPasivoPatri', {
-            chart: { type: 'column', spacingTop: 20 },
+            chart: { type: 'column', spacingTop: 50 },
             title: { text: null },
             xAxis: { categories: catPeriodos, labels: { style: { fontSize: '11px', color: '#475569' } } },
             yAxis: {
@@ -857,7 +868,7 @@
                 }
             },
             series: [
-                { name: 'Pasivo', data: totPasivos, color: '#2F5597' },
+                { name: 'Pasivo', data: totPasivos, color: '#0071AD' },
                 { name: 'Patrimonio', data: totPatrimonio, color: '#6DB5CB' }
             ],
             credits: { enabled: false }
@@ -865,24 +876,37 @@
 
         // 2. Composición del activo (Donut)
         Highcharts.chart('chartActivoDonut', {
-            chart: { type: 'pie', spacing: [0, 0, 0, 0] },
-            title: {
-                text: '<span style="font-size:13.5px;font-weight:700;color:#0f172a;">₡' + Highcharts.numberFormat(totalActivoUlt, 2, ',', '.') + '</span><br><span style="font-size:10.5px;color:#64748b;font-weight:normal;">millones</span>',
-                align: 'center',
-                verticalAlign: 'middle',
-                y: 4
+            chart: {
+                type: 'pie',
+                spacingTop: 48,
+                spacingRight: 0,
+                spacingBottom: 0,
+                spacingLeft: 0,
+                events: {
+                    render: function () {
+                        var s = this.series && this.series[0];
+                        var centerEl = document.getElementById('donutCenterActivoBalance');
+                        if (s && s.center && centerEl) {
+                            centerEl.style.left = (this.plotLeft + s.center[0]) + 'px';
+                            centerEl.style.top = (this.plotTop + s.center[1]) + 'px';
+                        }
+                    }
+                }
             },
+            title: { text: null },
             tooltip: {
                 pointFormat: '<b>{point.percentage:.2f}%</b> (₡{point.y:,.2f} M)'
             },
             plotOptions: {
                 pie: {
                     innerSize: '68%',
+                    size: '84%',
+                    center: ['50%', '50%'],
                     borderWidth: 0,
                     dataLabels: {
                         enabled: true,
                         format: '{point.percentage:.2f}%',
-                        distance: 12,
+                        distance: 10,
                         style: { fontSize: '10px', fontWeight: 'bold', color: '#334155', textOutline: 'none' }
                     }
                 }
@@ -890,9 +914,9 @@
             series: [{
                 name: 'Composición',
                 data: [
-                    { name: 'Cartera de crédito', y: mCarteraUlt, color: '#2F5597' },
-                    { name: 'Inv. en instrumentos financieros', y: mInvUlt, color: '#0284c7' },
-                    { name: 'Disponibilidades', y: mDispUlt, color: '#5DADE2' },
+                    { name: 'Cartera de crédito', y: mCarteraUlt, color: '#003F6B' },
+                    { name: 'Inv. en instrumentos financieros', y: mInvUlt, color: '#0071AD' },
+                    { name: 'Disponibilidades', y: mDispUlt, color: '#6DB5CB' },
                     { name: 'Otros activos', y: mOtrosUlt, color: '#94A3B8' }
                 ]
             }],
@@ -901,7 +925,7 @@
 
         // 3. Principales variaciones del activo
         Highcharts.chart('chartVarActivo', {
-            chart: { type: 'column', spacingTop: 20 },
+            chart: { type: 'column', spacingTop: 50 },
             title: { text: null },
             xAxis: { categories: catComparaciones, labels: { style: { fontSize: '10.5px', color: '#475569' } }, lineColor: '#e2e8f0' },
             yAxis: {
@@ -941,7 +965,7 @@
 
         // 4. Variación del total de pasivos (Waterfall)
         Highcharts.chart('chartVarPasivos', {
-            chart: { type: 'waterfall', spacingTop: 20 },
+            chart: { type: 'waterfall', spacingTop: 50 },
             title: { text: null },
             xAxis: {
                 type: 'category',
@@ -993,7 +1017,7 @@
 
         // 5. Principales variaciones del pasivo con costo
         Highcharts.chart('chartVarPasivoCosto', {
-            chart: { type: 'column', spacingTop: 20 },
+            chart: { type: 'column', spacingTop: 50 },
             title: { text: null },
             xAxis: { categories: catComparaciones, labels: { style: { fontSize: '10.5px', color: '#475569' } }, lineColor: '#e2e8f0' },
             yAxis: {
@@ -1030,7 +1054,7 @@
 
         // 6. Variación del patrimonio
         Highcharts.chart('chartVarPatrimonio', {
-            chart: { type: 'column', spacingTop: 20 },
+            chart: { type: 'column', spacingTop: 50 },
             title: { text: null },
             xAxis: { categories: catComparaciones, labels: { style: { fontSize: '10.5px', color: '#475569' } }, lineColor: '#e2e8f0' },
             yAxis: {

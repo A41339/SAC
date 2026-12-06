@@ -11,7 +11,7 @@
 <!-- ENCABEZADO ESTÁNDAR FFC -->
 <section class="content-header alertas-content-header">
     <div class="header-back-container" style="margin-bottom: 10px;">
-        <a href="@Url.Action("Index", "Modulo", new { id = 1500 })" class="breadcrumb-back-btn header-back-link" title="Volver a Estructura Financiera" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #0284c7; text-decoration: none; transition: all 0.2s ease;">
+        <a href="@Url.Action("Index", "Modulo", new { id = 1500 })" class="breadcrumb-back-btn header-back-link" title="Volver a Estructura Financiera" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #0071AD; text-decoration: none; transition: all 0.2s ease;">
             <i class="fa fa-arrow-left" style="font-size: 12px;"></i> Volver a Estructura Financiera
         </a>
     </div>
@@ -99,7 +99,7 @@
             <div class="alertas-kpi-card kpi-card-advertencias" onclick="filtrarRapido('ADVERTENCIA', false);" title="Click para filtrar advertencias">
                 <div class="kpi-content-box">
                     <span class="kpi-tag-label">Advertencias</span>
-                    <span class="kpi-number-display" style="color: #0284c7;" id="kpiAdvertencias">@ViewBag.TotalAdvertencias</span>
+                    <span class="kpi-number-display" style="color: #0071AD;" id="kpiAdvertencias">@ViewBag.TotalAdvertencias</span>
                     <span class="kpi-subtext">Fluctuación porcentual atípica</span>
                 </div>
                 <div class="kpi-icon-badge icon-bg-cyan">
@@ -167,6 +167,10 @@
                             <span class="param-toggle-text">Solo No Leídas</span>
                         </label>
                     </div>
+
+                    <button type="submit" id="btnGenerarAlertasFin" class="btn-modern-generate" style="height: 34px; min-width: 40px; padding: 0 13px; font-size: 13px; border-radius: 6px;" title="Buscar" aria-label="Buscar">
+                        <i class="fa fa-search"></i>
+                    </button>
                 </form>
 
                 <!-- Buscador en tiempo real con Lupa Prominente -->
@@ -203,8 +207,8 @@
                         else
                         {
                             <span class="threshold-chip-item" id="chipOrigenParametros" style="border-color: #cbd5e1; background: #ffffff;" title="Esta entidad utiliza los umbrales globales estándar de FFC">
-                                <span class="chip-dot" style="background-color: #2F5597;"></span>
-                                <strong style="color: #2F5597;"><i class="fa fa-globe"></i> Globales FFC</strong>
+                                <span class="chip-dot" style="background-color: #0071AD;"></span>
+                                <strong style="color: #0071AD;"><i class="fa fa-globe"></i> Globales FFC</strong>
                             </span>
                         }
 
@@ -227,7 +231,7 @@
                                 @if (modoMonitoreo == FGAConstants.Alertas.ModoSoloWatchlist || string.IsNullOrEmpty(modoMonitoreo))
                                 {
                                     int cntMon = ViewBag.CuentasMonitoreadasCount != null ? (int)ViewBag.CuentasMonitoreadasCount : 0;
-                                    <span style="color: #0284c7;"><i class="fa fa-bookmark"></i> Solo Cuentas Prioritarias (@cntMon @(cntMon == 1 ? "cuenta" : "cuentas"))</span>
+                                    <span style="color: #0071AD;"><i class="fa fa-bookmark"></i> Solo Cuentas Prioritarias (@cntMon @(cntMon == 1 ? "cuenta" : "cuentas"))</span>
                                 }
                                 else if (modoMonitoreo == FGAConstants.Alertas.ModoExcluirBlacklist)
                                 {
@@ -257,7 +261,7 @@
         <div class="alertas-table-card">
             <div class="alertas-table-header">
                 <div class="table-header-title">
-                    <i class="fa fa-table" style="color: #2F5597; font-size: 17px;"></i>
+                    <i class="fa fa-table" style="color: #0071AD; font-size: 17px;"></i>
                     <h3>Matriz de Desviaciones Financieras</h3>
                     <span class="table-count-pill" id="lblCountAlertas">@Model.Count registros</span>
                 </div>
@@ -292,7 +296,7 @@
                                     <div class="empty-state-box">
                                         @if (cuentasCount == 0 && (modoMonitoreo == FGAConstants.Alertas.ModoSoloWatchlist || string.IsNullOrEmpty(modoMonitoreo)))
                                         {
-                                            <div class="empty-state-icon" style="background: #e0f2fe; color: #0284c7;">
+                                            <div class="empty-state-icon" style="background: #e0f2fe; color: #0071AD;">
                                                 <i class="fa fa-sliders"></i>
                                             </div>
                                             <h4 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 6px 0;">No hay cuentas configuradas para monitoreo</h4>
@@ -300,7 +304,7 @@
                                                 Por defecto el FFC no genera alertas automáticas hasta que la entidad configure las cuentas contables que desea supervisar. Puede agregar sus cuentas prioritarias en la pantalla de configuración.
                                             </p>
                                             <div style="margin-top: 14px;">
-                                                <button type="button" class="btn-al-action btn-al-primary" onclick="abrirModalConfigEntidad('cuentas');" style="box-shadow: 0 4px 12px rgba(47, 85, 151, 0.25);">
+                                                <button type="button" class="btn-al-action btn-al-primary" onclick="abrirModalConfigEntidad('cuentas');" style="box-shadow: 0 4px 12px rgba(0, 113, 173, 0.25);">
                                                     <i class="fa fa-plus-circle"></i> Configurar Cuentas a Monitorear
                                                 </button>
                                             </div>
@@ -313,7 +317,7 @@
                                             <h4 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 6px 0;">No hay alertas pendientes para los criterios seleccionados</h4>
                                             <p style="font-size: 13px; color: #64748b; margin: 0;">Todas las cuentas contables monitoreadas se encuentran dentro de los rangos de variación esperados.</p>
                                             <div style="margin-top: 12px;">
-                                                <button type="button" class="btn btn-default btn-sm" onclick="abrirModalConfigEntidad('cuentas');" style="border-radius: 6px; font-weight: 600; color: #2F5597;">
+                                                <button type="button" class="btn btn-default btn-sm" onclick="abrirModalConfigEntidad('cuentas');" style="border-radius: 6px; font-weight: 600; color: #0071AD;">
                                                     <i class="fa fa-cog"></i> Administrar Cuentas Monitoreadas (@cuentasCount activas)
                                                 </button>
                                             </div>
@@ -570,7 +574,7 @@
                     <!-- Formulario de Inclusión de Cuenta -->
                     <div class="config-add-box">
                         <h4 class="config-add-title">
-                            <i class="fa fa-plus-circle" style="color: #2F5597;"></i> Registrar Cuenta a la Lista
+                            <i class="fa fa-plus-circle" style="color: #0071AD;"></i> Registrar Cuenta a la Lista
                         </h4>
 
                         <div class="row">
@@ -582,7 +586,7 @@
                                     <div class="autocomplete-search-container">
                                         <div style="position: relative;">
                                             <input type="text" id="txtBuscarCuentaCatalogo" class="form-control config-input-search" placeholder="Escriba código o nombre de la cuenta..." autocomplete="off" />
-                                            <i class="fa fa-spinner fa-spin" id="spinBuscarCuenta" style="position: absolute; right: 10px; top: 12px; color: #2F5597; display: none;"></i>
+                                            <i class="fa fa-spinner fa-spin" id="spinBuscarCuenta" style="position: absolute; right: 10px; top: 12px; color: #0071AD; display: none;"></i>
                                         </div>
                                         <div id="dropdownResultadosCuentas" class="autocomplete-dropdown"></div>
                                     </div>
@@ -631,7 +635,7 @@
                     <!-- Tabla de Cuentas Registradas -->
                     <div class="config-table-header-wrap">
                         <span class="config-table-title">
-                            <i class="fa fa-table" style="color: #2F5597;"></i> Cuentas Configuradas para esta Entidad
+                            <i class="fa fa-table" style="color: #0071AD;"></i> Cuentas Configuradas para esta Entidad
                         </span>
                         <span class="table-count-pill" id="lblCountCuentasTabla">0 cuentas</span>
                     </div>
@@ -662,7 +666,7 @@
             <!-- Modal Footer -->
             <div class="modal-footer modal-config-footer">
                 <span class="modal-config-footer-info">
-                    <i class="fa fa-info-circle" style="color: #2F5597;"></i> Los cambios se aplicarán inmediatamente en la siguiente evaluación de alertas.
+                    <i class="fa fa-info-circle" style="color: #0071AD;"></i> Los cambios se aplicarán inmediatamente en la siguiente evaluación de alertas.
                 </span>
                 <button type="button" class="btn btn-default modal-config-footer-btn" data-dismiss="modal">
                     Cerrar
@@ -880,13 +884,13 @@
                     $('#bannerUmbralMonto').text('≥ ₡' + Number(umbralMonto).toLocaleString('es-CR'));
                 } else {
                     $('#chipOrigenParametros').css({ 'border-color': '#cbd5e1', 'background': '#ffffff' })
-                        .html('<span class="chip-dot" style="background-color: #2F5597;"></span><strong style="color: #2F5597;"><i class="fa fa-globe"></i> Globales FFC</strong>');
+                        .html('<span class="chip-dot" style="background-color: #0071AD;"></span><strong style="color: #0071AD;"><i class="fa fa-globe"></i> Globales FFC</strong>');
                 }
 
                 var modoTexto = '<span><i class="fa fa-th-list"></i> Todas las Cuentas</span>';
                 if (modoMonitoreo === 'SOLO_WATCHLIST') {
                     var cntCuentas = parseInt($('#lblCountCuentasBadge').text(), 10) || 0;
-                    modoTexto = '<span style="color: #0284c7;"><i class="fa fa-bookmark"></i> Solo Cuentas Prioritarias (' + cntCuentas + ' ' + (cntCuentas === 1 ? 'cuenta' : 'cuentas') + ')</span>';
+                    modoTexto = '<span style="color: #0071AD;"><i class="fa fa-bookmark"></i> Solo Cuentas Prioritarias (' + cntCuentas + ' ' + (cntCuentas === 1 ? 'cuenta' : 'cuentas') + ')</span>';
                 } else if (modoMonitoreo === 'EXCLUIR_BLACKLIST') {
                     modoTexto = '<span style="color: #475569;"><i class="fa fa-ban"></i> Excluyendo Omitidas</span>';
                 }
@@ -921,7 +925,7 @@
                 // Actualizar chip en el banner de la matriz
                 var modoActual = $('input[name="rdModoMonitoreo"]:checked').val() || 'SOLO_WATCHLIST';
                 if (modoActual === 'SOLO_WATCHLIST') {
-                    $('#bannerModoMonitoreo').html('<span style="color: #0284c7;"><i class="fa fa-bookmark"></i> Solo Cuentas Prioritarias (' + cuentas.length + ' ' + (cuentas.length === 1 ? 'cuenta' : 'cuentas') + ')</span>');
+                    $('#bannerModoMonitoreo').html('<span style="color: #0071AD;"><i class="fa fa-bookmark"></i> Solo Cuentas Prioritarias (' + cuentas.length + ' ' + (cuentas.length === 1 ? 'cuenta' : 'cuentas') + ')</span>');
                 }
 
                 if (cuentas.length === 0) {
@@ -944,7 +948,7 @@
                     var cJustif = c.Justificacion || c.justificacion || '-';
 
                     html += '<tr id="row-cuenta-' + cId + '">';
-                    html += '<td style="font-family: Consolas, monospace; font-weight: 700; color: #1e3a8a;">' + escapeHtml(cCuenta) + '</td>';
+                    html += '<td style="font-family: Consolas, monospace; font-weight: 700; color: #003F6B;">' + escapeHtml(cCuenta) + '</td>';
                     html += '<td style="font-weight: 600; color: #1e293b;">' + escapeHtml(cNombre) + '</td>';
                     html += '<td style="text-align: center;">' + badgeHtml + '</td>';
                     html += '<td style="color: #64748b; font-size: 12px;">' + escapeHtml(cJustif) + '</td>';

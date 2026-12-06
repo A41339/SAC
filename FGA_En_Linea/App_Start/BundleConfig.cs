@@ -39,7 +39,10 @@ namespace FGA
                     "~/Content/chatbot.css",
                     "~/Content/mantenimiento_admin.css",
                     "~/Content/evaluacion.css",
-                    "~/Content/indicadores.css"));
+                    "~/Content/indicadores.css",
+                    "~/Content/riesgo_credito.css",
+                    "~/Content/liquidez.css",
+                    "~/Content/ffc_tokens.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/javascript").Include(
                     "~/Content/theme/plugins/jQuery/jQuery-2.1.3.min.js",
@@ -59,6 +62,7 @@ namespace FGA
                     "~/Content/theme/bower_components/jquery-slimscroll/jquery.slimscroll.min.js",
                     "~/Content/theme/bower_components/fastclick/lib/fastclick.js",
                     "~/Scripts/Site.js",
+                    "~/Scripts/layout_core.js",
                     "~/Content/theme/dist/js/adminlte.min.js",
                     "~/Scripts/modernizr-2.8.3.js",
                     "~/Content/ModelPopup/jquery.unobtrusive-ajax.js",

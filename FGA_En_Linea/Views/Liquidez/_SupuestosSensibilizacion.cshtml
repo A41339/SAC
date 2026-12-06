@@ -1,35 +1,21 @@
 @model FGA.Model.LiquidezIndexViewModel
 
-<style>
-    .input-base-editable {
-        border: 1.5px solid #2b579a !important;
-        background-color: #ffffff !important;
-        color: #1e3a8a !important;
-        font-weight: 700 !important;
-        box-shadow: inset 0 1px 2px rgba(43,87,154,0.08) !important;
-        transition: border-color 0.2s, box-shadow 0.2s !important;
-    }
-    .input-base-editable:focus {
-        border-color: #0284c7 !important;
-        box-shadow: 0 0 5px rgba(2,132,199,0.35) !important;
-        outline: none !important;
-    }
-</style>
+
 
 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
     <div style="display: flex; align-items: center; gap: 14px;">
         <img class="img-logo-entidad" width="44" height="44" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" style="border-radius: 8px; background: #ffffff; padding: 3px; border: 1px solid #e2e8f0; object-fit: contain;" />
         <div>
-            <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: #143750;">Supuestos de Sensibilización - <span id="lblEntidadSupuestos">@Model.NombreEntidad</span></h4>
+            <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: #003F6B;">Supuestos de Sensibilización - <span id="lblEntidadSupuestos">@Model.NombreEntidad</span></h4>
             <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">Definición de proyectores y calibración de variables para escenarios Base, Moderado y Severo</p>
         </div>
     </div>
 
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <button type="button" class="btn btn-sm btn-primary" onclick="recalcularEscenarios()" style="background-color: #0284c7; border-color: #0284c7; font-weight: 600; border-radius: 6px; padding: 7px 16px; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" class="btn btn-sm btn-primary" onclick="recalcularEscenarios()" style="background-color: #0071AD; border-color: #0071AD; font-weight: 600; border-radius: 6px; padding: 7px 16px; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fa fa-calculator"></i> Aplicar y Proyectar
         </button>
-        <button type="button" class="btn btn-sm" onclick="guardarParametrosEntidad()" style="background-color: #2b579a; border: 1px solid #1e3f70; color: #ffffff; font-weight: 600; border-radius: 6px; padding: 7px 16px; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" class="btn btn-sm" onclick="guardarParametrosEntidad()" style="background-color: #0071AD; border: 1px solid #003F6B; color: #ffffff; font-weight: 600; border-radius: 6px; padding: 7px 16px; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fa fa-save"></i> Guardar Parámetros
         </button>
         <button type="button" class="btn btn-sm btn-default" onclick="restablecerSupuestos()" style="border-color: #cbd5e1; font-weight: 600; border-radius: 6px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; color: #475569;">
@@ -39,15 +25,15 @@
 </div>
 
 <!-- Banner Dinámico de Alerta de Simulación What-If -->
-<div id="bannerSimulacionActiva" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2b579a; border-radius: 6px; padding: 10px 16px; margin-bottom: 16px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+<div id="bannerSimulacionActiva" style="display: none; background: #E6F1F8; border: 1px solid #B7D8DF; border-left: 4px solid #0071AD; border-radius: 6px; padding: 10px 16px; margin-bottom: 16px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
     <div style="display: flex; align-items: center; gap: 10px;">
-        <i class="fa fa-pencil-square-o" style="color: #2b579a; font-size: 18px;"></i>
+        <i class="fa fa-pencil-square-o" style="color: #0071AD; font-size: 18px;"></i>
         <div>
-            <strong style="color: #1e3a8a; font-size: 13px;">Parámetros base modificados</strong>
+            <strong style="color: #003F6B; font-size: 13px;">Parámetros base modificados</strong>
             <p style="margin: 0; font-size: 12px; color: #475569;">Ha editado supuestos del Escenario Base. Presione <strong>"Aplicar y Proyectar"</strong> para recalcular en tiempo real todos los modelos de liquidez.</p>
         </div>
     </div>
-    <button type="button" class="btn btn-xs btn-primary" onclick="recalcularEscenarios()" style="background-color: #2b579a; border-color: #1e3f70; font-weight: 700; padding: 5px 12px; border-radius: 4px;">
+    <button type="button" class="btn btn-xs btn-primary" onclick="recalcularEscenarios()" style="background-color: #0071AD; border-color: #003F6B; font-weight: 700; padding: 5px 12px; border-radius: 4px;">
         <i class="fa fa-calculator"></i> Aplicar y Proyectar Ahora
     </button>
 </div>
@@ -55,11 +41,11 @@
 <!-- Presets de Simulación Rápida y Acciones de Tabla -->
 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <span style="font-size: 12px; font-weight: 700; color: #1e3a8a; display: inline-flex; align-items: center; gap: 5px;">
+        <span style="font-size: 12px; font-weight: 700; color: #003F6B; display: inline-flex; align-items: center; gap: 5px;">
             <i class="fa fa-bolt" style="color: #ea580c;"></i> Presets de Simulación Rápida:
         </span>
-        <button type="button" class="btn btn-xs btn-default btn-preset-simulacion" id="btnPresetSugef" onclick="cargarPresetSupuestos('sugef')" style="font-weight: 600; border-radius: 5px; border-color: #cbd5e1; padding: 4px 10px; color: #1e3a8a;" title="Cargar calibración estándar regulatoria SUGEF">
-            <i class="fa fa-shield" style="color: #2b579a;"></i> Estándar SUGEF
+        <button type="button" class="btn btn-xs btn-default btn-preset-simulacion" id="btnPresetSugef" onclick="cargarPresetSupuestos('sugef')" style="font-weight: 600; border-radius: 5px; border-color: #cbd5e1; padding: 4px 10px; color: #003F6B;" title="Cargar calibración estándar regulatoria SUGEF">
+            <i class="fa fa-shield" style="color: #0071AD;"></i> Estándar SUGEF
         </button>
         <button type="button" class="btn btn-xs btn-default btn-preset-simulacion" id="btnPresetMod" onclick="cargarPresetSupuestos('moderado')" style="font-weight: 600; border-radius: 5px; border-color: #cbd5e1; padding: 4px 10px; color: #475569;" title="Simular escenario de estrés moderado en captaciones y créditos">
             <i class="fa fa-sliders" style="color: #64748b;"></i> Estrés Moderado
@@ -69,29 +55,29 @@
         </button>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
-        <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblSupuestos')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 4px 10px; color: #1e3a8a;" title="Copiar matriz de supuestos a Excel">
+        <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblSupuestos')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 4px 10px; color: #003F6B;" title="Copiar matriz de supuestos a Excel">
             <i class="fa fa-clipboard"></i> Copiar a Excel
         </button>
     </div>
 </div>
 
 <!-- Tabla 1: Variables del Modelo de Estrés (Requerimiento imagen 14 y Anexo Excel) -->
-<h5 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 6px;">
-    <i class="fa fa-sliders" style="color: #2b579a;"></i> Parámetros y Proyectores por Escenario
+<h5 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 6px;">
+    <i class="fa fa-sliders" style="color: #0071AD;"></i> Parámetros y Proyectores por Escenario
 </h5>
 <div class="table-responsive table-sticky-container" style="box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 24px;">
     <table id="tblSupuestos" class="table table-striped modern-data-table tabla-liquidez-azul" style="width: 100%; margin-bottom: 0; border-collapse: collapse;">
-        <thead style="background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important;">
-            <tr style="background-color: #2b579a !important; background: #2b579a !important;">
-                <th class="text-left col-sticky-first" style="width: 28%; text-align: left !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Variables del Modelo</th>
-                <th class="text-left" style="width: 24%; text-align: left !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none;">Tipo de Proyector</th>
-                <th class="text-right" style="width: 16%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">
-                    Escenario Base <span class="badge" style="background: #ffffff; color: #1e3a8a; font-size: 10px; font-weight: 700; padding: 2px 6px; margin-left: 3px;"><i class="fa fa-pencil"></i> Editable</span>
+        <thead style="background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important;">
+            <tr style="background-color: #0071AD !important; background: #0071AD !important;">
+                <th class="text-left col-sticky-first" style="width: 28%; text-align: left !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Variables del Modelo</th>
+                <th class="text-left" style="width: 24%; text-align: left !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none;">Tipo de Proyector</th>
+                <th class="text-right" style="width: 16%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">
+                    Escenario Base <span class="badge" style="background: #ffffff; color: #003F6B; font-size: 10px; font-weight: 700; padding: 2px 6px; margin-left: 3px;"><i class="fa fa-pencil"></i> Editable</span>
                 </th>
-                <th class="text-right" style="width: 16%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">
+                <th class="text-right" style="width: 16%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">
                     Escenario Moderado <span class="badge" style="background: rgba(255,255,255,0.25); color: #ffffff; font-size: 10px; font-weight: 600; padding: 2px 6px; margin-left: 3px;"><i class="fa fa-lock"></i> Proyectado</span>
                 </th>
-                <th class="text-right" style="width: 16%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">
+                <th class="text-right" style="width: 16%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">
                     Escenario Severo <span class="badge" style="background: rgba(255,255,255,0.25); color: #ffffff; font-size: 10px; font-weight: 600; padding: 2px 6px; margin-left: 3px;"><i class="fa fa-lock"></i> Estrés Máx.</span>
                 </th>
             </tr>
@@ -99,7 +85,7 @@
         <tbody>
             <!-- 1. Renovación CDP -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Renovación CDP's</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Renovación CDP's</td>
                 <td style="padding: 10px 14px; vertical-align: middle;">
                     <select id="selProyectorCDP" class="form-control input-sm">
                         <option value="Historico" selected>Histórico (Parámetro Coope)</option>
@@ -113,7 +99,7 @@
 
             <!-- 2. Salida Ahorros a la Vista (VaR) -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Salida depósitos vista (VaR Liquidez)</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Salida depósitos vista (VaR Liquidez)</td>
                 <td style="padding: 10px 14px; vertical-align: middle;">
                     <select id="selProyectorVaR" class="form-control input-sm">
                         <option value="VaR95" selected>VaR al 95% (100 datos cta 21103000)</option>
@@ -129,7 +115,7 @@
 
             <!-- 3. Crecimiento Cartera de Crédito -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Crecimiento en cartera de crédito anual</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Crecimiento en cartera de crédito anual</td>
                 <td style="padding: 10px 14px; vertical-align: middle;">
                     <select id="selProyectorCartera" class="form-control input-sm">
                         <option value="TasaCrecimiento" selected>Tasa de crecimiento (48m cta 130)</option>
@@ -145,7 +131,7 @@
 
             <!-- 4. Disminución en recaudo mensual -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Disminución en el recaudo mensual de cartera</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Disminución en el recaudo mensual de cartera</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">Dato Manual</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtRecaudo_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@((Model.Supuestos.DisminucionRecaudo_Base * 100m).ToString("N2"))" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtRecaudo_Mod" class="form-control input-sm text-right font-mono" value="@((Model.Supuestos.DisminucionRecaudo_Moderado * 100m).ToString("N2"))" /></td>
@@ -154,7 +140,7 @@
 
             <!-- 5. Haircut Inversiones Líquidas -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Haircut inversiones líquidas (FAL)</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Haircut inversiones líquidas (FAL)</td>
                 <td style="padding: 10px 14px; vertical-align: middle;">
                     <select id="selProyectorHaircut" class="form-control input-sm">
                         <option value="Porcentual" selected>Disminución % (20% mod, 50% sev)</option>
@@ -168,7 +154,7 @@
 
             <!-- 6. Salida Top 20 Depositantes -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Salida Top 20 depositantes</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Salida Top 20 depositantes</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">% Disminución fija</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtTop20_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@((Model.Supuestos.SalidaTop20_Base * 100m).ToString("N2"))" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtTop20_Mod" class="form-control input-sm text-right font-mono formato-monto" value="@((Model.Supuestos.SalidaTop20_Moderado * 100m).ToString("N2"))" readonly /></td>
@@ -177,7 +163,7 @@
 
             <!-- 7. Líneas de Financiamiento -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Disponibilidad de líneas de financiamiento mensual (¢)</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Disponibilidad de líneas de financiamiento mensual (¢)</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">Dato Manual</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtLineas_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@Model.Supuestos.DisponibilidadLineas_Base.ToString("N2")" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtLineas_Mod" class="form-control input-sm text-right font-mono formato-monto" value="@Model.Supuestos.DisponibilidadLineas_Moderado.ToString("N2")" /></td>
@@ -186,7 +172,7 @@
 
             <!-- 8. Pago de Principal de Obligaciones -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Pago principal de obligaciones por deuda mensual (¢)</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Pago principal de obligaciones por deuda mensual (¢)</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">Dato Manual</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtDeuda_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@Model.Supuestos.PagoObligaciones_Base.ToString("N2")" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtDeuda_Mod" class="form-control input-sm text-right font-mono formato-monto" value="@Model.Supuestos.PagoObligaciones_Moderado.ToString("N2")" /></td>
@@ -195,7 +181,7 @@
 
             <!-- 9. Cupones Mensuales -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Cupones mensuales (¢)</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Cupones mensuales (¢)</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">Dato Manual</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtCupones_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@Model.Supuestos.Cupones_Base.ToString("N2")" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtCupones_Mod" class="form-control input-sm text-right font-mono formato-monto" value="@Model.Supuestos.Cupones_Moderado.ToString("N2")" /></td>
@@ -204,7 +190,7 @@
 
             <!-- 10. Capital Social -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Capital social anual</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Capital social anual</td>
                 <td style="padding: 10px 14px; vertical-align: middle;">
                     <select id="selProyectorCapital" class="form-control input-sm">
                         <option value="TasaCrecimiento" selected>Tasa de crecimiento (48m cta 310)</option>
@@ -219,7 +205,7 @@
 
             <!-- 11. Otros Ingresos Mensual -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Otros ingresos mensual</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Otros ingresos mensual</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">Promedio 6 meses</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtOtrosIng_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@((Model.Supuestos.OtrosIngresos_Base * 100m).ToString("N2"))" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtOtrosIng_Mod" class="form-control input-sm text-right font-mono formato-monto" value="@((Model.Supuestos.OtrosIngresos_Moderado * 100m).ToString("N2"))" readonly /></td>
@@ -228,7 +214,7 @@
 
             <!-- 12. Egresos Financieros Mensual -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Egresos financieros mensual</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Egresos financieros mensual</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">Dato Manual</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtEgFin_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@((Model.Supuestos.EgresosFinancieros_Base * 100m).ToString("N2"))" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtEgFin_Mod" class="form-control input-sm text-right font-mono formato-monto" value="@((Model.Supuestos.EgresosFinancieros_Moderado * 100m).ToString("N2"))" /></td>
@@ -237,7 +223,7 @@
 
             <!-- 13. Gastos Administrativos Mensual -->
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px; vertical-align: middle;">Gastos administrativos mensual</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px; vertical-align: middle;">Gastos administrativos mensual</td>
                 <td style="padding: 10px 14px; vertical-align: middle;"><span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: normal; padding: 5px 10px;">Dato Manual</span></td>
                 <td style="background-color: #f8fafc; padding: 8px 14px;"><input type="text" id="txtAdm_Base" class="form-control input-sm text-right font-mono font-weight-bold input-base-editable formato-monto" value="@((Model.Supuestos.GastosAdministrativos_Base * 100m).ToString("N2"))" /></td>
                 <td style="background-color: #fffbeb; padding: 8px 14px;"><input type="text" id="txtAdm_Mod" class="form-control input-sm text-right font-mono formato-monto" value="@((Model.Supuestos.GastosAdministrativos_Moderado * 100m).ToString("N2"))" /></td>
@@ -249,50 +235,50 @@
 
 <!-- Tabla 2: Fondo de Activos Líquidos (FAL) con Ponderadores (Excel Hoja Supuestos filas 23-31) -->
 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-    <h5 style="margin: 0; font-size: 14px; font-weight: 700; color: #143750; display: flex; align-items: center; gap: 6px;">
-        <i class="fa fa-cubes" style="color: #2b579a;"></i> Composición del Fondo de Activos Líquidos (FAL) por Escenario
+    <h5 style="margin: 0; font-size: 14px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 6px;">
+        <i class="fa fa-cubes" style="color: #0071AD;"></i> Composición del Fondo de Activos Líquidos (FAL) por Escenario
     </h5>
-    <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblFALSupuestos')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 3px 8px; color: #1e3a8a;" title="Copiar desglose del FAL a Excel">
+    <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblFALSupuestos')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 3px 8px; color: #003F6B;" title="Copiar desglose del FAL a Excel">
         <i class="fa fa-clipboard"></i> Copiar a Excel
     </button>
 </div>
 <div class="table-responsive table-sticky-container" style="box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 20px;">
     <table id="tblFALSupuestos" class="table table-striped modern-data-table tabla-liquidez-azul" style="width: 100%; margin-bottom: 0; border-collapse: collapse;">
-        <thead style="background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important;">
-            <tr style="background-color: #2b579a !important; background: #2b579a !important;">
-                <th class="text-left col-sticky-first" style="width: 40%; text-align: left !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Componente del FAL</th>
-                <th class="text-center" style="width: 15%; text-align: center !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Ponderador</th>
-                <th class="text-right" style="width: 15%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Base</th>
-                <th class="text-right" style="width: 15%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Moderado</th>
-                <th class="text-right" style="width: 15%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Severo</th>
+        <thead style="background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important;">
+            <tr style="background-color: #0071AD !important; background: #0071AD !important;">
+                <th class="text-left col-sticky-first" style="width: 40%; text-align: left !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Componente del FAL</th>
+                <th class="text-center" style="width: 15%; text-align: center !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Ponderador</th>
+                <th class="text-right" style="width: 15%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Base</th>
+                <th class="text-right" style="width: 15%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Moderado</th>
+                <th class="text-right" style="width: 15%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Severo</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px;"><i class="fa fa-money" style="color: #2b579a; margin-right: 6px;"></i> Efectivo y disponibilidades</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px;"><i class="fa fa-money" style="color: #0071AD; margin-right: 6px;"></i> Efectivo y disponibilidades</td>
                 <td class="text-center font-mono">1.00</td>
                 <td class="text-right font-mono" id="tdFalEfBase">¢@Model.RazonCobertura.Disponibilidades110_Base.ToString("N2") MM</td>
                 <td class="text-right font-mono" id="tdFalEfMod">¢@Model.RazonCobertura.Disponibilidades110_Moderado.ToString("N2") MM</td>
                 <td class="text-right font-mono" id="tdFalEfSev">¢@Model.RazonCobertura.Disponibilidades110_Severo.ToString("N2") MM</td>
             </tr>
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px;"><i class="fa fa-university" style="color: #0284c7; margin-right: 6px;"></i> Depósitos vista en el BCCR</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px;"><i class="fa fa-university" style="color: #0071AD; margin-right: 6px;"></i> Depósitos vista en el BCCR</td>
                 <td class="text-center font-mono">1.00</td>
                 <td class="text-right font-mono" id="tdFalBccrBase">¢0,00 MM</td>
                 <td class="text-right font-mono" id="tdFalBccrMod">¢0,00 MM</td>
                 <td class="text-right font-mono" id="tdFalBccrSev">¢0,00 MM</td>
             </tr>
             <tr>
-                <td style="font-weight: 600; color: #1e3a8a; padding: 10px 16px;"><i class="fa fa-file-text-o" style="color: #475569; margin-right: 6px;"></i> Instrumentos de deuda Gobierno / BCCR</td>
+                <td style="font-weight: 600; color: #003F6B; padding: 10px 16px;"><i class="fa fa-file-text-o" style="color: #475569; margin-right: 6px;"></i> Instrumentos de deuda Gobierno / BCCR</td>
                 <td class="text-center font-mono">0.90</td>
                 <td class="text-right font-mono" id="tdFalInvBase">¢@Model.RazonCobertura.Inversiones120_Base.ToString("N2") MM</td>
                 <td class="text-right font-mono" id="tdFalInvMod">¢@Model.RazonCobertura.Inversiones120_Moderado.ToString("N2") MM</td>
                 <td class="text-right font-mono" id="tdFalInvSev">¢@Model.RazonCobertura.Inversiones120_Severo.ToString("N2") MM</td>
             </tr>
-            <tr style="background-color: #eff6ff; font-weight: 800; border-top: 2px solid #2b579a; border-bottom: 2px solid #2b579a;">
-                <td style="color: #1e40af; padding: 12px 16px;"><i class="fa fa-cubes" style="color: #0284c7; margin-right: 6px;"></i> Total de Activos Líquidos (FAL)</td>
+            <tr style="background-color: #E6F1F8; font-weight: 800; border-top: 2px solid #0071AD; border-bottom: 2px solid #0071AD;">
+                <td style="color: #003F6B; padding: 12px 16px;"><i class="fa fa-cubes" style="color: #0071AD; margin-right: 6px;"></i> Total de Activos Líquidos (FAL)</td>
                 <td class="text-center font-mono">-</td>
-                <td class="text-right font-mono" id="tdFalTotBase" style="font-size: 14px; color: #1e40af;">¢@Model.RazonCobertura.ActivosLiquidos_Base.ToString("N2") MM</td>
+                <td class="text-right font-mono" id="tdFalTotBase" style="font-size: 14px; color: #003F6B;">¢@Model.RazonCobertura.ActivosLiquidos_Base.ToString("N2") MM</td>
                 <td class="text-right font-mono" id="tdFalTotMod" style="font-size: 14px; color: #475569;">¢@Model.RazonCobertura.ActivosLiquidos_Moderado.ToString("N2") MM</td>
                 <td class="text-right font-mono" id="tdFalTotSev" style="font-size: 14px; color: #c2410c;">¢@Model.RazonCobertura.ActivosLiquidos_Severo.ToString("N2") MM</td>
             </tr>
@@ -514,14 +500,14 @@
                         $('#cellRCModVal').text(rcModStr);
                         $('#cellRCSeveroVal').text(rcSevStr);
 
-                        $('#cellRCBaseEstado').text(rc.RazonCobertura_Base >= 1.0 ? 'Conforme' : 'Déficit').css('color', rc.RazonCobertura_Base >= 1.0 ? '#1e40af' : '#ea580c');
+                        $('#cellRCBaseEstado').text(rc.RazonCobertura_Base >= 1.0 ? 'Conforme' : 'Déficit').css('color', rc.RazonCobertura_Base >= 1.0 ? '#003F6B' : '#ea580c');
                         $('#cellRCModEstado').text(rc.RazonCobertura_Moderado >= 1.0 ? 'Conforme' : 'Déficit').css('color', rc.RazonCobertura_Moderado >= 1.0 ? '#475569' : '#ea580c');
                         $('#cellRCSeveroEstado').text(rc.RazonCobertura_Severo >= 1.0 ? 'Conforme' : 'Déficit').css('color', rc.RazonCobertura_Severo >= 1.0 ? '#475569' : '#ea580c');
 
                         var chartRc = $('#chartRazonCoberturaComparativo').highcharts();
                         if (chartRc && chartRc.series && chartRc.series[0]) {
                             chartRc.series[0].setData([
-                                { y: rc.RazonCobertura_Base, color: '#2b579a' },
+                                { y: rc.RazonCobertura_Base, color: '#0071AD' },
                                 { y: rc.RazonCobertura_Moderado, color: '#64748b' },
                                 { y: rc.RazonCobertura_Severo, color: '#ea580c' }
                             ], true);
@@ -565,7 +551,7 @@
                         var chartIcl = $('#chartICLEstresadoComparativo').highcharts();
                         if (chartIcl && chartIcl.series && chartIcl.series[0]) {
                             chartIcl.series[0].setData([
-                                { y: icl.ICLBase, color: '#2b579a' },
+                                { y: icl.ICLBase, color: '#0071AD' },
                                 { y: icl.ICLModerado, color: '#64748b' },
                                 { y: icl.ICLSevero, color: '#ea580c' }
                             ], true);
@@ -814,7 +800,7 @@
         // 2. Estado visual activo en los botones de Preset
         $('.btn-preset-simulacion').css({ 'background-color': '#ffffff', 'border-color': '#cbd5e1', 'box-shadow': 'none' });
         if (presetTipo === 'sugef') {
-            $('#btnPresetSugef').css({ 'background-color': '#eff6ff', 'border-color': '#2b579a', 'color': '#1e3a8a', 'box-shadow': '0 0 0 1px #2b579a' });
+            $('#btnPresetSugef').css({ 'background-color': '#E6F1F8', 'border-color': '#0071AD', 'color': '#003F6B', 'box-shadow': '0 0 0 1px #0071AD' });
         } else if (presetTipo === 'moderado') {
             $('#btnPresetMod').css({ 'background-color': '#f8fafc', 'border-color': '#64748b', 'color': '#334155', 'box-shadow': '0 0 0 1px #64748b' });
         } else if (presetTipo === 'severo') {

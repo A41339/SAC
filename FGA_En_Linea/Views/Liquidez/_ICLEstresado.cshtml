@@ -7,11 +7,11 @@
         <img class="img-logo-entidad" width="30" height="30" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" style="border-radius: 6px; background: #ffffff; padding: 2px; border: 1px solid #e2e8f0; object-fit: contain;" />
         <div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 14px; font-weight: 700; color: #143750;">ICL Estresado (Índice de Cobertura de Liquidez)</span>
+                <span style="font-size: 14px; font-weight: 700; color: #003F6B;">ICL Estresado (Índice de Cobertura de Liquidez)</span>
                 <span class="badge" style="background: #f1f5f9; color: #475569; font-weight: 600; font-size: 11px; padding: 2px 7px;">@Model.NombreEntidad</span>
             </div>
             <div style="font-size: 11px; color: #64748b; margin-top: 1px;">
-                <i class="fa fa-info-circle" style="color: #0284c7; margin-right: 3px;"></i> Haircut sobre Fondo de Activos Líquidos y Salida de Top 20 Depositantes &bull; Meta &ge; 1.00x (100%)
+                <i class="fa fa-info-circle" style="color: #0071AD; margin-right: 3px;"></i> Haircut sobre Fondo de Activos Líquidos y Salida de Top 20 Depositantes &bull; Meta &ge; 1.00x (100%)
             </div>
         </div>
     </div>
@@ -19,12 +19,12 @@
     <!-- Lado Derecho: 4 Chips de Métricas Compactos en línea -->
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <!-- Base -->
-        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 4px 10px; display: flex; align-items: center; gap: 6px;" title="ICL Base - Meta > 1.00x">
+        <div style="background: #E6F1F8; border: 1px solid #B7D8DF; border-radius: 6px; padding: 4px 10px; display: flex; align-items: center; gap: 6px;" title="ICL Base - Meta > 1.00x">
             <div>
-                <div style="font-size: 9px; font-weight: 700; color: #1e3a8a; text-transform: uppercase;">ICL Base</div>
-                <div id="lblICLBase" class="font-mono" style="font-size: 15px; font-weight: 800; color: #1e40af; line-height: 1.1;">@(Model.ICLEstresado.ICLBase.ToString("N2")) veces</div>
+                <div style="font-size: 9px; font-weight: 700; color: #003F6B; text-transform: uppercase;">ICL Base</div>
+                <div id="lblICLBase" class="font-mono" style="font-size: 15px; font-weight: 800; color: #003F6B; line-height: 1.1;">@(Model.ICLEstresado.ICLBase.ToString("N2")) veces</div>
             </div>
-            <i class="fa fa-shield" style="color: #2b579a; font-size: 13px;"></i>
+            <i class="fa fa-shield" style="color: #0071AD; font-size: 13px;"></i>
         </div>
 
         <!-- Moderado -->
@@ -59,14 +59,21 @@
 <!-- Gráfico Comparativo de ICL bajo escenarios de estrés (Requerimiento imagen 17) -->
 <div class="row" style="margin-bottom: 20px;">
     <div class="col-md-12">
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 22px 24px 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 4px 6px 12px 6px; border-bottom: 1px solid #f1f5f9; min-height: 38px;">
-                <button type="button" class="btn-chart-expand" onclick="expandirGraficoModal('chartICLEstresadoComparativo', 'ICL bajo Escenarios de Estrés (Haircut FAL & Salida Top 20)')">
-                    <i class="fa fa-expand" style="color: #2b579a;"></i> Ampliar
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0;">
+                <div style="min-width: 0;">
+                    <h4 style="margin: 0; font-size: 14px; font-weight: 700; color: #003F6B; line-height: 1.3;">
+                        <i class="fa fa-bar-chart" style="color: #0071AD; margin-right: 6px;"></i>ICL bajo Escenarios de Estrés (Haircut FAL &amp; Salida Top 20)
+                    </h4>
+                    <p style="margin: 2px 0 0 0; font-size: 11.5px; color: #64748b; line-height: 1.3;">Mínimo regulatorio SUGEF sobre 100% (1.00x)</p>
+                </div>
+                <button type="button" class="btn-ampliar" onclick="expandirGraficoModal('chartICLEstresadoComparativo', 'ICL bajo Escenarios de Estrés (Haircut FAL & Salida Top 20)')">
+                    <i class="fa fa-expand"></i> Ampliar
                 </button>
-                <div style="width: 140px;"><!-- Espacio reservado para el botón Descargar de Highcharts --></div>
             </div>
-            <div id="chartICLEstresadoComparativo" style="height: 350px; width: 100%;"></div>
+            <div style="padding: 8px 6px 16px 10px;">
+                <div id="chartICLEstresadoComparativo" style="height: 350px; width: 100%;"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -75,11 +82,11 @@
 <div class="panel panel-default" style="border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 20px; overflow: hidden;">
     <div class="panel-heading" style="background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" data-toggle="collapse" data-target="#collapseTblICLEstres">
-            <i class="fa fa-table" style="color: #2b579a; font-size: 14px;"></i>
-            <span style="font-size: 13.5px; font-weight: 700; color: #143750;">Componentes del ICL Estresado (Millones de ¢)</span>
+            <i class="fa fa-table" style="color: #0071AD; font-size: 14px;"></i>
+            <span style="font-size: 13.5px; font-weight: 700; color: #003F6B;">Componentes del ICL Estresado (Millones de ¢)</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-            <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblICLEstresDetalle')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; color: #1e3a8a;" title="Copiar toda la tabla estructurada para pegar en Excel">
+            <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblICLEstresDetalle')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; color: #003F6B;" title="Copiar toda la tabla estructurada para pegar en Excel">
                 <i class="fa fa-clipboard"></i> Copiar a Excel
             </button>
             <button type="button" class="btn btn-xs btn-default" data-toggle="collapse" data-target="#collapseTblICLEstres" style="border-radius: 5px; font-weight: 600; font-size: 11.5px; color: #334155; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px;">
@@ -91,30 +98,30 @@
         <div class="panel-body" style="padding: 0;">
             <div class="table-responsive table-sticky-container" style="border: none; margin: 0;">
                 <table id="tblICLEstresDetalle" class="table table-striped modern-data-table tabla-liquidez-azul" style="width: 100%; margin-bottom: 0; border-collapse: collapse;">
-                    <thead style="background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important;">
-                        <tr style="background-color: #2b579a !important; background: #2b579a !important;">
-                            <th class="text-left col-sticky-first" style="width: 40%; text-align: left !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Componente del ICL</th>
-                            <th class="text-right" style="width: 20%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Base</th>
-                            <th class="text-right" style="width: 20%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Moderado</th>
-                            <th class="text-right" style="width: 20%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Severo</th>
+                    <thead style="background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important;">
+                        <tr style="background-color: #0071AD !important; background: #0071AD !important;">
+                            <th class="text-left col-sticky-first" style="width: 40%; text-align: left !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Componente del ICL</th>
+                            <th class="text-right" style="width: 20%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Base</th>
+                            <th class="text-right" style="width: 20%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Moderado</th>
+                            <th class="text-right" style="width: 20%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Severo</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td style="font-weight: 600; color: #1e3a8a; padding: 11px 16px;"><i class="fa fa-cubes" style="color: #2b579a; margin-right: 6px;"></i> Fondo de Activos Líquidos (FAL)</td>
+                            <td style="font-weight: 600; color: #003F6B; padding: 11px 16px;"><i class="fa fa-cubes" style="color: #0071AD; margin-right: 6px;"></i> Fondo de Activos Líquidos (FAL)</td>
                             <td class="text-right font-mono" id="tdIclFalBase" style="font-size: 13.5px;">¢@Model.ICLEstresado.FALBase.ToString("N2") MM</td>
                             <td class="text-right font-mono" id="tdIclFalMod" style="font-size: 13.5px;">¢@Model.ICLEstresado.FALModerado.ToString("N2") MM</td>
                             <td class="text-right font-mono" id="tdIclFalSev" style="font-size: 13.5px;">¢@Model.ICLEstresado.FALSevero.ToString("N2") MM</td>
                         </tr>
                         <tr>
-                            <td style="font-weight: 600; color: #1e3a8a; padding: 11px 16px;"><i class="fa fa-sign-out" style="color: #475569; margin-right: 6px;"></i> Salidas Netas a 30 días</td>
+                            <td style="font-weight: 600; color: #003F6B; padding: 11px 16px;"><i class="fa fa-sign-out" style="color: #475569; margin-right: 6px;"></i> Salidas Netas a 30 días</td>
                             <td class="text-right font-mono" id="tdIclSalidasBase" style="font-size: 13.5px;">¢@Model.ICLEstresado.SalidasBase.ToString("N2") MM</td>
                             <td class="text-right font-mono" id="tdIclSalidasMod" style="font-size: 13.5px;">¢@Model.ICLEstresado.SalidasModerado.ToString("N2") MM</td>
                             <td class="text-right font-mono" id="tdIclSalidasSev" style="font-size: 13.5px;">¢@Model.ICLEstresado.SalidasSevero.ToString("N2") MM</td>
                         </tr>
-                        <tr style="background-color: #eff6ff; font-weight: 800; border-top: 2px solid #2b579a; border-bottom: 2px solid #2b579a;">
-                            <td style="color: #1e40af; font-size: 14px; padding: 12px 16px;"><i class="fa fa-shield" style="color: #0284c7; margin-right: 6px;"></i> ICL Resultante (Estresado)</td>
-                            <td class="text-right font-mono" id="tdIclResBase" style="font-size: 16px; color: #1e40af;">@(Model.ICLEstresado.ICLBase.ToString("N2")) veces</td>
+                        <tr style="background-color: #E6F1F8; font-weight: 800; border-top: 2px solid #0071AD; border-bottom: 2px solid #0071AD;">
+                            <td style="color: #003F6B; font-size: 14px; padding: 12px 16px;"><i class="fa fa-shield" style="color: #0071AD; margin-right: 6px;"></i> ICL Resultante (Estresado)</td>
+                            <td class="text-right font-mono" id="tdIclResBase" style="font-size: 16px; color: #003F6B;">@(Model.ICLEstresado.ICLBase.ToString("N2")) veces</td>
                             <td class="text-right font-mono" id="tdIclResMod" style="font-size: 16px; color: #475569;">@(Model.ICLEstresado.ICLModerado.ToString("N2")) veces</td>
                             <td class="text-right font-mono" id="tdIclResSev" style="font-size: 16px; color: #c2410c;">@(Model.ICLEstresado.ICLSevero.ToString("N2")) veces</td>
                         </tr>

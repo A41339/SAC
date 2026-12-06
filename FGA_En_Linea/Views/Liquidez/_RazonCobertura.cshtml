@@ -6,11 +6,11 @@
         <img class="img-logo-entidad" width="30" height="30" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" style="border-radius: 6px; background: #ffffff; padding: 2px; border: 1px solid #e2e8f0; object-fit: contain;" />
         <div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 14px; font-weight: 700; color: #143750;">Razón de Cobertura de Liquidez (30 días)</span>
+                <span style="font-size: 14px; font-weight: 700; color: #003F6B;">Razón de Cobertura de Liquidez (30 días)</span>
                 <span class="badge" style="background: #f1f5f9; color: #475569; font-weight: 600; font-size: 11px; padding: 2px 7px;">@Model.NombreEntidad</span>
             </div>
             <div style="font-size: 11px; color: #64748b; margin-top: 1px;">
-                <i class="fa fa-info-circle" style="color: #0284c7; margin-right: 3px;"></i> (Activos Líquidos + Ingresos Contractuales) / (Egresos + Var. Proyectivas) &bull; Meta &ge; 1.00x
+                <i class="fa fa-info-circle" style="color: #0071AD; margin-right: 3px;"></i> (Activos Líquidos + Ingresos Contractuales) / (Egresos + Var. Proyectivas) &bull; Meta &ge; 1.00x
             </div>
         </div>
     </div>
@@ -18,12 +18,12 @@
     <!-- Lado Derecho: 3 Chips de Métricas Compactos en línea -->
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <!-- Contractual -->
-        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 4px 12px; display: flex; align-items: center; gap: 8px;" title="Escenario Contractual (30d) - Cobertura saludable > 1.00x">
+        <div style="background: #E6F1F8; border: 1px solid #B7D8DF; border-radius: 6px; padding: 4px 12px; display: flex; align-items: center; gap: 8px;" title="Escenario Contractual (30d) - Cobertura saludable > 1.00x">
             <div>
-                <div style="font-size: 9.5px; font-weight: 700; color: #1e3a8a; text-transform: uppercase;">Contractual (30d)</div>
-                <div id="lblRCBase" class="font-mono" style="font-size: 16px; font-weight: 800; color: #1e40af; line-height: 1.1;">@(Model.RazonCobertura.RazonCobertura_Base.ToString("N2"))x</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #003F6B; text-transform: uppercase;">Contractual (30d)</div>
+                <div id="lblRCBase" class="font-mono" style="font-size: 16px; font-weight: 800; color: #003F6B; line-height: 1.1;">@(Model.RazonCobertura.RazonCobertura_Base.ToString("N2"))x</div>
             </div>
-            <i class="fa fa-check-circle" style="color: #2b579a; font-size: 14px;"></i>
+            <i class="fa fa-check-circle" style="color: #0071AD; font-size: 14px;"></i>
         </div>
 
         <!-- Moderada -->
@@ -49,14 +49,21 @@
 <!-- Gráfico Comparativo de Razón de Cobertura -->
 <div class="row" style="margin-bottom: 20px;">
     <div class="col-md-12">
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 22px 24px 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 4px 6px 12px 6px; border-bottom: 1px solid #f1f5f9; min-height: 38px;">
-                <button type="button" class="btn-chart-expand" onclick="expandirGraficoModal('chartRazonCoberturaComparativo', 'Razón de Cobertura a 30 Días por Escenario')">
-                    <i class="fa fa-expand" style="color: #2b579a;"></i> Ampliar
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0;">
+                <div style="min-width: 0;">
+                    <h4 style="margin: 0; font-size: 14px; font-weight: 700; color: #003F6B; line-height: 1.3;">
+                        <i class="fa fa-bar-chart" style="color: #0071AD; margin-right: 6px;"></i>Razón de Cobertura a 30 Días por Escenario
+                    </h4>
+                    <p style="margin: 2px 0 0 0; font-size: 11.5px; color: #64748b; line-height: 1.3;">Meta directriz de suficiencia mayor a 1.00x</p>
+                </div>
+                <button type="button" class="btn-ampliar" onclick="expandirGraficoModal('chartRazonCoberturaComparativo', 'Razón de Cobertura a 30 Días por Escenario')">
+                    <i class="fa fa-expand"></i> Ampliar
                 </button>
-                <div style="width: 140px;"><!-- Espacio reservado para el botón Descargar de Highcharts --></div>
             </div>
-            <div id="chartRazonCoberturaComparativo" style="height: 350px; width: 100%;"></div>
+            <div style="padding: 8px 6px 16px 10px;">
+                <div id="chartRazonCoberturaComparativo" style="height: 350px; width: 100%;"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -65,11 +72,11 @@
 <div class="panel panel-default" style="border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-top: 14px; margin-bottom: 20px; overflow: hidden;">
     <div class="panel-heading" style="background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;">
         <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" data-toggle="collapse" data-target="#collapseTblRC">
-            <i class="fa fa-table" style="color: #2b579a; font-size: 14px;"></i>
-            <span style="font-size: 13.5px; font-weight: 700; color: #143750;">Desglose Detallado del Modelo de Cobertura a 30 Días (Millones de ¢)</span>
+            <i class="fa fa-table" style="color: #0071AD; font-size: 14px;"></i>
+            <span style="font-size: 13.5px; font-weight: 700; color: #003F6B;">Desglose Detallado del Modelo de Cobertura a 30 Días (Millones de ¢)</span>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-            <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblRazonCobertura')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; color: #1e3a8a;" title="Copiar toda la tabla estructurada para pegar en Excel">
+            <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblRazonCobertura')" style="border-radius: 5px; border-color: #cbd5e1; font-weight: 600; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; color: #003F6B;" title="Copiar toda la tabla estructurada para pegar en Excel">
                 <i class="fa fa-clipboard"></i> Copiar a Excel
             </button>
             <button type="button" class="btn btn-xs btn-default" data-toggle="collapse" data-target="#collapseTblRC" style="border-radius: 5px; font-weight: 600; font-size: 11.5px; color: #334155; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px;">
@@ -81,18 +88,18 @@
         <div class="panel-body" style="padding: 0;">
             <div class="table-responsive table-sticky-container" style="border: none; margin: 0;">
                 <table id="tblRazonCobertura" class="table table-striped modern-data-table tabla-liquidez-azul" style="width: 100%; margin-bottom: 0; border-collapse: collapse;">
-                    <thead style="background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important;">
-                        <tr style="background-color: #2b579a !important; background: #2b579a !important;">
-                            <th class="text-left col-sticky-first" style="width: 46%; text-align: left !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Componente del Flujo a 30 Días</th>
-                            <th class="text-right" style="width: 18%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Contractual</th>
-                            <th class="text-right" style="width: 18%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Simulación Moderada</th>
-                            <th class="text-right" style="width: 18%; text-align: right !important; background-color: #2b579a !important; background: #2b579a !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Simulación Severa</th>
+                    <thead style="background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important;">
+                        <tr style="background-color: #0071AD !important; background: #0071AD !important;">
+                            <th class="text-left col-sticky-first" style="width: 46%; text-align: left !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Componente del Flujo a 30 Días</th>
+                            <th class="text-right" style="width: 18%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Escenario Contractual</th>
+                            <th class="text-right" style="width: 18%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Simulación Moderada</th>
+                            <th class="text-right" style="width: 18%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Simulación Severa</th>
                         </tr>
                     </thead>
                     <tbody>
                         <!-- 1. ACTIVOS LIQUIDOS -->
                         <tr style="background-color: #f8fafc; font-weight: 700; border-top: 1px solid #cbd5e1;">
-                            <td style="color: #1e3a8a; padding: 10px 16px;"><i class="fa fa-cubes" style="color: #2b579a; margin-right: 6px;"></i> Activos Líquidos</td>
+                            <td style="color: #003F6B; padding: 10px 16px;"><i class="fa fa-cubes" style="color: #0071AD; margin-right: 6px;"></i> Activos Líquidos</td>
                             <td class="text-right" id="tdRCActivosLiquidosBase">¢@Model.RazonCobertura.ActivosLiquidos_Base.ToString("N2")</td>
                             <td class="text-right" id="tdRCActivosLiquidosMod">¢@Model.RazonCobertura.ActivosLiquidos_Moderado.ToString("N2")</td>
                             <td class="text-right" id="tdRCActivosLiquidosSev">¢@Model.RazonCobertura.ActivosLiquidos_Severo.ToString("N2")</td>
@@ -105,8 +112,8 @@
                         </tr>
 
                         <!-- 2. INGRESOS CONTRACTUALES -->
-                        <tr style="background-color: #eff6ff; font-weight: 700; border-top: 2px solid #e2e8f0;">
-                            <td style="color: #1e3a8a; padding: 10px 16px;"><i class="fa fa-arrow-down" style="color: #2b579a; margin-right: 6px;"></i> Ingresos Contractuales</td>
+                        <tr style="background-color: #E6F1F8; font-weight: 700; border-top: 2px solid #e2e8f0;">
+                            <td style="color: #003F6B; padding: 10px 16px;"><i class="fa fa-arrow-down" style="color: #0071AD; margin-right: 6px;"></i> Ingresos Contractuales</td>
                             <td class="text-right" id="tdRCIngresosBase">¢@Model.RazonCobertura.IngresosContractuales_Base.ToString("N2")</td>
                             <td class="text-right" id="tdRCIngresosMod">¢@Model.RazonCobertura.IngresosContractuales_Moderado.ToString("N2")</td>
                             <td class="text-right" id="tdRCIngresosSev">¢@Model.RazonCobertura.IngresosContractuales_Severo.ToString("N2")</td>
@@ -211,11 +218,11 @@
                         </tr>
 
                         <!-- 5. RESULTADO FINAL RAZON DE COBERTURA -->
-                        <tr style="background-color: #eff6ff; font-weight: 800; border-top: 2px solid #2b579a; border-bottom: 2px solid #2b579a;">
-                            <td style="color: #1e40af; font-size: 14px; padding: 12px 16px;">Razón de Cobertura (30 días)</td>
-                            <td class="text-right font-mono" style="font-size: 15px; color: #1e40af;">
+                        <tr style="background-color: #E6F1F8; font-weight: 800; border-top: 2px solid #0071AD; border-bottom: 2px solid #0071AD;">
+                            <td style="color: #003F6B; font-size: 14px; padding: 12px 16px;">Razón de Cobertura (30 días)</td>
+                            <td class="text-right font-mono" style="font-size: 15px; color: #003F6B;">
                                 <span id="cellRCBaseVal">@(Model.RazonCobertura.RazonCobertura_Base.ToString("N2"))x</span>
-                                <div id="cellRCBaseEstado" style="font-size: 10.5px; font-weight: 700; color: @(Model.RazonCobertura.RazonCobertura_Base >= 1.0m ? "#1e40af" : "#ea580c"); margin-top: 2px;">
+                                <div id="cellRCBaseEstado" style="font-size: 10.5px; font-weight: 700; color: @(Model.RazonCobertura.RazonCobertura_Base >= 1.0m ? "#003F6B" : "#ea580c"); margin-top: 2px;">
                                     @(Model.RazonCobertura.RazonCobertura_Base >= 1.0m ? "Conforme" : "Déficit")
                                 </div>
                             </td>
