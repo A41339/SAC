@@ -165,7 +165,7 @@
             url: '@Url.Action("Add", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'IdEntidad': entidad,
                 'Periodo': periodo,
@@ -174,7 +174,7 @@
             success: function (data) {
                 var resultado = data.resultado.exito;
                 if (resultado == true) {
-                     $('#tbHistory').DataTable().ajax.reload();
+                    $('#tbHistory').DataTable().ajax.reload();
                 }
             },
             error: function (result) {
@@ -188,7 +188,7 @@
             url: '@Url.Action("Remove", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'IdEntidad': entidad,
                 'Periodo': periodo,
@@ -197,7 +197,7 @@
             success: function (data) {
                 var resultado = data.resultado.exito;
                 if (resultado == true) {
-                     $('#tbHistory').DataTable().ajax.reload();
+                    $('#tbHistory').DataTable().ajax.reload();
                 }
             },
             error: function (result) {
@@ -215,19 +215,21 @@
             url: '@Url.Action("GraficaDetalle", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'Tipo': tipo
             },
             success: function (result) {
                 $('#grafica').html(result);
+                $('#graphModal').modal('show');
+            },
+            error: function () {
+                $("#modalError").modal('show');
             }
         });
-
-        $('#graphModal').modal('show');
     }
 
-      function borrarProy(tipo) {
+    function borrarProy(tipo) {
 
         var cuenta = $("#Cuentas").val();
         var periodo = $("#PeriodoC").val();
@@ -237,12 +239,12 @@
             url: '@Url.Action("BorrarProyeccion", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'Tipo': tipo,
                 'Cuenta': cuenta,
                 'Periodo': periodo,
-                'IdEntidad': idEntidad,
+                'IdEntidad': idEntidad
             },
             success: function (data) {
                 var resultado = data.resultado.exito;
@@ -250,7 +252,7 @@
                     $("#lbl_mensajeError").html(data.resultado.mensaje);
                     $("#modalError").modal('show');
                 }
-                else {           
+                else {
                     actualizarProyeccion();
                     $("#modalSuccess").modal('show');
                 }
@@ -273,7 +275,7 @@
             url: '@Url.Action("GuardarProyeccion", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'Tipo': tipo,
                 'PeriodosHist': periodosHist,
@@ -288,7 +290,7 @@
                     $("#lbl_mensajeError").html(data.resultado.mensaje);
                     $("#modalError").modal('show');
                 }
-                else {           
+                else {
                     actualizarProyeccion();
                     $("#modalSuccess").modal('show');
                 }
@@ -300,12 +302,12 @@
     }
 
     function actualizarProyeccion() {
-         $.ajax({
+        $.ajax({
             url: '@Url.Action("_VerProyeccion", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
-             success: function (result) {
+            async: true,
+            success: function (result) {
                 $('#tblProyeccion').html(result);
             }
         });

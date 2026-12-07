@@ -85,22 +85,26 @@
         event.preventDefault(event);
     });
 
+    var _industriaGraphXhr = null;
     function refreshGraph() {
-         $.ajax({
+        if (_industriaGraphXhr && _industriaGraphXhr.readyState !== 4) {
+            _industriaGraphXhr.abort();
+        }
+        _industriaGraphXhr = $.ajax({
             url: '@Url.Action("GraficaDetalle", "Industria")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'Sector': $('#IdSector').val(),
-                 'Grafico': $('#Grafico').val(),
-                 'PeriodoI': $('#PeriodoI').val()
+                'Grafico': $('#Grafico').val(),
+                'PeriodoI': $('#PeriodoI').val()
             },
-             success: function (result) {
-                 $('#grafica').html(result);
-                 $("#sector").text($("#Grafico :selected").text() + ': ' + $("#IdSector :selected").text());
+            success: function (result) {
+                $('#grafica').html(result);
+                $("#sector").text($("#Grafico :selected").text() + ': ' + $("#IdSector :selected").text());
             }
-         });
+        });
     }
 
     $(document).on('click', '#btn_buscar', function () {

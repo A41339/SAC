@@ -61,7 +61,8 @@ $(function () {
         }
     }
 
-    var calImgSrc = (window.siteRoot || '') + '/Content/images/calendar.png';
+    var resolvedSiteRoot = ((window.FFC_CONFIG && window.FFC_CONFIG.siteRoot) || window.siteRoot || '').replace(/\/+$/, '');
+    var calImgSrc = resolvedSiteRoot + '/Content/images/calendar.png';
     var mpAutoIdCounter = 0;
 
     window.initDateControls = function (container) {

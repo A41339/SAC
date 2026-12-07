@@ -587,3 +587,143 @@
             transform: translateY(10px) scale(0.96);
         }
     }
+
+/* ==========================================================================
+   INDICADOR GLOBAL DE NAVEGACIÓN (HUBS, TARJETAS, SIDEBAR Y BÚSQUEDA)
+   ========================================================================== */
+    body.fga-navigating {
+        cursor: progress !important;
+    }
+
+    #fgaNavProgressBar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0%;
+        height: 3.5px;
+        z-index: 999999;
+        background: linear-gradient(90deg, #0071AD 0%, #6DB5CB 45%, #FE7235 80%, #0071AD 100%);
+        background-size: 200% 100%;
+        box-shadow: 0 1px 8px rgba(0, 113, 173, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    #fgaNavProgressBar.is-active {
+        opacity: 1;
+        width: 82%;
+        animation: fgaNavBarShimmer 1.3s linear infinite;
+    }
+
+    @keyframes fgaNavBarShimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+
+    #fgaNavLoadingPill {
+        position: fixed;
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        z-index: 999998;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.97);
+        border: 1.5px solid #B7D8DF;
+        box-shadow: 0 10px 28px rgba(0, 63, 107, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+        color: #003F6B;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1px;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s ease;
+        max-width: calc(100vw - 32px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #fgaNavLoadingPill.is-active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    #fgaNavLoadingPill .fga-nav-spinner {
+        color: #0071AD;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    /* Estado visual instantáneo en tarjetas de Hub (Modulo/Index y Liquidez/Index) */
+    .hub-cards-grid.is-navigating .hub-card:not(.is-loading),
+    .is-navigating-grid .liquidez-hub-card:not(.is-loading) {
+        opacity: 0.58;
+        pointer-events: none;
+        filter: grayscale(15%);
+        transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .hub-card.is-loading,
+    .liquidez-hub-card.is-loading {
+        border-color: #0071AD !important;
+        box-shadow: 0 0 0 2px rgba(0, 113, 173, 0.22), 0 12px 26px rgba(0, 63, 107, 0.14) !important;
+        background: linear-gradient(180deg, #ffffff 0%, #f4f9fc 100%) !important;
+        transform: translateY(-2px) !important;
+        pointer-events: none;
+    }
+
+    .hub-card.is-loading .hub-card-action-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0 !important;
+        border-radius: 50%;
+        background: #E6F1F8 !important;
+        color: #0071AD !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transform: none !important;
+        font-size: 14px;
+    }
+
+    .hub-card.is-loading .hub-card-action-btn i {
+        color: #0071AD !important;
+    }
+
+    .hub-card.is-loading .hub-card-footer-extra {
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .hub-card-loading-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #E6F1F8;
+        color: #0071AD;
+        border: 1px solid #B7D8DF;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sidebar-menu a.is-nav-loading {
+        opacity: 0.92;
+        pointer-events: none;
+    }
+
+    .sidebar-menu a.is-nav-loading .fga-sidebar-nav-spin {
+        float: right;
+        margin-top: 3px;
+        color: #6DB5CB;
+        font-size: 12px;
+    }

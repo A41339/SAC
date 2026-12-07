@@ -156,13 +156,26 @@
     }
 
     function descargarTableroPDF() {
-        if (typeof pdfMake === 'undefined') {
-            alert('La librería de generación PDF aún no ha terminado de cargar. Intente nuevamente en unos segundos.');
-            return;
-        }
         var d = window.__tableroPdfData;
         if (!d) {
             alert('Espere a que el Tablero termine de cargar los datos antes de descargar.');
+            return;
+        }
+        if (typeof pdfMake === 'undefined' || !pdfMake.vfs) {
+            if (typeof window.ensurePdfMake === 'function') {
+                var $btnPre = $('#btnDescargarTablero');
+                var prevHtml = $btnPre.html();
+                $btnPre.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Preparando PDF...');
+                window.ensurePdfMake(function () {
+                    $btnPre.prop('disabled', false).html(prevHtml);
+                    descargarTableroPDF();
+                }, function () {
+                    $btnPre.prop('disabled', false).html(prevHtml);
+                    alert('No se pudo cargar la librería de generación PDF. Intente nuevamente.');
+                });
+                return;
+            }
+            alert('La librería de generación PDF aún no ha terminado de cargar. Intente nuevamente en unos segundos.');
             return;
         }
 

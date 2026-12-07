@@ -874,7 +874,13 @@
                 } else if (e.keyCode === 13) {
                     e.preventDefault();
                     var $sel = $items.filter('.selected');
-                    if ($sel.length > 0) window.location.href = $sel.attr('href');
+                    if ($sel.length > 0) {
+                        if (window.showNavigationLoading) {
+                            var selTitle = $.trim($sel.find('div').eq(1).find('div').first().text());
+                            window.showNavigationLoading(selTitle, $sel);
+                        }
+                        window.location.href = $sel.attr('href');
+                    }
                 } else if (e.keyCode === 27) {
                     $searchResults.hide();
                     $searchInput.blur();
@@ -988,5 +994,261 @@
         } else {
             window.actualizarCampanaAlertas = function () { };
         }
+
+        // ------------------------------------------------------------------
+        // 10. Indicador Global de Carga en Navegación (Hubs, Sidebar, Búsqueda)
+        // ------------------------------------------------------------------
+        (function () {
+            var navResetTimer = null;
+            var downloadPatterns = [
+                'export', 'excel', 'descargar', 'download', 'getbalance_sf',
+                'geter_sf', 'generararchivo', 'exportar', '.xlsx', '.xls', '.csv', '.pdf', '.zip'
+            ];
+
+            function ensureNavElements() {
+                var $bar = $('#fgaNavProgressBar');
+                if (!$bar.length) {
+                    $bar = $('<div id="fgaNavProgressBar" aria-hidden="true"></div>').appendTo('body');
+                }
+                var $pill = $('#fgaNavLoadingPill');
+                if (!$pill.length) {
+                    $pill = $(
+                        '<div id="fgaNavLoadingPill" role="status" aria-live="polite">' +
+                            '<i class="fa fa-circle-o-notch fa-spin fga-nav-spinner"></i>' +
+                            '<span class="fga-nav-pill-text">Cargando pantalla...</span>' +
+                        '</div>'
+                    ).appendTo('body');
+                }
+                return { $bar: $bar, $pill: $pill };
+            }
+
+            function resetNavigationLoading() {
+                clearTimeout(navResetTimer);
+                $('body').removeClass('fga-navigating');
+                $('#fgaNavProgressBar').removeClass('is-active').css('width', '0%');
+                $('#fgaNavLoadingPill').removeClass('is-active');
+
+                $('.hub-cards-grid').removeClass('is-navigating');
+                $('.is-navigating-grid').removeClass('is-navigating-grid');
+
+                $('.hub-card.is-loading').each(function () {
+                    var $c = $(this).removeClass('is-loading');
+                    var $actionBtn = $c.find('.hub-card-action-btn');
+                    if ($actionBtn.length && $actionBtn.data('orig-icon-html')) {
+                        $actionBtn.html($actionBtn.data('orig-icon-html'));
+                    }
+                    $c.find('.hub-card-loading-tag').remove();
+                });
+
+                $('.liquidez-hub-card.is-loading').each(function () {
+                    var $c = $(this).removeClass('is-loading');
+                    var $action = $c.find('.hub-action-btn');
+                    if ($action.length && $action.data('orig-action-html')) {
+                        $action.html($action.data('orig-action-html'));
+                    }
+                });
+
+                $('.sidebar-menu a.is-nav-loading').each(function () {
+                    $(this).removeClass('is-nav-loading').find('.fga-sidebar-nav-spin').remove();
+                });
+            }
+
+            function showNavigationLoading(label, $triggerEl) {
+                var els = ensureNavElements();
+                var text = label ? ('Cargando ' + label + '...') : 'Cargando pantalla...';
+                els.$pill.find('.fga-nav-pill-text').text(text);
+
+                $('body').addClass('fga-navigating');
+                // Forzar reflow para disparar transición fluida de la barra superior
+                if (els.$bar[0]) { void els.$bar[0].offsetWidth; }
+                els.$bar.addClass('is-active');
+                els.$pill.addClass('is-active');
+
+                if ($triggerEl && $triggerEl.length) {
+                    if ($triggerEl.hasClass('hub-card')) {
+                        $triggerEl.closest('.hub-cards-grid').addClass('is-navigating');
+                        $triggerEl.addClass('is-loading');
+                        var $actionBtn = $triggerEl.find('.hub-card-action-btn');
+                        if ($actionBtn.length) {
+                            if (!$actionBtn.data('orig-icon-html')) {
+                                $actionBtn.data('orig-icon-html', $actionBtn.html());
+                            }
+                            $actionBtn.html('<i class="fa fa-spinner fa-spin"></i>');
+                        }
+                        var $footer = $triggerEl.find('.hub-card-footer-extra');
+                        if ($footer.length && $footer.find('.hub-card-loading-tag').length === 0) {
+                            $footer.prepend('<span class="hub-card-loading-tag"><i class="fa fa-spinner fa-spin"></i> Cargando...</span>');
+                        }
+                    } else if ($triggerEl.hasClass('liquidez-hub-card')) {
+                        $triggerEl.closest('.row').addClass('is-navigating-grid');
+                        $triggerEl.addClass('is-loading');
+                        var $lAction = $triggerEl.find('.hub-action-btn');
+                        if ($lAction.length) {
+                            if (!$lAction.data('orig-action-html')) {
+                                $lAction.data('orig-action-html', $lAction.html());
+                            }
+                            $lAction.html('<i class="fa fa-spinner fa-spin"></i> Cargando...');
+                        }
+                    } else if ($triggerEl.closest('.sidebar-menu').length) {
+                        $triggerEl.addClass('is-nav-loading');
+                        if ($triggerEl.find('.fga-sidebar-nav-spin').length === 0) {
+                            $triggerEl.append('<i class="fa fa-spinner fa-spin fga-sidebar-nav-spin"></i>');
+                        }
+                    }
+                }
+
+                clearTimeout(navResetTimer);
+                navResetTimer = setTimeout(resetNavigationLoading, 18000);
+            }
+
+            window.showNavigationLoading = showNavigationLoading;
+            window.resetNavigationLoading = resetNavigationLoading;
+
+            function isNavigableLink($a, e) {
+                if (e.isDefaultPrevented()) return false;
+                if (e.which === 2 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return false;
+                if ($a.hasClass('no-nav-loading') || $a.hasClass('is-loading') || $a.hasClass('is-nav-loading')) return false;
+                if ($a.attr('download') !== undefined) return false;
+                if ($a.attr('data-toggle') || $a.attr('data-dismiss')) return false;
+
+                var target = ($a.attr('target') || '').toLowerCase();
+                if (target && target !== '_self') return false;
+
+                var href = $.trim($a.attr('href') || '');
+                if (!href || href === '#' || href.charAt(0) === '#' ||
+                    href.indexOf('javascript:') === 0 || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) {
+                    return false;
+                }
+
+                var lowHref = href.toLowerCase();
+                for (var i = 0; i < downloadPatterns.length; i++) {
+                    if (lowHref.indexOf(downloadPatterns[i]) !== -1) return false;
+                }
+
+                try {
+                    var url = new URL(href, window.location.href);
+                    if (url.origin !== window.location.origin) return false;
+                    if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) {
+                        return false;
+                    }
+                } catch (err) { }
+
+                return true;
+            }
+
+            function extractLinkLabel($a) {
+                var txt = '';
+                if ($a.hasClass('hub-card')) {
+                    txt = $.trim($a.find('.hub-card-title').first().text());
+                } else if ($a.hasClass('liquidez-hub-card')) {
+                    txt = $.trim($a.find('h3, h4').first().text());
+                } else if ($a.hasClass('search-result-item')) {
+                    txt = $.trim($a.find('div').eq(1).find('div').first().text());
+                } else if ($a.closest('.sidebar-menu').length) {
+                    txt = $.trim($a.find('span').first().text() || $a.text());
+                } else {
+                    txt = $.trim($a.text());
+                }
+                txt = txt.replace(/\s+/g, ' ');
+                if (txt.length > 42) txt = txt.substring(0, 42) + '...';
+                return txt;
+            }
+
+            $(document).on('click', 'a.hub-card, a.liquidez-hub-card, .sidebar-menu a, .breadcrumb a, a.header-back-link, a.search-result-item', function (e) {
+                var $a = $(this);
+                if ($a.hasClass('is-loading') || $a.hasClass('is-nav-loading')) {
+                    e.preventDefault();
+                    return false;
+                }
+                if (!isNavigableLink($a, e)) return;
+                var label = extractLinkLabel($a);
+                showNavigationLoading(label, $a);
+            });
+
+            // Limpiar estado al volver con el botón Atrás/Adelante del navegador (bfcache)
+            window.addEventListener('pageshow', function () {
+                resetNavigationLoading();
+            });
+
+            // Permitir cancelar visualmente con Escape si el usuario detuvo la carga
+            $(document).on('keydown', function (e) {
+                if (e.keyCode === 27 && $('body').hasClass('fga-navigating')) {
+                    resetNavigationLoading();
+                }
+            });
+        })();
     });
+
+    // ----------------------------------------------------------------------
+    // 11. Carga bajo demanda de pdfmake + vfs_fonts (-1.06 MB en carga inicial)
+    // ----------------------------------------------------------------------
+    (function () {
+        var _pdfMakeLoading = false;
+        var _pdfMakeQueue = [];
+
+        window.ensurePdfMake = function (onReady, onError) {
+            if (typeof window.pdfMake !== 'undefined' && window.pdfMake.vfs) {
+                if (typeof onReady === 'function') onReady();
+                return;
+            }
+            _pdfMakeQueue.push({ ok: onReady, err: onError });
+            if (_pdfMakeLoading) return;
+            _pdfMakeLoading = true;
+
+            var base = ((window.FFC_CONFIG && window.FFC_CONFIG.siteRoot) || window.siteRoot || '').replace(/\/+$/, '');
+            function loadScript(src, done, fail) {
+                var s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = done;
+                s.onerror = fail;
+                document.head.appendChild(s);
+            }
+            function finish(success) {
+                _pdfMakeLoading = false;
+                var q = _pdfMakeQueue.slice();
+                _pdfMakeQueue = [];
+                for (var i = 0; i < q.length; i++) {
+                    try {
+                        if (success && typeof q[i].ok === 'function') q[i].ok();
+                        else if (!success && typeof q[i].err === 'function') q[i].err();
+                    } catch (e) { }
+                }
+            }
+
+            loadScript(base + '/Content/DataTable/new/pdfmake.min.js', function () {
+                loadScript(base + '/Content/DataTable/new/vfs_fonts.js', function () {
+                    finish(typeof window.pdfMake !== 'undefined');
+                }, function () { finish(false); });
+            }, function () { finish(false); });
+        };
+
+        // Mantener visible el botón pdfHtml5 en DataTables y cargar pdfMake al primer clic
+        if (window.jQuery && $.fn && $.fn.dataTable && $.fn.dataTable.ext && $.fn.dataTable.ext.buttons && $.fn.dataTable.ext.buttons.pdfHtml5) {
+            var pdfBtnDef = $.fn.dataTable.ext.buttons.pdfHtml5;
+            var origPdfAction = pdfBtnDef.action;
+            pdfBtnDef.available = function () {
+                return typeof window.FileReader !== 'undefined';
+            };
+            pdfBtnDef.action = function (e, dt, node, config) {
+                var self = this;
+                var args = arguments;
+                if (typeof window.pdfMake !== 'undefined' && window.pdfMake.vfs) {
+                    return origPdfAction.apply(self, args);
+                }
+                var $node = $(node);
+                var origTxt = $node.html();
+                $node.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> PDF...');
+                window.ensurePdfMake(function () {
+                    $node.prop('disabled', false).html(origTxt);
+                    origPdfAction.apply(self, args);
+                }, function () {
+                    $node.prop('disabled', false).html(origTxt);
+                    if (window.mostrarToastError) {
+                        window.mostrarToastError('No se pudo cargar el m\u00f3dulo de exportaci\u00f3n PDF.');
+                    }
+                });
+            };
+        }
+    })();
 })();

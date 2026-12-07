@@ -325,6 +325,12 @@
 
             // Exportar Indicadores a Excel
             $('#btnExportarIndicadores').on('click', function () {
+                var $btn = $(this);
+                if ($btn.prop('disabled')) return;
+                if (!$btn.data('orig-html')) $btn.data('orig-html', $btn.html());
+                $btn.prop('disabled', true)
+                    .html('<i class="fa fa-spinner fa-spin" style="margin-right: 5px;"></i> Procesando...');
+
                 var ent = $('#ddlEntidad').val();
                 var p1 = $('#Periodo1').val();
                 var p2 = $('#Periodo2').val();
@@ -332,6 +338,12 @@
                     '?entidad=' + encodeURIComponent(ent) +
                     '&periodo1=' + encodeURIComponent(p1) +
                     '&periodo2=' + encodeURIComponent(p2);
+
+                clearTimeout($btn.data('restore-timer'));
+                $btn.data('restore-timer', setTimeout(function () {
+                    $btn.prop('disabled', false);
+                    if ($btn.data('orig-html')) $btn.html($btn.data('orig-html'));
+                }, 3500));
             });
 
             // Ver tabla modal
@@ -1085,7 +1097,7 @@
                             align: 'right',
                             verticalAlign: 'top',
                             y: -46,
-                            x: -8,
+                            x: 0,
                             text: 'Descargar \u25be',
                             theme: {
                                 fill: '#ffffff',

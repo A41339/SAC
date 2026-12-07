@@ -61,9 +61,22 @@
         return path;
     }
     function download() {
-        var path = getApplicationPath() + "Industria/GetER_SF/?periodoI=" + $('#Periodo1').val() + "&periodoF=" + $('#Periodo2').val();
+        var $btn = $('#download');
+        if ($btn.data('busy')) return;
+        $btn.data('busy', true);
+        if (!$btn.data('orig-html')) $btn.data('orig-html', $btn.html());
+        $btn.addClass('disabled').css('pointer-events', 'none')
+            .html('<i class="fa fa-spinner fa-spin" style="margin-right: 5px;"></i> Procesando...');
+
+        var path = getApplicationPath() + "Industria/GetER_SF/?periodoI=" + encodeURIComponent($('#Periodo1').val()) + "&periodoF=" + encodeURIComponent($('#Periodo2').val());
         window.location.href = path;
         loadPartialView();
+
+        clearTimeout($btn.data('restore-timer'));
+        $btn.data('restore-timer', setTimeout(function () {
+            $btn.data('busy', false).removeClass('disabled').css('pointer-events', '');
+            if ($btn.data('orig-html')) $btn.html($btn.data('orig-html'));
+        }, 3500));
     }
 
     function loadPartialView() {

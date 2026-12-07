@@ -72,15 +72,21 @@
 </div>
 
 <script type="text/javascript">    
+    var _irlValidarXhr = null;
+    var _irlConsultarXhr = null;
+
     function consultarIRL() {
         var entidad = $('#IdEntidad').val();
         var periodo = $('#Periodo').val();
 
-        $.ajax({
+        if (_irlValidarXhr && _irlValidarXhr.readyState !== 4) {
+            _irlValidarXhr.abort();
+        }
+        _irlValidarXhr = $.ajax({
             url: '@Url.Action("ValidarIRL", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'IdEntidad': entidad,
                 'Periodo': periodo
@@ -95,8 +101,10 @@
                     actualizarIRL();
                 }
             },
-            error: function (result) {
-                $("#modalError").modal('show');
+            error: function (jqXHR, textStatus) {
+                if (textStatus !== 'abort') {
+                    $("#modalError").modal('show');
+                }
             }
         });
     }
@@ -113,11 +121,14 @@
         var inv_sp_no_finan = $('#12202000').val();
         var inv_ots_entidades = $('#12203000').val();
 
-         $.ajax({
+        if (_irlConsultarXhr && _irlConsultarXhr.readyState !== 4) {
+            _irlConsultarXhr.abort();
+        }
+        _irlConsultarXhr = $.ajax({
             url: '@Url.Action("ConsultarIRL", "IRL")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'IdEntidad': entidad,
                 'Periodo': periodo,
@@ -132,7 +143,7 @@
             success: function (result) {
                 $('#tblIRLCuentas').html(result);
             }
-       });
+        });
     }
 
     $('#IdEntidad, #Periodo').on('change', function () {

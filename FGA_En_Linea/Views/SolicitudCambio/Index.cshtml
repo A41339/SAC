@@ -121,42 +121,53 @@
     });
 
     $(document).on('click', '.btn_aceptar', function () {
-
-        var $item = $(this).attr("data-id");
+        var $btn = $(this);
+        if ($btn.data('busy')) return;
+        $btn.data('busy', true);
+        var $item = $btn.attr("data-id");
         $.ajax({
-            async: false,
+            async: true,
+            cache: false,
             type: "GET",
-            dataType: "json",
-            contentType: "application/json",
             url: '@Url.Action("Aprobar", "SolicitudCambio")',
             data: {
                 'id': $item
+            },
+            success: function () {
+                refreshSol();
+            },
+            complete: function () {
+                $btn.data('busy', false);
             }
         });
-        refreshSol();
     });
 
-     $(document).on('click', '#add-btn', function () {
-
-         var motivo = $('#task_detail').val();
-         var fechaIni = $('#Periodo1').val();
-         var fechaFin = $('#Periodo2').val();
+    $(document).on('click', '#add-btn', function () {
+        var $btn = $(this);
+        if ($btn.prop('disabled')) return;
+        $btn.prop('disabled', true);
+        var motivo = $('#task_detail').val();
+        var fechaIni = $('#Periodo1').val();
+        var fechaFin = $('#Periodo2').val();
 
         $.ajax({
-            async: false,
+            async: true,
+            cache: false,
             type: "GET",
-            dataType: "json",
-            contentType: "application/json",
             url: '@Url.Action("AddTask", "SolicitudCambio")',
             data: {
                 'idSolicitud': currentSolicitud,
                 'detalle': motivo,
                 'fechaIni': fechaIni,
                 'fechaFin': fechaFin
+            },
+            success: function () {
+                refreshTask();
+            },
+            complete: function () {
+                $btn.prop('disabled', false);
             }
         });
-
-        refreshTask();
     });
 
     function refreshSol() {
@@ -198,36 +209,43 @@
 
     $(function() {
         $("#deleteConfirmModal").on('click', "#deleteConfirm", function () {
+            var $btn = $(this);
+            if ($btn.prop('disabled')) return;
+            $btn.prop('disabled', true);
             var motivo = $('#txt_motivoRechazo').val();
             $.ajax({
-                async: false,
+                async: true,
+                cache: false,
                 type: "GET",
-                dataType: "json",
-                contentType: "application/json",
                 url: '@Url.Action("Rechazar", "SolicitudCambio")',
                 data: {
                     'id': currentSolicitud,
-                    'motivo': motivo,
+                    'motivo': motivo
+                },
+                success: function () {
+                    $('#deleteConfirmModal').modal('hide');
+                    refreshSol();
+                },
+                complete: function () {
+                    $btn.prop('disabled', false);
                 }
-             });
-
-             $('#deleteConfirmModal').modal('hide');
-             refreshSol();
+            });
         });
-      });
+    });
 
     function deleteTask(id) {
         $.ajax({
-            async: false,
+            async: true,
+            cache: false,
             type: "GET",
-            dataType: "json",
-            contentType: "application/json",
             url: '@Url.Action("DeleteTask", "SolicitudCambio")',
             data: {
                 'idTarea': id
+            },
+            success: function () {
+                refreshTask();
             }
         });
-        refreshTask();
     }
 
     oTableCompany = $("#tbSol").dataTable({

@@ -14,7 +14,13 @@ namespace FGA
     public class MvcApplication : System.Web.HttpApplication
     {
         protected void Application_Start()
-        {                    
+        {
+            // Optimización TCP/HTTP saliente hacia DBService (WCF basicHttpBinding):
+            // evita esperas artificiales de Expect: 100-continue + Nagle (40–200 ms por llamada WCF)
+            System.Net.ServicePointManager.DefaultConnectionLimit = 200;
+            System.Net.ServicePointManager.Expect100Continue = false;
+            System.Net.ServicePointManager.UseNagleAlgorithm = false;
+
             GlobalConfiguration.Configure(WebApiConfig.Register);
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);

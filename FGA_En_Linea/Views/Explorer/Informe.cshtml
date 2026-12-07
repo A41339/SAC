@@ -721,7 +721,11 @@
         $('#confirmModal').modal('show');
     });
 
+    var _guardandoInforme = false;
     function GuardarInforme() {
+        if (_guardandoInforme) return;
+        _guardandoInforme = true;
+
         var destinatarios = $('#lbl_para').val();
         var texto = $('#compose-textarea-notif').val() || '';
         var idEntidad = $('#IdEntidad').val();
@@ -733,7 +737,7 @@
             url: '@Url.Action("GuardarInforme", "Explorer")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'idEntidad': idEntidad,
                 'idInforme': idInforme,
@@ -759,6 +763,9 @@
             error: function () {
                 $("#lbl_mensajeError").html('Error al procesar la carga del informe.');
                 $("#modalError").modal('show');
+            },
+            complete: function () {
+                _guardandoInforme = false;
             }
         });
     }
@@ -774,12 +781,16 @@
         $('#confirmModal').modal('hide');
     }
 
+    var _destXhr = null;
     function ActualizarDestinatarios() {
-        $.ajax({
+        if (_destXhr && _destXhr.readyState !== 4) {
+            _destXhr.abort();
+        }
+        _destXhr = $.ajax({
             url: '@Url.Action("GetFrom", "Explorer")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: { 'IdEntidad': $('#IdEntidad').val() },
             success: function (result) {
                 $("#divDest").html(result);
@@ -787,12 +798,16 @@
         });
     }
 
+    var _txtMailXhr = null;
     function ActualizarTexto() {
-        $.ajax({
+        if (_txtMailXhr && _txtMailXhr.readyState !== 4) {
+            _txtMailXhr.abort();
+        }
+        _txtMailXhr = $.ajax({
             url: '@Url.Action("GetTxtMail", "Explorer")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: { 'IdInforme': $('#TipoInforme').val() },
             success: function (result) {
                 $("#txt_mail").html(result);

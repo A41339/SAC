@@ -63,13 +63,17 @@
 
 <script type="text/javascript">
 
+    var _consolidadoXhr = null;
     function refreshPage() {
-        $.ajax({
+        if (_consolidadoXhr && _consolidadoXhr.readyState !== 4) {
+            _consolidadoXhr.abort();
+        }
+        _consolidadoXhr = $.ajax({
             url: '@Url.Action("LoadConsolidado", "InformeFinanciero")',
-                type: 'POST',
-                cache: false,
-                async: false,
-                data: {
+            type: 'POST',
+            cache: false,
+            async: true,
+            data: {
                 'Entidades': $('#IdEntidad').val(),
                 'Periodo1': $('#Periodo1').val(),
                 'Periodo2': $('#Periodo2').val(),

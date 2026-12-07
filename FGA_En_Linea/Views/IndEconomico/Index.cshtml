@@ -5,6 +5,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     var itemsList = new List<FGA.Models.BCCR_Indicadores>();
+    var historicoList = new List<FGA.Models.BCCR_Indicadores>();
     bool isPorcentaje = false;
     decimal? ultimoValor = null;
     string ultimaFecha = "";
@@ -13,9 +14,20 @@
 
     if (Model != null)
     {
+        historicoList = Model
+            .Where(item => item.Fecha.HasValue && item.Monto.HasValue)
+            .OrderByDescending(item => item.Fecha.Value)
+            .ToList();
+
+        var conTipo = historicoList.FirstOrDefault(x => x.TipoIndicador != null);
+        if (conTipo != null && conTipo.TipoIndicador.Ind_Porcentaje == "S")
+        {
+            isPorcentaje = true;
+        }
+
         var desde = DateTime.Now.AddYears(-3);
-        itemsList = Model
-            .Where(item => item.Fecha.HasValue && item.Monto.HasValue && item.Fecha.Value >= desde)
+        itemsList = historicoList
+            .Where(item => item.Fecha.Value >= desde)
             .OrderBy(item => item.Fecha.Value)
             .ToList();
 
@@ -26,10 +38,6 @@
             ultimaFecha = last.Fecha.Value.ToString("MMMM yyyy");
             maxValor = itemsList.Max(x => x.Monto);
             minValor = itemsList.Min(x => x.Monto);
-            if (last.TipoIndicador != null && last.TipoIndicador.Ind_Porcentaje == "S")
-            {
-                isPorcentaje = true;
-            }
         }
     }
 }
@@ -178,7 +186,15 @@
                                     <th style="padding: 10px 12px; font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; text-align: right;">Valor</th>
                                 </tr>
                             </thead>
-                            <tbody></tbody>
+                            <tbody>
+                                @foreach (var reg in historicoList)
+                                {
+                                    <tr>
+                                        <td>@reg.Fecha.Value.ToShortDateString()</td>
+                                        <td class="text-right font-weight-bold">@(FGA.Utility.Utilitarios.ConvertirAString(reg.Monto.Value) + (isPorcentaje ? "%" : ""))</td>
+                                    </tr>
+                                }
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -196,14 +212,12 @@
             $('#frmIndEconomico').submit();
         });
 
-        // Inicializacion de DataTable Hist&oacute;rico (col-md-4)
+        // Inicializacion de DataTable Hist&oacute;rico usando los datos ya cargados en Razor (evita 2ª consulta AJAX)
         if ($("#tbError").length) {
             $("#tbError").dataTable({
                 "bRetrieve": true,
-                "bProcessing": true,
                 "dom": '<"row"<"col-sm-6"l><"col-sm-6"f>>rt<"row"<"col-sm-6"i><"col-sm-6"p>>',
                 "bSort": false,
-                "sAjaxSource": "@Url.Content("~/IndEconomico/GetGrid")",
                 "columnDefs": [
                     { className: 'text-right font-weight-bold', targets: [1] }
                 ],

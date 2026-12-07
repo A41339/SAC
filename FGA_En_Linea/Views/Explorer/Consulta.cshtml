@@ -86,16 +86,16 @@
     });
 
     function deleteFile(idFile) {
-            $.ajax({
+        $.ajax({
             url: '@Url.Action("DeleteFile", "Explorer")',
             type: 'POST',
             cache: false,
-            async: false,
+            async: true,
             data: {
                 'Id': idFile
             },
-                success: function (result) {
-                    var table = $('#tbInforme').DataTable();
+            success: function (result) {
+                var table = $('#tbInforme').DataTable();
                 table.ajax.reload();
             }
         });

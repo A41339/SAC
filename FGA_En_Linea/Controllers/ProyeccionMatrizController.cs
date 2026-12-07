@@ -25,11 +25,13 @@ namespace FGA.Controllers
             Session["PeriodoCrecimiento"] = 36;
             Session["TipoTasa"] = 0;
 
-            var tak = sp.FGA_Generar_Proy_Matrices(4, 36, fechaEntidad.AddMonths(-13), fechaEntidad.AddMonths(-1), Session["IdEntidad"].ToString(), 0);
+            var tak = sp.FGA_Generar_Proy_Matrices(4, 36, fechaEntidad.AddMonths(-13), fechaEntidad.AddMonths(-1), Session["IdEntidad"].ToString(), 0)
+                      ?? new Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[0];
             Session["tak"] = tak;
             Modelo_PMatriz model = new Modelo_PMatriz();
-            if (tak.Count() > 0) { 
-                model.TasaCrecimiento = tak[0].TASA.Value;
+            if (tak.Length > 0)
+            {
+                model.TasaCrecimiento = tak[0].TASA ?? 0m;
             }
 
             model.AlertaProyeccion = 1;
@@ -39,27 +41,28 @@ namespace FGA.Controllers
 
         public void DistribucionMora(ref Modelo_PMatriz model, Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[] info)
         {
+            var datos = info ?? new Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[0];
             HighChart.ConfigChart(ref model.DistribucionMora, "DsitribucionMora", null);
-            string[] XAxis = new string[info.Count()];
-            object[] RAlDia = new object[info.Count()];
-            object[] R1_30 = new object[info.Count()];
-            object[] R31_60 = new object[info.Count()];
-            object[] R61_90 = new object[info.Count()];
-            object[] R91_180 = new object[info.Count()];
-            object[] Mas_180 = new object[info.Count()];
-            object[] CJ = new object[info.Count()];
+            string[] XAxis = new string[datos.Length];
+            object[] RAlDia = new object[datos.Length];
+            object[] R1_30 = new object[datos.Length];
+            object[] R31_60 = new object[datos.Length];
+            object[] R61_90 = new object[datos.Length];
+            object[] R91_180 = new object[datos.Length];
+            object[] Mas_180 = new object[datos.Length];
+            object[] CJ = new object[datos.Length];
             int i = 0;
 
-            foreach (var detalle in info)
+            foreach (var detalle in datos)
             {
-                XAxis[i] = detalle.PERIODO.Value.ToShortDateString();
-                RAlDia[i] = detalle.PALDIA;
-                R1_30[i] = detalle.PR1_30DIAS;
-                R31_60[i] = detalle.PR31_60DIAS;
-                R61_90[i] = detalle.PR61_90DIAS;
-                R91_180[i] = detalle.PR91_180DIAS;
-                Mas_180[i] = detalle.PMAS180;
-                CJ[i] = detalle.PCJ;
+                XAxis[i] = detalle.PERIODO.HasValue ? detalle.PERIODO.Value.ToShortDateString() : string.Empty;
+                RAlDia[i] = detalle.PALDIA ?? 0m;
+                R1_30[i] = detalle.PR1_30DIAS ?? 0m;
+                R31_60[i] = detalle.PR31_60DIAS ?? 0m;
+                R61_90[i] = detalle.PR61_90DIAS ?? 0m;
+                R91_180[i] = detalle.PR91_180DIAS ?? 0m;
+                Mas_180[i] = detalle.PMAS180 ?? 0m;
+                CJ[i] = detalle.PCJ ?? 0m;
                 i += 1;
             }
             model.DistribucionMora.SetXAxis(HighChart.GetXAxis(XAxis));
@@ -158,21 +161,24 @@ namespace FGA.Controllers
         public void MoraEstimada(ref Modelo_PMatriz model, Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[] info)
         {
             /*Concentración al día*/
-            object[] UnDia = new object[info.Count()];
-            object[] TreintaDias = new object[info.Count()];
-            string[] Periodos = new string[info.Count()];
+            var datos = info ?? new Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[0];
+            object[] UnDia = new object[datos.Length];
+            object[] TreintaDias = new object[datos.Length];
+            string[] Periodos = new string[datos.Length];
             int i = 0;
             decimal maxMora = 0;
 
-            foreach (var mora in info)
+            foreach (var mora in datos)
             {
-                Periodos[i] = mora.PERIODO.Value.ToShortDateString();
-                UnDia[i] = mora.CARTERA_VENC_1DIA.Value;
-                TreintaDias[i] = mora.CARTERA_VENC_30DIA.Value;
-                if (mora.CARTERA_VENC_1DIA > maxMora)
-                    maxMora = mora.CARTERA_VENC_1DIA.Value;
-                if (mora.CARTERA_VENC_30DIA > maxMora)
-                    maxMora = mora.CARTERA_VENC_30DIA.Value;
+                decimal v1 = mora.CARTERA_VENC_1DIA ?? 0m;
+                decimal v30 = mora.CARTERA_VENC_30DIA ?? 0m;
+                Periodos[i] = mora.PERIODO.HasValue ? mora.PERIODO.Value.ToShortDateString() : string.Empty;
+                UnDia[i] = v1;
+                TreintaDias[i] = v30;
+                if (v1 > maxMora)
+                    maxMora = v1;
+                if (v30 > maxMora)
+                    maxMora = v30;
                 i = i + 1;
             }
 
@@ -189,7 +195,7 @@ namespace FGA.Controllers
                     Text = " "
                 }
             });
-            model.MoraEstimada.SetYAxis(HighChart.GetYAxis(0, maxMora+1, "formatPercent"));
+            model.MoraEstimada.SetYAxis(HighChart.GetYAxis(0, maxMora + 1, "formatPercent"));
             model.MoraEstimada.SetPlotOptions(HighChart.getLabelPercent());
             model.MoraEstimada.SetSeries(new Series[]
             {
@@ -197,13 +203,13 @@ namespace FGA.Controllers
                     Type = ChartTypes.Column,
                     Name = "Cartera vencida a más de 1 día",
                     Data = new Data(UnDia),
-                    Color = ColorTranslator.FromHtml("#0B4E91")
+                    Color = ColorTranslator.FromHtml("#0071AD")
                 },
                 new Series{
                     Type = ChartTypes.Column,
                     Name = "Cartera vencida a más de 30 días",
                     Data = new Data(TreintaDias),
-                    Color = ColorTranslator.FromHtml("#ed7c2f")//7d7d7d
+                    Color = ColorTranslator.FromHtml("#FE7235")
                 }
             }
             );
@@ -229,13 +235,17 @@ namespace FGA.Controllers
             {
             }
 
-            var tasaC = cmb_tipoTasa == "0" ? 0 : (Tasa / int.Parse(cmb_tipoTasa));
-            var tak = sp.FGA_Generar_Proy_Matrices(PeriodoEstimar, PeriodoCrecimiento, PeriodoI, PeriodoF, Entidades, tasaC);
+            int divisorTasa = 0;
+            int.TryParse(cmb_tipoTasa, out divisorTasa);
+            var tasaC = (cmb_tipoTasa == "0" || divisorTasa <= 0) ? 0 : (Tasa / divisorTasa);
+            var tak = sp.FGA_Generar_Proy_Matrices(PeriodoEstimar, PeriodoCrecimiento, PeriodoI, PeriodoF, Entidades, tasaC)
+                      ?? new Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[0];
             Session["tak"] = tak;
             Modelo_PMatriz model = new Modelo_PMatriz();
-            if (tak.Count() > 0)
+            if (tak.Length > 0)
             {
-                model.TasaCrecimiento = cmb_tipoTasa == "0" ? tak[0].TASA.Value : (tak[0].TASA.Value * int.Parse(cmb_tipoTasa)); 
+                decimal tasaBase = tak[0].TASA ?? 0m;
+                model.TasaCrecimiento = (cmb_tipoTasa == "0" || divisorTasa <= 0) ? tasaBase : (tasaBase * divisorTasa);
                 model.AlertaProyeccion = 1;
             }
 
@@ -250,16 +260,19 @@ namespace FGA.Controllers
             try
             {
                 var tak = (Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[])Session["tak"];
+                if (tak == null)
+                    return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
 
                 var result = from c in tak
                              select new string[] {
-                               c.PERIODO.Value.ToShortDateString(),  Utility.Utilitarios.ConvertirAString(c.ALDIA.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.R1_30DIAS.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.R31_60DIAS.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.R61_90DIAS.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.R91_180DIAS.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.MAS180.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.CJ.Value)
+                               c.PERIODO.HasValue ? c.PERIODO.Value.ToShortDateString() : string.Empty,
+                                  Utility.Utilitarios.ConvertirAString(c.ALDIA ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.R1_30DIAS ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.R31_60DIAS ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.R61_90DIAS ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.R91_180DIAS ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.MAS180 ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.CJ ?? 0m)
                             };
 
                 return Json(new { aaData = result }, JsonRequestBehavior.AllowGet);
@@ -267,7 +280,7 @@ namespace FGA.Controllers
             catch (Exception)
             {
             }
-            return null;
+            return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
         }
 
         public ActionResult GetGridMora()
@@ -275,16 +288,19 @@ namespace FGA.Controllers
             try
             {
                 var tak = (Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[])Session["tak"];
+                if (tak == null)
+                    return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
 
                 var result = from c in tak
                              select new string[] {
-                               c.PERIODO.Value.ToShortDateString(),  Utility.Utilitarios.ConvertirAString(c.PALDIA.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.PR1_30DIAS.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.PR31_60DIAS.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.PR61_90DIAS.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.PR91_180DIAS.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.PMAS180.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.PCJ.Value) + "%"
+                               c.PERIODO.HasValue ? c.PERIODO.Value.ToShortDateString() : string.Empty,
+                                  Utility.Utilitarios.ConvertirAString(c.PALDIA ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.PR1_30DIAS ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.PR31_60DIAS ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.PR61_90DIAS ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.PR91_180DIAS ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.PMAS180 ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.PCJ ?? 0m) + "%"
                             };
 
                 return Json(new { aaData = result }, JsonRequestBehavior.AllowGet);
@@ -293,7 +309,7 @@ namespace FGA.Controllers
             {
             }
 
-            return null;
+            return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
         }
 
         public ActionResult GetGridDMora()
@@ -301,11 +317,14 @@ namespace FGA.Controllers
             try
             {
                 var tak = (Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[])Session["tak"];
+                if (tak == null)
+                    return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
 
                 var result = from c in tak
                              select new string[] {
-                               c.PERIODO.Value.ToShortDateString(),  Utility.Utilitarios.ConvertirAString(c.CARTERA_VENC_1DIA.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.CARTERA_VENC_30DIA.Value) + "%"
+                               c.PERIODO.HasValue ? c.PERIODO.Value.ToShortDateString() : string.Empty,
+                                  Utility.Utilitarios.ConvertirAString(c.CARTERA_VENC_1DIA ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.CARTERA_VENC_30DIA ?? 0m) + "%"
                             };
 
                 return Json(new { aaData = result }, JsonRequestBehavior.AllowGet);
@@ -314,7 +333,7 @@ namespace FGA.Controllers
             {
             }
 
-            return null;
+            return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
         }
 
         public ActionResult GetGridDetalle()
@@ -322,14 +341,17 @@ namespace FGA.Controllers
             try
             {
                 var tak = (Entities.Entities.Procedures.FGA_Generar_Proy_Matrices_Result[])Session["tak"];
+                if (tak == null)
+                    return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
 
                 var result = from c in tak
                              select new string[] {
-                               c.PERIODO.Value.ToShortDateString(),  Utility.Utilitarios.ConvertirAString(c.CARTERA_TOTAL.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.CARTERA_MORA.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.ESTIMACION_X_NIVEL_MORA.Value),
-                                  Utility.Utilitarios.ConvertirAString(c.PMORA_TOTAL.Value) + "%",
-                                  Utility.Utilitarios.ConvertirAString(c.ESTIMACION_X_MORA.Value)  + "%"
+                               c.PERIODO.HasValue ? c.PERIODO.Value.ToShortDateString() : string.Empty,
+                                  Utility.Utilitarios.ConvertirAString(c.CARTERA_TOTAL ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.CARTERA_MORA ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.ESTIMACION_X_NIVEL_MORA ?? 0m),
+                                  Utility.Utilitarios.ConvertirAString(c.PMORA_TOTAL ?? 0m) + "%",
+                                  Utility.Utilitarios.ConvertirAString(c.ESTIMACION_X_MORA ?? 0m) + "%"
                             };
 
                 return Json(new { aaData = result }, JsonRequestBehavior.AllowGet);
@@ -338,7 +360,7 @@ namespace FGA.Controllers
             {
             }
 
-            return null;
+            return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
         }
 
 
