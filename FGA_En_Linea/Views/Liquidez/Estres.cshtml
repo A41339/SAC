@@ -368,13 +368,27 @@
                         }
                     },
                     tooltip: {
+                        shared: false,
                         useHTML: true,
+                        outside: true,
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        shadow: false,
+                        padding: 0,
                         formatter: function () {
-                            var val = this.y;
-                            var estado = val >= 1.0 ? '<span style="color:#0071AD;font-weight:700;"><i class="fa fa-check-circle"></i> Cobertura Conforme (≥ 1.00x)</span>' : '<span style="color:#ea580c;font-weight:700;"><i class="fa fa-warning"></i> Presión de Liquidez (< 1.00x)</span>';
-                            return '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:4px;">' + this.x + '</div>' +
-                                   '<div style="margin:4px 0; font-size:13px;">Ratio: <strong style="font-family:monospace; font-size:14px;">' + val.toFixed(2) + 'x</strong></div>' +
-                                   '<div style="font-size:11px; margin-top:4px;">' + estado + '</div>';
+                            var pt = (this.points && this.points[0]) ? this.points[0] : this;
+                            var val = parseFloat(pt.y) || 0;
+                            var ok = val >= 1.0;
+                            var badgeBg = ok ? '#E6F1F8' : '#ffedd5';
+                            var badgeCol = ok ? '#003F6B' : '#c2410c';
+                            var estado = ok ? '<i class="fa fa-check-circle"></i> Cobertura Conforme (&ge; 1.00x)' : '<i class="fa fa-warning"></i> Presión de Liquidez (&lt; 1.00x)';
+                            return '<div class="fga-chart-tooltip" style="min-width: 240px; padding: 12px 15px;">' +
+                                   '<div class="tt-header">' + (pt.key || this.x) + '</div>' +
+                                   '<div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin:4px 0 8px 0; font-size:12.5px;">' +
+                                   '<span style="color:#475569; font-weight:600;">Ratio Cobertura:</span>' +
+                                   '<strong style="font-variant-numeric: tabular-nums; font-size:14px; color:#0f172a;">' + val.toFixed(2) + 'x</strong></div>' +
+                                   '<div style="font-size:11px; font-weight:700; padding:5px 8px; border-radius:6px; background:' + badgeBg + '; color:' + badgeCol + ';">' + estado + '</div>' +
+                                   '</div>';
                         }
                     },
                     series: [{
@@ -449,14 +463,28 @@
                         }
                     },
                     tooltip: {
+                        shared: false,
                         useHTML: true,
+                        outside: true,
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        shadow: false,
+                        padding: 0,
                         formatter: function () {
-                            var val = this.y;
+                            var pt = (this.points && this.points[0]) ? this.points[0] : this;
+                            var val = parseFloat(pt.y) || 0;
                             var pct = (val * 100).toFixed(0);
-                            var estado = val >= 1.0 ? '<span style="color:#0071AD;font-weight:700;"><i class="fa fa-check-circle"></i> Cumple Meta Regulatoria</span>' : '<span style="color:#ea580c;font-weight:700;"><i class="fa fa-exclamation-triangle"></i> Incumplimiento Normativo</span>';
-                            return '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:4px;">' + this.x + '</div>' +
-                                   '<div style="margin:4px 0; font-size:13px;">ICL: <strong style="font-family:monospace; font-size:14px;">' + val.toFixed(2) + 'x (' + pct + '%)</strong></div>' +
-                                   '<div style="font-size:11px; margin-top:4px;">' + estado + '</div>';
+                            var ok = val >= 1.0;
+                            var badgeBg = ok ? '#E6F1F8' : '#ffedd5';
+                            var badgeCol = ok ? '#003F6B' : '#c2410c';
+                            var estado = ok ? '<i class="fa fa-check-circle"></i> Cumple Meta Regulatoria' : '<i class="fa fa-exclamation-triangle"></i> Incumplimiento Normativo';
+                            return '<div class="fga-chart-tooltip" style="min-width: 245px; padding: 12px 15px;">' +
+                                   '<div class="tt-header">' + (pt.key || this.x) + '</div>' +
+                                   '<div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin:4px 0 8px 0; font-size:12.5px;">' +
+                                   '<span style="color:#475569; font-weight:600;">ICL Estresado:</span>' +
+                                   '<strong style="font-variant-numeric: tabular-nums; font-size:14px; color:#0f172a;">' + val.toFixed(2) + 'x (' + pct + '%)</strong></div>' +
+                                   '<div style="font-size:11px; font-weight:700; padding:5px 8px; border-radius:6px; background:' + badgeBg + '; color:' + badgeCol + ';">' + estado + '</div>' +
+                                   '</div>';
                         }
                     },
                     series: [{

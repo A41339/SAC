@@ -194,7 +194,7 @@
             var sVal = formatTooltipVal(pt);
 
             html += '<tr>';
-            html += '<td class="tt-bullet" style="color:' + sColor + '; padding: 4px 6px 4px 0; vertical-align: middle;">&#9679;</td>';
+            html += '<td class="tt-bullet" style="padding: 4px 8px 4px 0; vertical-align: middle;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:' + sColor + ';"></span></td>';
             html += '<td class="tt-name" style="padding: 4px 18px 4px 0; vertical-align: middle; white-space: nowrap;">' + sName + ':</td>';
             html += '<td class="tt-val" style="padding: 4px 0; vertical-align: middle; white-space: nowrap;">' + sVal + '</td>';
             html += '</tr>';
@@ -312,11 +312,11 @@
             formatter: function () {
                 return window.formatGlobalChartTooltip ? window.formatGlobalChartTooltip(this) : null;
             },
-            backgroundColor: '#ffffff',
-            borderColor: '#e2e8f0',
-            borderRadius: 8,
-            borderWidth: 1,
-            shadow: { color: 'rgba(15, 23, 42, 0.10)', offsetX: 0, offsetY: 4, opacity: 0.12, width: 10 },
+            backgroundColor: 'transparent',
+            borderColor: 'transparent',
+            borderRadius: 0,
+            borderWidth: 0,
+            shadow: false,
             padding: 0,
             style: { color: '#1e293b', fontSize: '12px', fontFamily: FONT_STACK }
         },
@@ -472,6 +472,23 @@
                             }
                         }
                     });
+                }
+                if (userOptions && userOptions.tooltip && typeof userOptions.tooltip.formatter === 'function' && !userOptions.tooltip._ffcWrapped) {
+                    var origFmt = userOptions.tooltip.formatter;
+                    userOptions.tooltip.useHTML = true;
+                    userOptions.tooltip.backgroundColor = 'transparent';
+                    userOptions.tooltip.borderColor = 'transparent';
+                    userOptions.tooltip.borderWidth = 0;
+                    userOptions.tooltip.shadow = false;
+                    userOptions.tooltip.padding = 0;
+                    userOptions.tooltip._ffcWrapped = true;
+                    userOptions.tooltip.formatter = function () {
+                        var html = origFmt.apply(this, arguments);
+                        if (typeof html === 'string' && html.indexOf('fga-chart-tooltip') === -1) {
+                            return '<div class="fga-chart-tooltip" style="min-width: 220px; padding: 12px 15px;">' + html + '</div>';
+                        }
+                        return html;
+                    };
                 }
             } catch (e) { }
             return proceed.call(this, userOptions, callback);

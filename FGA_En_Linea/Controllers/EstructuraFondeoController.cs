@@ -121,8 +121,8 @@ namespace FGA.Controllers
                 NombreEntidad = nomEnt,
                 Periodo1 = p1Date.ToString("MM/yyyy"),
                 Periodo2 = p2Date.ToString("MM/yyyy"),
-                Periodo1Header = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(p1Date.ToString("MMMM yyyy", new CultureInfo("es-ES"))),
-                Periodo2Header = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(p2Date.ToString("MMMM yyyy", new CultureInfo("es-ES"))),
+                Periodo1Header = Utilitarios.toUpperFirstLetter(p1Date.ToString("MMMM yyyy", new CultureInfo("es-ES"))),
+                Periodo2Header = Utilitarios.toUpperFirstLetter(p2Date.ToString("MMMM yyyy", new CultureInfo("es-ES"))),
                 PeriodoInicialGrafico = p1Date.ToString("MM/yyyy"),
                 PeriodoFinalGrafico = p2Date.ToString("MM/yyyy"),
                 TipoGraficoSeleccionado = 1,
@@ -169,8 +169,8 @@ namespace FGA.Controllers
                     success = true,
                     rutaLogo = rutaLogo,
                     nombreEntidad = nomEntidad,
-                    periodo1Header = p1.ToString("MMMM yyyy", new CultureInfo("es-ES")),
-                    periodo2Header = p2.ToString("MMMM yyyy", new CultureInfo("es-ES")),
+                    periodo1Header = Utilitarios.toUpperFirstLetter(p1.ToString("MMMM yyyy", new CultureInfo("es-ES"))),
+                    periodo2Header = Utilitarios.toUpperFirstLetter(p2.ToString("MMMM yyyy", new CultureInfo("es-ES"))),
                     indicadores = indicadores.Select(i => new
                     {
                         i.Orden,
@@ -788,7 +788,7 @@ namespace FGA.Controllers
             }
             if (meses.Count == 0) meses.Add(pFin);
 
-            model.Categorias = meses.Select(m => m.ToString("MMM-yy", new CultureInfo("es-ES"))).ToList();
+            model.Categorias = meses.Select(m => Utilitarios.toUpperFirstLetter(m.ToString("MMM-yy", new CultureInfo("es-ES")))).ToList();
 
             // Obtener los indicadores reales calculados en la tabla para garantizar consistencia exacta 1:1
             var indicadoresCalculados = ObtenerIndicadoresCalculados(entidad, pIni, pFin);
@@ -1089,7 +1089,7 @@ namespace FGA.Controllers
                 periodos.Add(pFinNorm);
             }
 
-            List<string> categorias = periodos.Select(p => p.ToString("MMM-yy", new CultureInfo("es-ES"))).ToList();
+            List<string> categorias = periodos.Select(p => Utilitarios.toUpperFirstLetter(p.ToString("MMM-yy", new CultureInfo("es-ES")))).ToList();
             data.Categorias = categorias;
 
             switch (tipoGrafico)
@@ -1335,7 +1335,7 @@ namespace FGA.Controllers
 
                     int mesesAMostrar = Math.Min(periodos.Count, 4);
                     var ultimosPeriodos = periodos.Skip(periodos.Count - mesesAMostrar).ToList();
-                    data.Categorias = ultimosPeriodos.Select(u => u.ToString("MMM-yy", new CultureInfo("es-ES"))).ToList();
+                    data.Categorias = ultimosPeriodos.Select(u => Utilitarios.toUpperFirstLetter(u.ToString("MMM-yy", new CultureInfo("es-ES")))).ToList();
 
                     var sVista   = new GraficoFondeoSerie { Name = "A la vista",             Type = "bar", Stack = "venc", Color = "#0071AD", TooltipSuffix = "%", EnableDataLabels = true, DataLabelFormat = "{point.y:.2f}%" };
                     var s1a90   = new GraficoFondeoSerie { Name = "De 1 a 90 días",          Type = "bar", Stack = "venc", Color = "#003F6B", TooltipSuffix = "%", EnableDataLabels = true, DataLabelFormat = "{point.y:.2f}%" };

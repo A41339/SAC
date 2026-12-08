@@ -329,19 +329,67 @@
             return chart.container ? (chart.container.parentNode || chart.container) : null;
         }
 
+        function computeModalChartHeight(modalDom, chartWrapElem) {
+            var $modal = $(modalDom);
+            var vh = window.innerHeight || $(window).height() || 768;
+            var $dialog = $modal.find('.modal-dialog').first();
+            var mTop = parseFloat($dialog.css('margin-top'));
+            var mBot = parseFloat($dialog.css('margin-bottom'));
+            var dialogMarginV = (isNaN(mTop) ? 8 : mTop) + (isNaN(mBot) ? 8 : mBot);
+            if (dialogMarginV < 16) dialogMarginV = 16;
+
+            var headerH = $modal.find('.modal-header:visible').first().outerHeight() || 56;
+            var footerH = $modal.find('.modal-footer:visible').first().outerHeight() || 46;
+
+            var extraBarH = 0;
+            $modal.find('.modal-content').first().children(':visible').not('.modal-header, .modal-body, .modal-footer, #grafica').each(function () {
+                extraBarH += $(this).outerHeight(true) || 0;
+            });
+
+            var $body = $modal.find('.modal-body').first();
+            var bodyPadV = 14;
+            var siblingsH = 0;
+            if ($body.length) {
+                var pTop = parseFloat($body.css('padding-top')) || 0;
+                var pBot = parseFloat($body.css('padding-bottom')) || 0;
+                bodyPadV = pTop + pBot;
+
+                var chartDirectChild = null;
+                if (chartWrapElem) {
+                    $body.children().each(function () {
+                        if (this === chartWrapElem || $.contains(this, chartWrapElem)) {
+                            chartDirectChild = this;
+                            return false;
+                        }
+                    });
+                }
+
+                $body.children(':visible').each(function () {
+                    var $ch = $(this);
+                    if (chartDirectChild && this === chartDirectChild) return;
+                    if ($ch.hasClass('highcharts-data-table')) return;
+                    siblingsH += $ch.outerHeight(true) || 0;
+                });
+            }
+
+            var avail = Math.floor(vh - dialogMarginV - headerH - extraBarH - footerH - bodyPadV - siblingsH - 12);
+            var isXlModal = $modal.hasClass('modal-xl') || $modal.find('.modal-xl').length > 0 || $modal.attr('id') === 'mPopUp';
+            var maxCap = isXlModal ? 600 : 500;
+            return Math.max(260, Math.min(maxCap, avail));
+        }
+        window.computeModalChartHeight = computeModalChartHeight;
+
         function resizeAllChartsInModal(modalDom) {
             if (!modalDom || typeof Highcharts === 'undefined' || !Highcharts.charts) return;
             var $modal = $(modalDom);
-            if (!$modal.length) return;
+            if (!$modal.length || !$modal.is(':visible')) return;
 
-            var $body = $modal.find('.modal-body');
-            var bodyWidth = $body.width();
+            var $body = $modal.find('.modal-body').first();
+            var bodyWidth = Math.floor($body.width() || 0);
             if (!bodyWidth || bodyWidth < 250) {
-                bodyWidth = ($modal.find('.modal-dialog').width() || $modal.width() || $(window).width()) - 40;
+                bodyWidth = Math.floor(($modal.find('.modal-dialog').width() || $modal.width() || $(window).width()) - 40);
             }
-            var targetWidth = Math.max(bodyWidth, 600);
-            var isXlModal = $modal.hasClass('modal-xl') || $modal.find('.modal-xl').length > 0 || $modal.attr('id') === 'mPopUp';
-            var targetHeight = isXlModal ? 600 : 500;
+            var targetWidth = Math.max(bodyWidth, 280);
 
             Highcharts.charts.forEach(function (c) {
                 if (!c) return;
@@ -349,12 +397,21 @@
                 if (!renderElem) return;
                 var isInModal = false;
                 try { isInModal = $.contains($modal[0], renderElem) || $(renderElem).closest($modal).length > 0; } catch (ex) { }
-                if (isInModal) {
+                if (isInModal && $(renderElem).is(':visible')) {
                     try {
-                        var customH = (c.options && c.options.chart && c.options.chart.height);
-                        var h = (customH && customH >= 480) ? customH : targetHeight;
-                        $(renderElem).css({ width: '100%', height: h + 'px', 'min-height': h + 'px', display: 'block' });
-                        var finalWidth = Math.max($(renderElem).width() || targetWidth, targetWidth);
+                        var h = computeModalChartHeight(modalDom, renderElem);
+                        var $directWrap = $body.children().filter(function () {
+                            return this === renderElem || $.contains(this, renderElem);
+                        });
+                        if ($directWrap.length) {
+                            $directWrap.css({ 'min-height': '0' });
+                        }
+                        $(renderElem).css({ width: '100%', height: h + 'px', 'min-height': '0', display: 'block' });
+                        if (c.container) {
+                            $(c.container).css({ width: '100%', height: h + 'px' });
+                        }
+                        var finalWidth = Math.floor($(renderElem).width() || targetWidth);
+                        if (!finalWidth || finalWidth < 250) finalWidth = targetWidth;
                         if (c.options && c.options.chart) {
                             c.options.chart.width = finalWidth;
                             c.options.chart.height = h;

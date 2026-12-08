@@ -199,11 +199,7 @@ namespace MailSend
                 Path.Combine(baseDir, "..", "Content", "images", "FFC_Logo_Blanco.png"),
                 Path.Combine(baseDir, "..", "FGA_En_Linea", "Content", "images", "FFC_Logo_Blanco.png"),
                 Path.Combine(baseDir, "..", "..", "FGA_En_Linea", "Content", "images", "FFC_Logo_Blanco.png"),
-                Path.Combine(baseDir, "bin", "Content", "images", "FFC_Logo_Blanco.png"),
-                @"C:\Users\jcastro\Desktop\Solution\FGA_En_Linea\Content\images\FFC_Logo_Blanco.png",
-                @"C:\FFC_Logo_Blanco.png",
-                @"C:\Logo.png",
-                @"C:\Logo.jpg"
+                Path.Combine(baseDir, "bin", "Content", "images", "FFC_Logo_Blanco.png")
             };
 
             foreach (string path in candidatePaths)

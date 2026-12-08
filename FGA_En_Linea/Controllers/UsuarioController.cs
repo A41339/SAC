@@ -377,10 +377,10 @@ namespace FGA.Controllers
                         Estimad@ Usuario,
                         <br/>
                         <br/>
-                        Bienvenid@ al Sistema de An�lisis Cooperativo SAC del Fondo de Fortalecimiento Cooperativo, nuestra entidad brinda soluciones financieras �giles a las cooperativas de ahorro y cr�dito que contribuyan a mantener la solidez y estabilidad de nuestras afiliadas.
+                        Bienvenid@ al Sistema de Análisis Cooperativo SAC del Fondo de Fortalecimiento Cooperativo, nuestra entidad brinda soluciones financieras ágiles a las cooperativas de ahorro y crédito que contribuyan a mantener la solidez y estabilidad de nuestras afiliadas.
                         <br/>
                         <br/>
-                        Para conocer m�s de nosotros le invitamos a visitar nuestro sitio web <a href='https://www.ffc.co.cr/'>ffc.co.cr</a>, llamar al 2257-1111 o puede contactar a las analistas de riesgo:
+                        Para conocer más de nosotros le invitamos a visitar nuestro sitio web <a href='https://www.ffc.co.cr/'>ffc.co.cr</a>, llamar al 2257-1111 o puede contactar a las analistas de riesgo:
                         <br/>
                         <br/>
                         Cinthya Salazar <a href='mailto:csalazar@ffc.co.cr'>csalazar@ffc.co.cr</a>
@@ -390,16 +390,16 @@ namespace FGA.Controllers
                         <br/>
                         <b>Nuevo Usuario:</b> " + usuario.Nombre +
                         "<br/>" +
-                        "<b>Identificaci�n:</b> " + usuario.Identificacion +
+                        "<b>Identificación:</b> " + usuario.Identificacion +
                         "<br/>" +
-                        "<b>Contrase�a Temporal:</b> " + enc.DecryptStr(usuario.Contrasena) + 
+                        "<b>Contraseña Temporal:</b> " + enc.DecryptStr(usuario.Contrasena) + 
                         "<br/>" +
-                        "La contrase�a deber� de digitarse en la herramienta, no permite la opci�n copiar - pegar";
+                        "La contraseña deberá de digitarse en la herramienta, no permite la opción copiar - pegar";
 
-                    MailSend.Email.EnviarCorreoImagenes("Notificaci�n de creaci�n de usuario", mensaje, usuario.Correo, ServidorCorreo, CuentaCorreo, CuentaCorreo, PasswordCorreo);
+                    MailSend.Email.EnviarCorreoImagenes("Notificación de creación de usuario", mensaje, usuario.Correo, ServidorCorreo, CuentaCorreo, CuentaCorreo, PasswordCorreo);
 
-                    MailSend.Email.EnviarCorreoImagenes("Creaci�n de usuario", "<br /><br /> Notificaci�n de creaci�n de usuario: <br /><br /> La entidad: " + Entidad.Nombre +
-                    " ha creado el usuario " + usuario.Nombre + " con identificaci�n: " + usuario.Identificacion + "<br /><br />", CorreoNotificacion, ServidorCorreo, CuentaCorreo, CuentaCorreo, PasswordCorreo);
+                    MailSend.Email.EnviarCorreoImagenes("Creación de usuario", "<br /><br /> Notificación de creación de usuario: <br /><br /> La entidad: " + Entidad.Nombre +
+                    " ha creado el usuario " + usuario.Nombre + " con identificación: " + usuario.Identificacion + "<br /><br />", CorreoNotificacion, ServidorCorreo, CuentaCorreo, CuentaCorreo, PasswordCorreo);
 
                     sb.Append("Sumitted");
                     return Content(sb.ToString());
@@ -498,7 +498,7 @@ namespace FGA.Controllers
             }
             catch (Exception)
             {
-                sb.Append("Error al realizar la modificaci�n");
+                sb.Append("Error al realizar la modificación");
             }
             return Content(sb.ToString());
         }
@@ -536,11 +536,11 @@ namespace FGA.Controllers
                     var validPassword = ObjUser.GetValue("validPassword").AttemptedValue;
 
                     if(validPassword == Utility.Utilitarios.No)
-                        ViewBag.Mensaje = "La contrase�a no cumple los requisitos";
+                        ViewBag.Mensaje = "La contraseña no cumple los requisitos";
 
                     var contrasenaNueva = ObjUser.GetValue("contrasenaNueva").AttemptedValue;
                     if (contrasenaNueva.Length < 8)
-                        ViewBag.Mensaje =  "La contrase�a debe tener m�nimo 8 caracteres";
+                        ViewBag.Mensaje =  "La contraseña debe tener mínimo 8 caracteres";
 
                     Encripcion.Encripcion enc = new Encripcion.Encripcion();
                     var contrasenaActual = enc.EncryptStr(ObjUser.GetValue("contrasenaActual").AttemptedValue);
@@ -548,10 +548,10 @@ namespace FGA.Controllers
                     var contrasenaConfirma = enc.EncryptStr(ObjUser.GetValue("contrasenaConfirma").AttemptedValue);
 
                     if(contrasenaActual != usuario.Contrasena)
-                        ViewBag.Mensaje = "La contrase�a actual no coincide con la registrada";
+                        ViewBag.Mensaje = "La contraseña actual no coincide con la registrada";
 
                     else if (contrasenaNueva != contrasenaConfirma)
-                        ViewBag.Mensaje = "La nueva contrase�a no coincide con la confirmaci�n";
+                        ViewBag.Mensaje = "La nueva contraseña no coincide con la confirmación";
 
                     if (string.IsNullOrEmpty(ViewBag.Mensaje))
                     {
@@ -610,7 +610,7 @@ namespace FGA.Controllers
             }
             catch (Exception)
             {
-                ViewBag.Mensaje = "Error al realizar la modificaci�n";
+                ViewBag.Mensaje = "Error al realizar la modificación";
             }
             return View(usuario);
         }
@@ -658,7 +658,7 @@ namespace FGA.Controllers
             }
             catch (Exception)
             {
-                sb.Append("Error al realizar la modificaci�n");
+                sb.Append("Error al realizar la modificación");
             }
             return Content(sb.ToString());
         }

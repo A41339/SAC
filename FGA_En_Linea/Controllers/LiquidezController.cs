@@ -210,7 +210,7 @@ namespace FGA.Controllers
 
                     DateTime fechaMes = p2.AddMonths(-m);
 
-                    categorias.Add(fechaMes.ToString("MMM yyyy", new CultureInfo("es-CR")));
+                    categorias.Add(Utilitarios.toUpperFirstLetter(fechaMes.ToString("MMM yyyy", new CultureInfo("es-CR"))));
 
 
 
@@ -1765,7 +1765,7 @@ namespace FGA.Controllers
                 for (int m = 11; m >= 0; m--)
                 {
                     DateTime fM = fecha.AddMonths(-m);
-                    icl.HistoricoMeses.Add(fM.ToString("MMM yy", new CultureInfo("es-CR")));
+                    icl.HistoricoMeses.Add(Utilitarios.toUpperFirstLetter(fM.ToString("MMM yy", new CultureInfo("es-CR"))));
                     try
                     {
                         var sM = ObtenerSaldosContables(entidad, fM);

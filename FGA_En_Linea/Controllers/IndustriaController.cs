@@ -124,9 +124,9 @@ namespace FGA.Controllers
                 #region Ingresos
                 List<Serie> listaAnalisis = new List<Serie>();
                 string[] XAxis = new string[3];
-                XAxis[0] = md.lIngresos[0].periodo.Value.ToString("MMMM yyyy");
-                XAxis[1] = md.lIngresos[1].periodo.Value.ToString("MMMM yyyy");
-                XAxis[2] = md.lIngresos[2].periodo.Value.ToString("MMMM yyyy");
+                XAxis[0] = Utility.Utilitarios.toUpperFirstLetter(md.lIngresos[0].periodo.Value.ToString("MMMM yyyy"));
+                XAxis[1] = Utility.Utilitarios.toUpperFirstLetter(md.lIngresos[1].periodo.Value.ToString("MMMM yyyy"));
+                XAxis[2] = Utility.Utilitarios.toUpperFirstLetter(md.lIngresos[2].periodo.Value.ToString("MMMM yyyy"));
                 int i = 0;
 
                 listaAnalisis.Add(new Serie(3, "Bancos comerciales del estado"));
@@ -621,7 +621,7 @@ namespace FGA.Controllers
             {
                 var tak = sp.FGA_Consultar_Ingreso_SF(Utility.Utilitarios.ConvertirAFecha(Session["Periodo1"].ToString()));
                 var result = from c in tak
-                             select new string[] {c.periodo.Value.ToString("MMMM yy"),
+                             select new string[] {Utility.Utilitarios.toUpperFirstLetter(c.periodo.Value.ToString("MMMM yy")),
                               Utility.Utilitarios.ConvertirAString(c.sector1.Value) + "%",
                               Utility.Utilitarios.ConvertirAString(c.sector2.Value) + "%",
                               Utility.Utilitarios.ConvertirAString(c.sector3.Value) + "%",
@@ -844,13 +844,13 @@ namespace FGA.Controllers
                 {
                         new Series{
                             Type = ChartTypes.Column,
-                            Name = PeriodoI.ToString("MMMMM yyyy"),
+                            Name = Utility.Utilitarios.toUpperFirstLetter(PeriodoI.ToString("MMMM yyyy")),
                             Data = new Data(PrimerPeriodo),
                             Color = ColorTranslator.FromHtml("#0B4E91")
                         },
                         new Series{
                             Type = ChartTypes.Column,
-                            Name = PeriodoI.AddMonths(-12).ToString("MMMMM yyyy"),
+                            Name = Utility.Utilitarios.toUpperFirstLetter(PeriodoI.AddMonths(-12).ToString("MMMM yyyy")),
                             Data = new Data(SegundoPeriodo),
                             Color = ColorTranslator.FromHtml("#ed7c2f")
                         }

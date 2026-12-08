@@ -2313,7 +2313,7 @@ namespace FGA.Controllers
                         for (DateTime periodo = periodoI; periodo <= periodoF; periodo = periodo.AddMonths(1))
                         {
                             worksheet.Column(col).Width = 25;
-                            worksheet.Cells[row, col].Value = periodo.ToString("MMMM yy");
+                            worksheet.Cells[row, col].Value = Utility.Utilitarios.toUpperFirstLetter(periodo.ToString("MMMM yy"));
                             worksheet.Cells[row, col].Style.Font.Bold = true; // Poner los encabezados en negrita
                             col++;
                         }

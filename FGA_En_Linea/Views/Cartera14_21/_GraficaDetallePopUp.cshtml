@@ -4,17 +4,19 @@
     if (typeof echarts === 'undefined') {
         var s1 = document.createElement('script');
         s1.src = '@Url.Content("~/Scripts/echarts.min.js")';
+        s1.onload = function () {
+            var s2 = document.createElement('script');
+            s2.src = '@Url.Content("~/Scripts/echarts-gl.min.js")';
+            document.head.appendChild(s2);
+        };
         document.head.appendChild(s1);
-        var s2 = document.createElement('script');
-        s2.src = '@Url.Content("~/Scripts/echarts-gl.min.js")';
-        document.head.appendChild(s2);
     }
 </script>
 
 <script type="text/javascript">
     if (typeof Highcharts !== 'undefined') {
         Highcharts.setOptions({
-            colors: ['#0071AD', '#0071AD', '#959595', '#ea580c', '#565656', '#6DB5CB', '#003F6B', '#f59e0b', '#0071AD', '#B7D8DF'],
+            colors: ['#0071AD', '#003F6B', '#6DB5CB', '#FE7235', '#959595', '#B7D8DF', '#0099D6', '#FFB347', '#565656', '#CFCFCF'],
             chart: {
                 options3d: {
                     enabled: false
@@ -138,7 +140,7 @@
 </div>
 
 <div class="modal fade" id="mPopUp" tabindex="-1" role="dialog" aria-labelledby="deleteLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" style="width: 98%; max-width: 1700px; margin: 10px auto;">
+    <div class="modal-dialog modal-xl" style="width: 98%; max-width: 1700px; margin: 8px auto;">
         <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); background: #ffffff;">
             <div class="modal-header" style="background: linear-gradient(135deg, #003F6B 0%, #0071AD 100%); color: #ffffff; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 10px; background: transparent;">
@@ -185,12 +187,12 @@
                 </div>
             </div>
 
-            <div class="modal-body" style="padding: 10px 18px 4px 18px; background: #ffffff;">
-                <div id="composicionModalKpiStrip" style="margin-bottom: 10px;"></div>
-                <div id="modalHighchartsContainer" style="width: 100%; min-height: 600px; box-sizing: border-box;">
+            <div class="modal-body" style="padding: 8px 18px 6px 18px; background: #ffffff;">
+                <div id="composicionModalKpiStrip" style="margin-bottom: 6px;"></div>
+                <div id="modalHighchartsContainer" style="width: 100%; box-sizing: border-box;">
                     @(Model.pDetalle)
                 </div>
-                <div id="echartsContainerModalCartera" style="display: none; width: 100%; height: 600px; position: relative; box-sizing: border-box; border-radius: 8px; overflow: hidden; background: #ffffff;"></div>
+                <div id="echartsContainerModalCartera" style="display: none; width: 100%; height: 440px; position: relative; box-sizing: border-box; border-radius: 8px; overflow: hidden; background: #ffffff;"></div>
             </div>
             <div class="modal-footer" style="padding: 8px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0; text-align: right;">
                 <button type="button" class="btn btn-default" data-dismiss="modal" style="border-radius: 6px; font-weight: 600; padding: 4px 14px; font-size: 12.5px;">Cerrar</button>
@@ -243,8 +245,8 @@
     window.echarts3DAlpha = 48;
     window.echarts3DBeta = 0;
     window.echarts3DDistance = 225;
-    window.coloresPlano2D = ['#0071AD', '#0071AD', '#959595', '#ea580c', '#565656', '#6DB5CB', '#003F6B', '#f59e0b', '#0071AD', '#B7D8DF'];
-    window.paletaInstitucionalFGA = ['#0071AD', '#0071AD', '#959595', '#ea580c', '#565656', '#6DB5CB', '#003F6B', '#f59e0b', '#0071AD', '#B7D8DF'];
+    window.coloresPlano2D = ['#0071AD', '#003F6B', '#6DB5CB', '#FE7235', '#959595', '#B7D8DF', '#0099D6', '#FFB347', '#565656', '#CFCFCF'];
+    window.paletaInstitucionalFGA = ['#0071AD', '#003F6B', '#6DB5CB', '#FE7235', '#959595', '#B7D8DF', '#0099D6', '#FFB347', '#565656', '#CFCFCF'];
 
     // Mapeo riguroso de colores institucionales FGA / FFC
     window.obtenerColorInstitucional = function (name, idx, sColor) {
@@ -1081,6 +1083,9 @@
             setTimeout(function () {
                 window.renderEChartsMatrix3D('echartsContainerCartera', chart);
                 if (isModal || $('#mPopUp').hasClass('in')) {
+                    if (typeof window.obtenerAltoModalGrafico === 'function') {
+                        $('#echartsContainerModalCartera').css({ 'height': window.obtenerAltoModalGrafico(true) + 'px', 'min-height': '0' });
+                    }
                     window.renderEChartsMatrix3D('echartsContainerModalCartera', chart);
                 }
             }, 80);
@@ -1088,8 +1093,12 @@
                 if (typeof echarts !== 'undefined') {
                     var c1 = echarts.getInstanceByDom(document.getElementById('echartsContainerCartera'));
                     if (c1) c1.resize();
-                    var c2 = echarts.getInstanceByDom(document.getElementById('echartsContainerModalCartera'));
-                    if (c2) c2.resize();
+                    if ($('#mPopUp').hasClass('in') && typeof window.ajustarTamanoModalGrafico === 'function') {
+                        window.ajustarTamanoModalGrafico();
+                    } else {
+                        var c2 = echarts.getInstanceByDom(document.getElementById('echartsContainerModalCartera'));
+                        if (c2) c2.resize();
+                    }
                 }
             }, 250);
 
@@ -1368,8 +1377,8 @@
 
         try {
             var targetContainer = isModal ? document.getElementById('modalHighchartsContainer') : document.getElementById('container');
-            var targetH = isModal ? 600 : 440;
-            var w = targetContainer ? $(targetContainer).width() : null;
+            var targetH = isModal ? window.obtenerAltoModalGrafico(false) : 440;
+            var w = targetContainer ? Math.floor($(targetContainer).width() || 0) : null;
             if (!w || w < 200) {
                 if (isModal) {
                     var mBody = $('#mPopUp .modal-body');
@@ -1385,6 +1394,10 @@
                     w = (mDialog.length && mDialog.width() > 200) ? Math.floor(mDialog.width()) - 20 : null;
                 }
             }
+            if (isModal && chart.renderTo) {
+                var rEl = (typeof chart.renderTo === 'string') ? document.getElementById(chart.renderTo.replace(/^#/, '')) : chart.renderTo;
+                if (rEl) $(rEl).css({ 'width': '100%', 'height': targetH + 'px', 'min-height': '0' });
+            }
             if (w && w > 200) {
                 chart.setSize(w, targetH, false);
             }
@@ -1395,22 +1408,68 @@
 
             setTimeout(function () {
                 try {
-                    var cElem = isModal ? document.getElementById('modalHighchartsContainer') : document.getElementById('container');
-                    var curW = cElem ? $(cElem).width() : 0;
-                    if (isModal && (!curW || curW < 300)) {
-                        var mb = $('#mPopUp .modal-body');
-                        if (mb.length && mb.width() > 300) curW = Math.floor(mb.width());
+                    if (isModal) {
+                        window.ajustarTamanoModalGrafico(chart);
+                        return;
                     }
+                    var cElem = document.getElementById('container');
+                    var curW = cElem ? Math.floor($(cElem).width() || 0) : 0;
                     if (curW && curW > 200) {
-                        chart.setSize(curW, targetH, false);
-                    }
-                    if (isModal && chart.container) {
-                        $(chart.container).css({ 'width': '100%', 'height': targetH + 'px' });
+                        chart.setSize(curW, 440, false);
                     }
                     chart.reflow();
                 } catch (ex) {}
             }, 80);
         } catch (e) {}
+    };
+
+    window.obtenerAltoModalGrafico = function (is3D) {
+        var modalDom = document.getElementById('mPopUp');
+        var targetWrap = is3D ? document.getElementById('echartsContainerModalCartera') : document.getElementById('modalHighchartsContainer');
+        if (modalDom && typeof window.computeModalChartHeight === 'function') {
+            return window.computeModalChartHeight(modalDom, targetWrap);
+        }
+        var vh = window.innerHeight || $(window).height() || 768;
+        var kpiH = $('#composicionModalKpiStrip').is(':visible') ? ($('#composicionModalKpiStrip').outerHeight(true) || 0) : 0;
+        var ctrl3dH = $('#histograma3DControllerModal').is(':visible') ? ($('#histograma3DControllerModal').outerHeight(true) || 0) : 0;
+        return Math.max(260, Math.min(600, Math.floor(vh - 160 - kpiH - ctrl3dH)));
+    };
+
+    window.ajustarTamanoModalGrafico = function (chartHint) {
+        var $modal = $('#mPopUp');
+        if (!$modal.length || (!$modal.hasClass('in') && !$modal.is(':visible'))) return;
+
+        if (window.tipoGraficoActual === 'matrix3d') {
+            var h3d = window.obtenerAltoModalGrafico(true);
+            $('#echartsContainerModalCartera').css({ 'height': h3d + 'px', 'min-height': '0' });
+            if (typeof echarts !== 'undefined') {
+                var dom3d = document.getElementById('echartsContainerModalCartera');
+                var c3d = dom3d ? echarts.getInstanceByDom(dom3d) : null;
+                if (c3d) c3d.resize();
+            }
+            return;
+        }
+
+        var mC = chartHint || window.obtenerGraficoActivo('modalHighchartsContainer');
+        if (!mC) return;
+
+        var h2d = window.obtenerAltoModalGrafico(false);
+        $('#modalHighchartsContainer').css({ 'min-height': '0' });
+        var mW = Math.floor($('#modalHighchartsContainer').width() || $('#mPopUp .modal-body').width() || 0);
+        if (mC.renderTo) {
+            var rEl = (typeof mC.renderTo === 'string') ? document.getElementById(mC.renderTo.replace(/^#/, '')) : mC.renderTo;
+            if (rEl) $(rEl).css({ 'width': '100%', 'height': h2d + 'px', 'min-height': '0' });
+        }
+        if (mW && mW > 200) {
+            if (mC.options && mC.options.chart) {
+                mC.options.chart.width = mW;
+                mC.options.chart.height = h2d;
+            }
+            mC.setSize(mW, h2d, false);
+        }
+        if (mC.container) {
+            $(mC.container).css({ 'width': '100%', 'height': h2d + 'px' });
+        }
     };
 
     window.cambiarTipoGrafico = function (tipo) {
@@ -1426,6 +1485,10 @@
         var mainChart = window.obtenerGraficoActivo('container');
         var modalChart = window.obtenerGraficoActivo('modalHighchartsContainer');
 
+        if ($('#mPopUp').hasClass('in') && typeof window.actualizarKpiModalComposicion === 'function') {
+            window.actualizarKpiModalComposicion();
+        }
+
         if (mainChart) {
             window.guardarConfiguracionOriginal(mainChart);
             window.aplicarTipoAGrafico(mainChart, tipo);
@@ -1440,23 +1503,9 @@
             $('#echartsContainerCartera, #echartsContainerModalCartera').hide();
             if ($('#mPopUp').hasClass('in')) {
                 setTimeout(function () {
-                    var mC = modalChart || window.obtenerGraficoActivo('modalHighchartsContainer');
-                    if (mC) {
-                        var mW = $('#modalHighchartsContainer').width() || ($('#mPopUp .modal-body').width() - 36);
-                        if (mW && mW > 200) {
-                            mC.setSize(mW, 600, false);
-                        }
-                        if (mC.container) {
-                            $(mC.container).css({ 'width': '100%', 'height': '600px' });
-                        }
-                        mC.reflow();
-                    }
+                    window.ajustarTamanoModalGrafico(modalChart);
                 }, 100);
             }
-        }
-
-        if ($('#mPopUp').hasClass('in') && typeof window.actualizarKpiModalComposicion === 'function') {
-            window.actualizarKpiModalComposicion();
         }
     };
 
@@ -1502,12 +1551,16 @@
             window.guardarConfiguracionOriginal(modalChart);
         }
 
+        // Renderizar KPIs primero para medir su alto real antes de dimensionar el gráfico
+        window.actualizarKpiModalComposicion();
+
         if (window.tipoGraficoActual === 'matrix3d') {
             $('#modalHighchartsContainer').hide();
             $('#echartsContainerModalCartera').show();
+            $('#echartsContainerModalCartera').css({ 'height': window.obtenerAltoModalGrafico(true) + 'px', 'min-height': '0' });
             setTimeout(function () {
+                $('#echartsContainerModalCartera').css({ 'height': window.obtenerAltoModalGrafico(true) + 'px', 'min-height': '0' });
                 window.renderEChartsMatrix3D('echartsContainerModalCartera', modalChart);
-                window.actualizarKpiModalComposicion();
             }, 80);
             return;
         }
@@ -1516,25 +1569,11 @@
             if (window.tipoGraficoActual && window.tipoGraficoActual !== 'column') {
                 window.aplicarTipoAGrafico(modalChart, window.tipoGraficoActual, true);
             }
-            var mW = $('#modalHighchartsContainer').width() || ($('#mPopUp .modal-body').width() - 36);
-            if (mW && mW > 200) {
-                modalChart.setSize(mW, 600, false);
-            }
-            if (modalChart.container) {
-                $(modalChart.container).css({ 'width': '100%', 'height': '600px' });
-            }
-            modalChart.reflow();
+            window.ajustarTamanoModalGrafico(modalChart);
         }
 
         setTimeout(function () {
-            if (modalChart) {
-                var curW = $('#modalHighchartsContainer').width() || ($('#mPopUp .modal-body').width() - 36);
-                if (curW && curW > 200) {
-                    modalChart.setSize(curW, 600, false);
-                }
-                modalChart.reflow();
-            }
-            window.actualizarKpiModalComposicion();
+            window.ajustarTamanoModalGrafico(modalChart);
         }, 120);
     });
 
@@ -1631,12 +1670,12 @@
                 var selectorHtml = '';
                 if (seriesList.length > 1) {
                     selectorHtml =
-                        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">' +
-                        '    <div style="font-size: 12.5px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 6px;">' +
+                        '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; flex-wrap: wrap; gap: 6px;">' +
+                        '    <div style="font-size: 12px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 6px;">' +
                         '        <i class="fa fa-sliders" style="color: #0071AD;"></i> Indicadores de la serie:' +
                         '    </div>' +
                         '    <div>' +
-                        '        <select id="composicionModalSeriesSelect" class="form-control" style="height: 28px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; color: #003F6B; background: #ffffff; min-width: 240px;">';
+                        '        <select id="composicionModalSeriesSelect" class="form-control" style="height: 26px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; color: #003F6B; background: #ffffff; min-width: 240px;">';
 
                     for (var idx = 0; idx < seriesList.length; idx++) {
                         var ser = seriesList[idx];
@@ -1651,7 +1690,7 @@
                 }
 
                 var stripHtml = selectorHtml +
-                    '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 14px;">' +
+                    '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 14px;">' +
                     '    <div>' +
                     '        <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; display: block; line-height: 1.2;">Período Inicial (' + p1Label + ')</span>' +
                     '        <span style="font-size: 14.5px; font-weight: 700; color: #003F6B;">' + formatNum(v1) + suf + '</span>' +
@@ -1754,8 +1793,9 @@
             if (window.tipoGraficoActual === 'matrix3d' && typeof echarts !== 'undefined') {
                 var c1 = echarts.getInstanceByDom(document.getElementById('echartsContainerCartera'));
                 if (c1) c1.resize();
-                var c2 = echarts.getInstanceByDom(document.getElementById('echartsContainerModalCartera'));
-                if (c2) c2.resize();
+            }
+            if ($('#mPopUp').hasClass('in') && typeof window.ajustarTamanoModalGrafico === 'function') {
+                window.ajustarTamanoModalGrafico();
             }
         });
     });

@@ -373,11 +373,11 @@ namespace FGA.Controllers
         {
             try
             {
-                // Obtener las fechas desde la sesi�n
+                // Obtener las fechas desde la sesión
                 var periodo1 = Utility.Utilitarios.ConvertirAFecha(Session["Periodo1"].ToString());
                 var periodo2 = Utility.Utilitarios.ConvertirAFecha(Session["Periodo2"].ToString());
 
-                // Si es as�, establecer los montos en 0 para todas las filas
+                // Si es así, establecer los montos en 0 para todas las filas
                 var resumen = Session["TipoReporte"].ToString();
                 var takCAMEL = sp.FGA_Consultar_CAMEL(Session["IdEntidad"].ToString(),
                     periodo1,
@@ -385,7 +385,7 @@ namespace FGA.Controllers
                     DateTime.Now,
                     resumen).Where(o => o.IDRPT_CAMEL == -11);
 
-                // Verificar si ambos a�os son mayores o iguales a 2025
+                // Verificar si ambos años son mayores o iguales a 2025
                 if (periodo1.Year >= 2025 && periodo2.Year >= 2025)
                 {
                 
@@ -731,7 +731,7 @@ namespace FGA.Controllers
                     PlotOptionsLine = HighChart.getLineDashPercent()
                 },
                 new Series{
-                    Name = "Organizaciones cooperativas de ahorro y cr�dito",
+                    Name = "Organizaciones cooperativas de ahorro y crédito",
                     Data = new Data(OrganizacionesCooperativas),
                     Color = HighChart.GetColor(3),
                     Type = ChartTypes.Line,

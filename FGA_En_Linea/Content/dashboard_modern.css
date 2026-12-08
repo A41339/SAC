@@ -8552,7 +8552,7 @@ li[role="separator"]:hover,
     }
 }
 
-/* Modal ampliado para gráficos con aprovechamiento horizontal completo */
+/* Modal ampliado para gráficos con aprovechamiento completo del viewport sin scroll */
 #mPopUp .modal-dialog {
     width: 98% !important;
     max-width: 1750px !important;
@@ -8567,10 +8567,38 @@ li[role="separator"]:hover,
     }
 }
 
-/* Scroll cómodo si la tabla de datos está desplegada */
-#graphModal .modal-body,
+#mPopUp .modal-content {
+    max-height: calc(100vh - 16px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+#mPopUp .modal-header,
+#mPopUp .modal-footer,
+#mPopUp #histograma3DControllerModal {
+    flex-shrink: 0 !important;
+}
+
+#mPopUp .modal-header {
+    padding: 8px 18px !important;
+}
+
+#mPopUp .modal-footer {
+    padding: 7px 18px !important;
+}
+
+/* Aprovecha todo el alto libre del modal; solo aparece scroll si se despliega "Ver datos" */
 #mPopUp .modal-body {
-    max-height: calc(88vh - 130px);
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 10px 18px 8px 18px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+#graphModal .modal-body {
+    max-height: calc(96vh - 130px);
     overflow-y: auto !important;
 }
 

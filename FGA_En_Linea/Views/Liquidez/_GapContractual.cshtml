@@ -74,21 +74,75 @@
 <!-- =====================================================================================
      3. GRÁFICO PRINCIPAL: ENTRADAS Y SALIDAS CONTRACTUALES POR BANDA (Requerimiento imagen 7)
      ===================================================================================== -->
+<style>
+    .gap-view-toggle {
+        display: inline-flex;
+        align-items: center;
+        background: #e2e8f0;
+        border-radius: 6px;
+        padding: 2px;
+        gap: 2px;
+    }
+    .gap-view-btn {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+    .gap-view-btn:hover {
+        color: #003F6B;
+    }
+    .gap-view-btn.active {
+        background: #0071AD;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 63, 107, 0.25);
+    }
+    .gap-longterm-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #E6F1F8;
+        border: 1px solid #B7D8DF;
+        color: #003F6B;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+        white-space: nowrap;
+    }
+    .gap-longterm-chip:hover {
+        background: #d4e8f5;
+    }
+</style>
+
 <div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 22px;">
-    <div class="box-header with-border" style="padding: 14px 20px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+    <div class="box-header with-border" style="padding: 12px 18px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
         <div>
             <h3 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 15px;">
                 <i class="fa fa-bar-chart" style="color: #0071AD; margin-right: 8px;"></i> Entradas y salidas contractuales por banda
             </h3>
             <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">Comparación de flujos contractuales. Datos en millones de colones.</p>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="chipGapMas360" class="gap-longterm-chip" onclick="cambiarVistaBandasGap('todas')" title="Clic para incluir la banda (+) 360 días en el gráfico" style="display: none;"></span>
+            <div class="gap-view-toggle" role="group" aria-label="Filtro de bandas">
+                <button type="button" id="btnGapCorto" class="gap-view-btn active" onclick="cambiarVistaBandasGap('corto')">Corto plazo (&le; 360 d)</button>
+                <button type="button" id="btnGapTodas" class="gap-view-btn" onclick="cambiarVistaBandasGap('todas')">Todas las bandas</button>
+            </div>
             <button type="button" class="btn-ampliar" onclick="expandirGraficoModal('chartGapContractualBarras', 'Entradas y salidas contractuales por banda');">
                 <i class="fa fa-expand"></i> Ampliar
             </button>
         </div>
     </div>
-    <div class="box-body" style="padding: 10px 6px 16px 10px;">
+    <div class="box-body" style="padding: 10px 10px 14px 10px;">
         <div id="chartGapContractualBarras" style="height: 380px; width: 100%;"></div>
     </div>
 </div>
@@ -100,13 +154,25 @@
     <!-- Gráfico Drilldown: Composición de entradas de efectivo (imagen 11) -->
     <div class="col-md-6 col-sm-12">
         <div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div class="box-header with-border" style="padding: 12px 18px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px;">
-                <h4 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 14px;">
-                    <i class="fa fa-arrow-down" style="color: #0071AD; margin-right: 6px;"></i> Composición de entradas de efectivo
-                </h4>
+            <div class="box-header with-border" style="padding: 10px 14px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px;">
+                <div style="min-width: 0; flex: 1 1 auto;">
+                    <h4 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 13.5px; display: block; margin: 0;">
+                        <i class="fa fa-arrow-down" style="color: #0071AD; margin-right: 6px;"></i> Composición de entradas de efectivo
+                    </h4>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Vencimiento de inversiones y recuperación de cartera</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                    <div class="gap-view-toggle" role="group" aria-label="Modo composición entradas">
+                        <button type="button" class="gap-view-btn btn-gap-comp-monto active" onclick="cambiarModoComposicionGap('monto')">&#8353; MM</button>
+                        <button type="button" class="gap-view-btn btn-gap-comp-pct" onclick="cambiarModoComposicionGap('porcentaje')">%</button>
+                    </div>
+                    <button type="button" class="btn-ampliar" onclick="expandirGraficoModal('chartComposicionEntradas', 'Composición de entradas de efectivo');" title="Ampliar gráfico">
+                        <i class="fa fa-expand"></i> Ampliar
+                    </button>
+                </div>
             </div>
-            <div class="box-body" style="padding: 16px;">
-                <div id="chartComposicionEntradas" style="height: 340px; width: 100%;"></div>
+            <div class="box-body" style="padding: 10px 14px 12px 14px;">
+                <div id="chartComposicionEntradas" style="height: 380px; width: 100%;"></div>
             </div>
         </div>
     </div>
@@ -114,13 +180,25 @@
     <!-- Gráfico Drilldown: Composición de las salidas contractuales (imagen 12) -->
     <div class="col-md-6 col-sm-12">
         <div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div class="box-header with-border" style="padding: 12px 18px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px;">
-                <h4 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 14px;">
-                    <i class="fa fa-arrow-up" style="color: #ea580c; margin-right: 6px;"></i> Composición de las salidas contractuales
-                </h4>
+            <div class="box-header with-border" style="padding: 10px 14px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px;">
+                <div style="min-width: 0; flex: 1 1 auto;">
+                    <h4 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 13.5px; display: block; margin: 0;">
+                        <i class="fa fa-arrow-up" style="color: #ea580c; margin-right: 6px;"></i> Composición de las salidas contractuales
+                    </h4>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Otras cuentas por pagar, obligaciones y CDPs</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                    <div class="gap-view-toggle" role="group" aria-label="Modo composición salidas">
+                        <button type="button" class="gap-view-btn btn-gap-comp-monto active" onclick="cambiarModoComposicionGap('monto')">&#8353; MM</button>
+                        <button type="button" class="gap-view-btn btn-gap-comp-pct" onclick="cambiarModoComposicionGap('porcentaje')">%</button>
+                    </div>
+                    <button type="button" class="btn-ampliar" onclick="expandirGraficoModal('chartComposicionSalidas', 'Composición de las salidas contractuales');" title="Ampliar gráfico">
+                        <i class="fa fa-expand"></i> Ampliar
+                    </button>
+                </div>
             </div>
-            <div class="box-body" style="padding: 16px;">
-                <div id="chartComposicionSalidas" style="height: 340px; width: 100%;"></div>
+            <div class="box-body" style="padding: 10px 14px 12px 14px;">
+                <div id="chartComposicionSalidas" style="height: 380px; width: 100%;"></div>
             </div>
         </div>
     </div>

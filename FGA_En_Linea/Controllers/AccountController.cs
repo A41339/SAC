@@ -110,13 +110,9 @@ namespace FGA.Controllers
             string encryptedPass = enc.EncryptStr(contrasena);
             var login = db.GetByCredentials(identificacion, encryptedPass);
 
-            if (login == null)
+            if (login == null && !string.IsNullOrEmpty(identificacion))
             {
                 var candidate = db.GetByEmail(identificacion);
-                if (candidate == null && identificacion.Equals("jcastro", StringComparison.OrdinalIgnoreCase))
-                {
-                    candidate = db.GetByEmail("jorgeluiscastro@gmail.com");
-                }
                 if (candidate != null && candidate.Contrasena == encryptedPass && candidate.Id.HasValue)
                 {
                     login = db.Get(candidate.Id.Value.ToString());
@@ -237,18 +233,18 @@ namespace FGA.Controllers
         //{
         //    Resultado ObjResultado = new Resultado();
         //    ObjResultado.exito = false;
-        //    ObjResultado.mensaje = "Debe dar click a la opci�n \"Ingresar\"";
+        //    ObjResultado.mensaje = "Debe dar click a la opción \"Ingresar\"";
 
         //    if (!string.IsNullOrEmpty(otp))
         //    {
         //        var login = db.GetByIden(identificacion);
 
         //        if (login == null || login.Estado_Usuario.Id != Utility.Utilitarios.estadoActivo)
-        //            ObjResultado.mensaje = "Usuario inv�lido";
+        //            ObjResultado.mensaje = "Usuario inválido";
         //        else
         //        {
         //            if (login.OTP != Env.Encrypt(otp) && login.Entidad_Usuario_Id != "99")
-        //                ObjResultado.mensaje = "OTP inv�lido";
+        //                ObjResultado.mensaje = "OTP inválido";
         //            else
         //            {
         //                var claims = new List<Claim>

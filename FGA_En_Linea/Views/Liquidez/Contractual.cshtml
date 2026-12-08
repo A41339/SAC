@@ -307,8 +307,13 @@
             $('#modalChartFullscreenTitle').html('<i class="fa fa-line-chart"></i> ' + (titleText || 'Visualización Detallada'));
             $('#modalChartFullscreen').modal('show');
             $('#modalChartFullscreen').one('shown.bs.modal', function() {
+                var modalEl = document.getElementById('modalChartFullscreen');
+                var wrapEl = document.getElementById('containerChartFullscreen');
+                var dynH = (typeof window.computeModalChartHeight === 'function')
+                    ? window.computeModalChartHeight(modalEl, wrapEl)
+                    : Math.max(320, Math.min(540, (window.innerHeight || 768) - 210));
                 var opts = Highcharts.merge(chart.userOptions, {
-                    chart: { renderTo: 'containerChartFullscreen', height: 540 },
+                    chart: { renderTo: 'containerChartFullscreen', height: dynH },
                     credits: { enabled: false }
                 });
                 new Highcharts.Chart(opts);
@@ -428,12 +433,24 @@
                     tooltip: {
                         useHTML: true,
                         shared: true,
+                        outside: true,
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        shadow: false,
+                        padding: 0,
                         formatter: function () {
-                            var s = '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:4px;">' + this.x + '</div>';
-                            $.each(this.points, function () {
-                                var valStr = this.y.toFixed(2) + ' veces';
-                                s += '<div style="margin:2px 0; font-size:12.5px;"><span style="color:' + this.series.color + '">●</span> ' + this.series.name + ': <strong>' + valStr + '</strong></div>';
+                            var s = '<div class="fga-chart-tooltip" style="min-width: 240px; padding: 12px 15px;">' +
+                                    '<div class="tt-header">' + this.x + '</div>' +
+                                    '<table class="tt-table">';
+                            $.each(this.points || [], function () {
+                                var valStr = (parseFloat(this.y) || 0).toFixed(2) + ' veces';
+                                s += '<tr>' +
+                                     '<td class="tt-bullet" style="padding: 4px 8px 4px 0; vertical-align: middle;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:' + this.series.color + ';"></span></td>' +
+                                     '<td class="tt-name">' + this.series.name + ':</td>' +
+                                     '<td class="tt-val" style="font-variant-numeric: tabular-nums;">' + valStr + '</td>' +
+                                     '</tr>';
                             });
+                            s += '</table></div>';
                             return s;
                         }
                     },
@@ -454,46 +471,345 @@
             }
         }
 
-        function renderGraficosGap() {
-            var chartBarrasEl = document.getElementById('chartGapContractualBarras');
-            if (chartBarrasEl) {
-                Highcharts.chart('chartGapContractualBarras', {
-                    chart: { type: 'column' },
+        var gapVistaBandas = 'corto';      // 'corto' (<= 360 d) | 'todas'
+        var gapModoComposicion = 'monto';  // 'monto' (₡ MM apilado) | 'porcentaje' (100% apilado)
+
+        function obtenerIndiceMas360() {
+            var bandas = gapModelData.bandas || [];
+            for (var i = bandas.length - 1; i >= 0; i--) {
+                var b = String(bandas[i] || '').toLowerCase();
+                if (b.indexOf('(+)') >= 0 || b.indexOf('>') >= 0 || b.indexOf('mas de 360') >= 0 || b.indexOf('más de 360') >= 0) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        function filtrarArregloGap(arr, omitIdx) {
+            if (!arr || !arr.length) return [];
+            if (omitIdx < 0) return arr.slice();
+            var out = [];
+            for (var i = 0; i < arr.length; i++) {
+                if (i !== omitIdx) out.push(arr[i]);
+            }
+            return out;
+        }
+
+        function fmtMillonesCorto(v) {
+            var n = parseFloat(v) || 0;
+            return '₡' + Math.round(n).toLocaleString('es-CR');
+        }
+
+        function fmtEjeMillones(v) {
+            var n = parseFloat(v) || 0;
+            if (Math.abs(n) >= 10000) {
+                var miles = n / 1000;
+                return '₡' + (miles % 1 === 0 ? miles.toFixed(0) : miles.toFixed(1)) + ' mil';
+            }
+            return '₡' + n.toLocaleString('es-CR', { maximumFractionDigits: 0 });
+        }
+
+        function cambiarVistaBandasGap(modo) {
+            gapVistaBandas = (modo === 'todas') ? 'todas' : 'corto';
+            $('#btnGapCorto').toggleClass('active', gapVistaBandas === 'corto');
+            $('#btnGapTodas').toggleClass('active', gapVistaBandas === 'todas');
+            renderGraficosGap();
+        }
+
+        function cambiarModoComposicionGap(modo) {
+            gapModoComposicion = (modo === 'porcentaje') ? 'porcentaje' : 'monto';
+            $('.btn-gap-comp-monto').toggleClass('active', gapModoComposicion === 'monto');
+            $('.btn-gap-comp-pct').toggleClass('active', gapModoComposicion === 'porcentaje');
+            renderGraficosComposicionGap();
+        }
+
+        function construirTooltipComposicion(ctx, esPorcentaje) {
+            var pts = ctx.points || [];
+            var total = 0;
+            for (var i = 0; i < pts.length; i++) {
+                total += (parseFloat(pts[i].y) || 0);
+            }
+            var html = '<div class="fga-chart-tooltip" style="min-width: 295px; padding: 12px 16px;">' +
+                       '<div class="tt-header">Banda: ' + ctx.x + '</div>' +
+                       '<table class="tt-table">';
+            for (var j = 0; j < pts.length; j++) {
+                var p = pts[j];
+                var val = parseFloat(p.y) || 0;
+                var pct = total > 0 ? (val / total) * 100 : 0;
+                var valStr = '₡' + val.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MM';
+                var pctStr = ' <span style="color:#64748b; font-weight:600;">(' + pct.toFixed(1) + '%)</span>';
+                html += '<tr>' +
+                        '<td class="tt-bullet" style="padding: 4px 8px 4px 0; vertical-align: middle;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:' + (p.color || (p.series && p.series.color) || '#0071AD') + ';"></span></td>' +
+                        '<td class="tt-name">' + p.series.name + ':</td>' +
+                        '<td class="tt-val" style="font-variant-numeric: tabular-nums;">' + valStr + pctStr + '</td>' +
+                        '</tr>';
+            }
+            html += '</table>' +
+                    '<div style="margin-top:8px; padding-top:7px; border-top:1px dashed #cbd5e1; display:flex; justify-content:space-between; align-items:center; gap:16px; font-size:12px;">' +
+                    '<span style="font-weight:700; color:#003F6B;">Total banda</span>' +
+                    '<span style="font-variant-numeric: tabular-nums; font-weight:800; color:#003F6B;">₡' + total.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MM</span>' +
+                    '</div></div>';
+            return html;
+        }
+
+        function renderGraficosComposicionGap() {
+            var idx360 = obtenerIndiceMas360();
+            var esPct = (gapModoComposicion === 'porcentaje');
+            // En modo porcentaje todas las 7 bandas caben perfectamente al 100%; en modo monto respeta el filtro <= 360 d / Todas
+            var omitIdx = (!esPct && gapVistaBandas === 'corto') ? idx360 : -1;
+            var bandasComp = filtrarArregloGap(gapModelData.bandas, omitIdx);
+
+            var commonBarOpts = {
+                stacking: esPct ? 'percent' : 'normal',
+                borderWidth: 0,
+                borderRadius: 3,
+                pointWidth: 22,
+                groupPadding: 0.14,
+                minPointLength: 0,
+                dataLabels: {
+                    enabled: esPct,
+                    formatter: function () {
+                        if (!esPct || !this.percentage || this.percentage < 10) return '';
+                        return Math.round(this.percentage) + '%';
+                    },
+                    style: {
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        color: '#ffffff',
+                        textOutline: '1px rgba(15, 23, 42, 0.45)'
+                    }
+                }
+            };
+
+            var commonYAxis = {
+                min: 0,
+                max: esPct ? 100 : null,
+                tickInterval: esPct ? 20 : null,
+                tickAmount: esPct ? null : 5,
+                maxPadding: esPct ? 0 : 0.18,
+                gridLineColor: '#eef2f6',
+                gridLineDashStyle: 'Dash',
+                title: {
+                    text: esPct ? 'Participación (%)' : 'Millones de colones (₡)',
+                    style: { fontSize: '11.5px', fontWeight: '700', color: '#003F6B' }
+                },
+                labels: {
+                    autoRotation: false,
+                    overflow: 'allow',
+                    formatter: function () {
+                        return esPct ? (this.value + '%') : fmtEjeMillones(this.value);
+                    },
+                    style: { fontSize: '11px', fontWeight: '600', color: '#475569' }
+                },
+                stackLabels: {
+                    enabled: !esPct,
+                    align: 'right',
+                    textAlign: 'left',
+                    x: 6,
+                    y: 4,
+                    formatter: function () {
+                        return this.total > 0 ? fmtMillonesCorto(this.total) : '';
+                    },
+                    style: {
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        color: '#0f172a',
+                        textOutline: 'none'
+                    }
+                }
+            };
+
+            // Gráfico Drilldown: Composición de entradas de efectivo
+            var chartEntEl = document.getElementById('chartComposicionEntradas');
+            if (chartEntEl) {
+                Highcharts.chart('chartComposicionEntradas', {
+                    chart: {
+                        type: 'bar',
+                        spacingTop: 44,
+                        spacingBottom: 10,
+                        spacingRight: esPct ? 28 : 66
+                    },
                     title: { text: null },
                     subtitle: { text: null },
-                    xAxis: { categories: gapModelData.bandas },
-                    yAxis: { title: { text: 'Monto en Millones (₡)' } },
+                    xAxis: {
+                        categories: bandasComp,
+                        lineColor: '#cbd5e1',
+                        tickLength: 0,
+                        labels: { style: { fontSize: '11.5px', fontWeight: '600', color: '#334155' } }
+                    },
+                    yAxis: commonYAxis,
                     tooltip: {
                         shared: true,
                         useHTML: true,
+                        formatter: function () { return construirTooltipComposicion(this, esPct); }
+                    },
+                    plotOptions: { bar: commonBarOpts },
+                    series: [
+                        { name: 'Vencimiento de inversiones', data: filtrarArregloGap(gapModelData.vencimientoInversiones, omitIdx), color: '#ea580c' },
+                        { name: 'Recuperación de cartera', data: filtrarArregloGap(gapModelData.recaudoCartera, omitIdx), color: '#0071AD' }
+                    ],
+                    legend: {
+                        reversed: true,
+                        itemStyle: { fontSize: '11.5px', fontWeight: '600', color: '#334155' }
+                    },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'Composición de entradas de efectivo', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
+                            subtitle: { text: esPct ? 'Participación porcentual por banda (%)' : 'Vencimiento de inversiones y recuperación de cartera (MM ₡)' }
+                        }
+                    },
+                    credits: { enabled: false }
+                });
+            }
+
+            // Gráfico Drilldown: Composición de las salidas contractuales
+            var chartSalEl = document.getElementById('chartComposicionSalidas');
+            if (chartSalEl) {
+                Highcharts.chart('chartComposicionSalidas', {
+                    chart: {
+                        type: 'bar',
+                        spacingTop: 44,
+                        spacingBottom: 10,
+                        spacingRight: esPct ? 28 : 66
+                    },
+                    title: { text: null },
+                    subtitle: { text: null },
+                    xAxis: {
+                        categories: bandasComp,
+                        lineColor: '#cbd5e1',
+                        tickLength: 0,
+                        labels: { style: { fontSize: '11.5px', fontWeight: '600', color: '#334155' } }
+                    },
+                    yAxis: commonYAxis,
+                    tooltip: {
+                        shared: true,
+                        useHTML: true,
+                        formatter: function () { return construirTooltipComposicion(this, esPct); }
+                    },
+                    plotOptions: { bar: commonBarOpts },
+                    series: [
+                        { name: 'Otras cuentas por pagar', data: filtrarArregloGap(gapModelData.otrasCuentas, omitIdx), color: '#94a3b8' },
+                        { name: 'Obligaciones con entidades', data: filtrarArregloGap(gapModelData.obligaciones, omitIdx), color: '#ea580c' },
+                        { name: 'Vencimientos de CDPs', data: filtrarArregloGap(gapModelData.cdps, omitIdx), color: '#0071AD' }
+                    ],
+                    legend: {
+                        reversed: true,
+                        itemStyle: { fontSize: '11.5px', fontWeight: '600', color: '#334155' }
+                    },
+                    exporting: {
+                        enabled: true,
+                        chartOptions: {
+                            title: { text: 'Composición de las salidas contractuales', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
+                            subtitle: { text: esPct ? 'Participación porcentual por banda (%)' : 'Otras cuentas por pagar, obligaciones y CDPs (MM ₡)' }
+                        }
+                    },
+                    credits: { enabled: false }
+                });
+            }
+        }
+
+        function renderGraficosGap() {
+            var idx360 = obtenerIndiceMas360();
+            var $chip = $('#chipGapMas360');
+            if (idx360 >= 0 && gapVistaBandas === 'corto') {
+                var ent360 = (gapModelData.entradasTotales && gapModelData.entradasTotales[idx360]) ? gapModelData.entradasTotales[idx360] : 0;
+                var sal360 = (gapModelData.salidasTotales && gapModelData.salidasTotales[idx360]) ? gapModelData.salidasTotales[idx360] : 0;
+                $chip.html('<i class="fa fa-info-circle" style="color:#0071AD;"></i> <span>(+) 360 d:</span> <strong style="color:#0071AD;">Ent. ' + fmtMillonesCorto(ent360) + ' MM</strong> &middot; <strong style="color:#ea580c;">Sal. ' + fmtMillonesCorto(sal360) + ' MM</strong>').show();
+            } else {
+                $chip.hide();
+            }
+
+            var omitIdx = (gapVistaBandas === 'corto') ? idx360 : -1;
+            var bandasVis = filtrarArregloGap(gapModelData.bandas, omitIdx);
+            var entradasVis = filtrarArregloGap(gapModelData.entradasTotales, omitIdx);
+            var salidasVis = filtrarArregloGap(gapModelData.salidasTotales, omitIdx);
+
+            var chartBarrasEl = document.getElementById('chartGapContractualBarras');
+            if (chartBarrasEl) {
+                Highcharts.chart('chartGapContractualBarras', {
+                    chart: { type: 'column', spacingTop: 48, spacingBottom: 12 },
+                    title: { text: null },
+                    subtitle: { text: null },
+                    xAxis: {
+                        categories: bandasVis,
+                        lineColor: '#cbd5e1',
+                        labels: { style: { fontSize: '11.5px', fontWeight: '600', color: '#334155' } }
+                    },
+                    yAxis: {
+                        min: 0,
+                        maxPadding: 0.16,
+                        gridLineColor: '#eef2f6',
+                        gridLineDashStyle: 'Dash',
+                        title: { text: 'Monto en Millones (₡)' },
+                        labels: {
+                            formatter: function () { return fmtEjeMillones(this.value); },
+                            style: { fontSize: '11px', fontWeight: '600', color: '#475569' }
+                        }
+                    },
+                    tooltip: {
+                        shared: true,
+                        useHTML: true,
+                        outside: true,
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        shadow: false,
+                        padding: 0,
                         formatter: function () {
-                            var s = '<div style="font-size:12px; font-weight:700; color:#003F6B; margin-bottom:5px; padding-bottom:3px; border-bottom:1px solid #cbd5e1;">Banda: ' + this.x + '</div>';
+                            var s = '<div class="fga-chart-tooltip" style="min-width: 280px; padding: 12px 16px;">' +
+                                    '<div class="tt-header">Banda: ' + this.x + '</div>' +
+                                    '<table class="tt-table">';
                             var entradas = 0;
                             var salidas = 0;
-                            this.points.forEach(function (point) {
-                                var valStr = '₡' + point.y.toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MM';
-                                s += '<div style="display:flex; justify-content:space-between; gap:12px; margin:3px 0;">' +
-                                     '<span style="color:' + point.color + '; font-weight:600;">' + point.series.name + ':</span> ' +
-                                     '<span style="font-family:monospace; font-weight:700;">' + valStr + '</span>' +
-                                     '</div>';
+                            (this.points || []).forEach(function (point) {
+                                var valStr = '₡' + (parseFloat(point.y) || 0).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MM';
+                                s += '<tr>' +
+                                     '<td class="tt-bullet" style="padding: 4px 8px 4px 0; vertical-align: middle;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:' + (point.color || (point.series && point.series.color) || '#0071AD') + ';"></span></td>' +
+                                     '<td class="tt-name">' + point.series.name + ':</td>' +
+                                     '<td class="tt-val" style="font-variant-numeric: tabular-nums;">' + valStr + '</td>' +
+                                     '</tr>';
                                 if (point.series.name.indexOf('Entradas') >= 0) entradas = point.y;
                                 if (point.series.name.indexOf('Salidas') >= 0) salidas = point.y;
                             });
                             var netGap = entradas - salidas;
-                            var gapColor = netGap >= 0 ? '#003F6B' : '#ea580c';
+                            var gapColor = netGap >= 0 ? '#003F6B' : '#c2410c';
+                            var gapBg = netGap >= 0 ? '#E6F1F8' : '#ffedd5';
                             var gapSign = netGap >= 0 ? '+₡' : '-₡';
                             var gapText = netGap >= 0 ? 'Superávit' : 'Déficit';
                             var netStr = gapSign + Math.abs(netGap).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MM';
-                            s += '<div style="margin-top:6px; padding-top:5px; border-top:1px dashed #cbd5e1; display:flex; justify-content:space-between; gap:12px;">' +
-                                 '<span style="font-weight:700; color:' + gapColor + ';">GAP Neto (' + gapText + '):</span> ' +
-                                 '<span style="font-family:monospace; font-weight:800; color:' + gapColor + ';">' + netStr + '</span>' +
-                                 '</div>';
+                            s += '</table>' +
+                                 '<div style="margin-top:8px; padding:6px 10px; border-radius:6px; background:' + gapBg + '; display:flex; justify-content:space-between; align-items:center; gap:14px; font-size:12px;">' +
+                                 '<span style="font-weight:700; color:' + gapColor + ';">GAP Neto (' + gapText + ')</span>' +
+                                 '<span style="font-variant-numeric: tabular-nums; font-weight:800; color:' + gapColor + ';">' + netStr + '</span>' +
+                                 '</div></div>';
                             return s;
                         }
                     },
                     plotOptions: {
                         column: {
                             cursor: 'pointer',
+                            borderWidth: 0,
+                            borderRadius: 4,
+                            pointPadding: 0.08,
+                            groupPadding: 0.16,
+                            maxPointWidth: 52,
+                            minPointLength: 4,
+                            dataLabels: {
+                                enabled: true,
+                                allowOverlap: false,
+                                crop: false,
+                                overflow: 'allow',
+                                formatter: function () {
+                                    if (!this.y || this.y <= 0) return '';
+                                    return fmtMillonesCorto(this.y);
+                                },
+                                style: {
+                                    fontSize: '11px',
+                                    fontWeight: '700',
+                                    color: '#334155',
+                                    textOutline: 'none'
+                                }
+                            },
                             point: {
                                 events: {
                                     click: function () {
@@ -501,7 +817,7 @@
                                         var el = document.getElementById(targetId);
                                         if (el) {
                                             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                            $(el).closest('.box').css('box-shadow', '0 0 12px rgba(43,87,154,0.4)');
+                                            $(el).closest('.box').css('box-shadow', '0 0 12px rgba(0,113,173,0.35)');
                                             setTimeout(function() {
                                                 $(el).closest('.box').css('box-shadow', '0 1px 3px rgba(0,0,0,0.04)');
                                             }, 1500);
@@ -512,86 +828,21 @@
                         }
                     },
                     series: [
-                        { name: 'Entradas', data: gapModelData.entradasTotales, color: '#0071AD' },
-                        { name: 'Salidas', data: gapModelData.salidasTotales, color: '#ea580c' }
+                        { name: 'Entradas', data: entradasVis, color: '#0071AD' },
+                        { name: 'Salidas', data: salidasVis, color: '#ea580c' }
                     ],
                     exporting: {
                         enabled: true,
                         chartOptions: {
                             title: { text: 'Entradas y salidas contractuales por banda', style: { fontWeight: '700', color: '#003F6B', fontSize: '15px' } },
-                            subtitle: { text: 'Comparación de flujos contractuales. Datos en millones de colones.' }
+                            subtitle: { text: (gapVistaBandas === 'corto' ? 'Bandas operativas de corto plazo (≤ 360 días)' : 'Todas las bandas contractuales') + '. Datos en millones de colones.' }
                         }
                     },
                     credits: { enabled: false }
                 });
             }
 
-            // Gráfico Drilldown: Composición de entradas de efectivo (imagen 11)
-            var chartEntEl = document.getElementById('chartComposicionEntradas');
-            if (chartEntEl) {
-                Highcharts.chart('chartComposicionEntradas', {
-                    chart: { type: 'bar' },
-                    title: { text: 'Composición de entradas de efectivo', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
-                    subtitle: { text: 'Vencimiento de inversiones y recuperación de cartera (MM ₡)' },
-                    xAxis: { categories: gapModelData.bandas },
-                    yAxis: { title: { text: 'Millones de colones (₡)' } },
-                    tooltip: {
-                        shared: true,
-                        valueDecimals: 2,
-                        valuePrefix: '₡',
-                        valueSuffix: ' MM'
-                    },
-                    plotOptions: {
-                        bar: {
-                            dataLabels: {
-                                enabled: true,
-                                format: '{y:,.2f}',
-                                style: { fontSize: '10px', fontWeight: '600' }
-                            }
-                        }
-                    },
-                    series: [
-                        { name: 'Vencimiento de inversiones', data: gapModelData.vencimientoInversiones, color: '#ea580c' },
-                        { name: 'Recuperación de cartera', data: gapModelData.recaudoCartera, color: '#0071AD' }
-                    ],
-                    legend: { reversed: false },
-                    credits: { enabled: false }
-                });
-            }
-
-            // Gráfico Drilldown: Composición de las salidas contractuales (imagen 12)
-            var chartSalEl = document.getElementById('chartComposicionSalidas');
-            if (chartSalEl) {
-                Highcharts.chart('chartComposicionSalidas', {
-                    chart: { type: 'bar' },
-                    title: { text: 'Composición de las salidas contractuales', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
-                    subtitle: { text: 'Otras cuentas por pagar, obligaciones y CDPs (MM ₡)' },
-                    xAxis: { categories: gapModelData.bandas },
-                    yAxis: { title: { text: 'Millones de colones (₡)' } },
-                    tooltip: {
-                        shared: true,
-                        valueDecimals: 2,
-                        valuePrefix: '₡',
-                        valueSuffix: ' MM'
-                    },
-                    plotOptions: {
-                        bar: {
-                            dataLabels: {
-                                enabled: true,
-                                format: '{y:,.2f}',
-                                style: { fontSize: '10px', fontWeight: '600' }
-                            }
-                        }
-                    },
-                    series: [
-                        { name: 'Otras cuentas por pagar', data: gapModelData.otrasCuentas, color: '#94a3b8' },
-                        { name: 'Obligaciones con entidades', data: gapModelData.obligaciones, color: '#ea580c' },
-                        { name: 'Vencimientos de CDPs', data: gapModelData.cdps, color: '#0071AD' }
-                    ],
-                    legend: { reversed: false },
-                    credits: { enabled: false }
-                });
-            }
+            renderGraficosComposicionGap();
         }
 
         function verDetalleEntradasSalidas(tipo, bandaSeleccionada) {

@@ -4,7 +4,6 @@ namespace FGA.Controllers
 {
     public class LayoutController : Controller
     {  
-        [OutputCache(Duration = 2592000, VaryByParam = "none")]
         public ActionResult HeaderCssJs()
         {
             return PartialView();

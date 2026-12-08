@@ -292,9 +292,12 @@ $(function () {
                         agregarMensaje('bot', err);
                     }
                 },
-                error: function () {
+                error: function (xhr) {
                     $typing.hide();
-                    agregarMensaje('bot', 'Hubo un error de conexión con el servidor del Asistente. Por favor intenta de nuevo.');
+                    var errMsg = (xhr && xhr.responseJSON && xhr.responseJSON.respuesta)
+                        ? xhr.responseJSON.respuesta
+                        : 'Hubo un error de conexión con el servidor del Asistente. Por favor intenta de nuevo.';
+                    agregarMensaje('bot', errMsg);
                 }
             });
         }
