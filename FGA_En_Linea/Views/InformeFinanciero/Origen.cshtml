@@ -4,6 +4,10 @@
     var fechaBaseStr = Model.FechaBase.ToString("MM/yyyy");
 }
 
+<style type="text/css">
+    @@page { size: landscape; margin: 8mm; }
+</style>
+
 <section class="content-header" style="padding: 20px 20px 10px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
         <div>
@@ -23,7 +27,7 @@
     </div>
 </section>
 
-<section class="content er-body" style="padding: 10px 20px 30px 20px;">
+<section class="content er-body ffc-print-active-tab-page" style="padding: 10px 20px 30px 20px;">
 
     <!-- Filtros de Navegación Dinámica -->
     <div class="report-toolbar-card">
@@ -63,15 +67,15 @@
                     <div class="pill-group">
                         <button type="button" class="pill-item @(Model.TipoComparacion.Equals("Mensual", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                 onclick="cambiarComparativo('Mensual')">
-                            Mensual
+                            Mes
                         </button>
                         <button type="button" class="pill-item @(Model.TipoComparacion.Equals("Trimestral", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                 onclick="cambiarComparativo('Trimestral')">
-                            Trimestral
+                            Trimestre
                         </button>
                         <button type="button" class="pill-item @(Model.TipoComparacion.Equals("Interanual", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                 onclick="cambiarComparativo('Interanual')">
-                            Interanual
+                            Anual
                         </button>
                     </div>
                 </div>
@@ -90,7 +94,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="javascript:window.print();" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
+                            <a href="javascript:void(0);" onclick="return ffcPrintActiveTab();" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
                                 <i class="fa fa-print text-primary" style="margin-right: 8px;"></i> Imprimir / Guardar PDF
                             </a>
                         </li>
@@ -137,45 +141,24 @@
         </div>
     </div>
 
-    <!-- KPI Cards de Resumen -->
-    <div class="row" style="margin-bottom: 20px;">
-        <div class="col-md-4 col-sm-6 col-xs-12">
-            <div class="kpi-card-origen">
-                <div class="kpi-title" style="font-size: 12px; font-weight: 700; color: #31859C; text-transform: uppercase;">
-                    <i class="fa fa-arrow-down"></i> Fuentes de Recursos (Origen)
-                </div>
-                <div class="kpi-val" style="color: #003F6B;">
-                    ¢ @Model.TotalOrigen.ToString("#,##0.00")
-                </div>
-                <div class="kpi-sub" style="font-size: 11px; color: #64748b; margin-top: 2px;">
-                    Disminución de activos y aumento de pasivo/patrimonio
-                </div>
-            </div>
+    <!-- Cinta KPI de Resumen Unificada -->
+    <div class="ffc-kpi-ribbon cols-3" style="margin-bottom: 16px;">
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Fuentes de Recursos (Origen)</span><i class="fa fa-arrow-down"></i></div>
+            <div class="ffc-kpi-value">¢ @Model.TotalOrigen.ToString("#,##0.00")</div>
+            <div class="ffc-kpi-sub"><span class="ffc-dot blue"></span> Disminución de activos y aumento de pasivo/patrimonio</div>
         </div>
-        <div class="col-md-4 col-sm-6 col-xs-12">
-            <div class="kpi-card-aplicacion">
-                <div class="kpi-title" style="font-size: 12px; font-weight: 700; color: #ED7D31; text-transform: uppercase;">
-                    <i class="fa fa-arrow-up"></i> Usos de Recursos (Aplicación)
-                </div>
-                <div class="kpi-val" style="color: #003F6B;">
-                    ¢ @Model.TotalAplicacion.ToString("#,##0.00")
-                </div>
-                <div class="kpi-sub" style="font-size: 11px; color: #64748b; margin-top: 2px;">
-                    Aumento de activos y disminución de pasivo/patrimonio
-                </div>
-            </div>
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Usos de Recursos (Aplicación)</span><i class="fa fa-arrow-up"></i></div>
+            <div class="ffc-kpi-value is-blue">¢ @Model.TotalAplicacion.ToString("#,##0.00")</div>
+            <div class="ffc-kpi-sub"><span class="ffc-dot sky"></span> Aumento de activos y disminución de pasivo/patrimonio</div>
         </div>
-        <div class="col-md-4 col-sm-12 col-xs-12">
-            <div class="kpi-card-cuadre">
-                <div class="kpi-title" style="font-size: 12px; font-weight: 700; color: #0071AD; text-transform: uppercase;">
-                    <i class="fa fa-balance-scale"></i> Cuadre Contable (Diferencia)
-                </div>
-                <div class="kpi-val" style="color: @(Math.Abs(Model.DiferenciaCuadre) < 0.01m ? "#16a34a" : "#ea580c");">
-                    ¢ @Model.DiferenciaCuadre.ToString("#,##0.00")
-                </div>
-                <div class="kpi-sub" style="font-size: 11px; color: #64748b; margin-top: 2px;">
-                    @(Math.Abs(Model.DiferenciaCuadre) < 0.01m ? "Balance cuadrado con exactitud contable" : "Descuadre contable detectado")
-                </div>
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Cuadre Contable (Diferencia)</span><i class="fa fa-balance-scale"></i></div>
+            <div class="ffc-kpi-value @(Math.Abs(Model.DiferenciaCuadre) < 0.01m ? "" : "is-coral")">¢ @Model.DiferenciaCuadre.ToString("#,##0.00")</div>
+            <div class="ffc-kpi-sub">
+                <span class="ffc-dot @(Math.Abs(Model.DiferenciaCuadre) < 0.01m ? "blue" : "coral")"></span>
+                @(Math.Abs(Model.DiferenciaCuadre) < 0.01m ? "Balance cuadrado con exactitud contable" : "Descuadre contable detectado")
             </div>
         </div>
     </div>
@@ -191,14 +174,14 @@
                 </li>
                 <li>
                     <a href="#tab_balance" data-toggle="tab">
-                        <i class="fa fa-table" style="color: #059669; margin-right: 7px;"></i> Balance Comparativo Base
+                        <i class="fa fa-table" style="color: #0071AD; margin-right: 7px;"></i> Balance Comparativo Base
                     </a>
                 </li>
             </ul>
 
             <div class="tab-content" style="padding: 0; background: #ffffff;">
                 <!-- CEJILLA 1: ORIGEN Y APLICACIÓN DE FONDOS -->
-                <div class="tab-pane active" id="tab_origen">
+                <div class="tab-pane active" id="tab_origen" data-print-orientation="landscape">
                     <div class="row">
                         <!-- Columna Izquierda: ORIGEN -->
                         <div class="col-md-6 col-xs-12">

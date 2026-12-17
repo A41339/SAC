@@ -20,7 +20,7 @@ namespace FGA.Controllers
         public void LoadPage()
         {
             Load();
-            string entId = GetSessionString(FGAConstants.Sesion.IdEntidad, "2");
+            string entId = GetDefaultEntidadId();
             DateTime fechaEntidad;
             string keyFecha = "FechaCierre_" + entId;
             if (Session[keyFecha] is DateTime dtCached)
@@ -47,6 +47,7 @@ namespace FGA.Controllers
                 Session["Periodo1"] = p2Ind.AddYears(-1).ToShortDateString();
             }
             Session["TipoReporte"] = "S";
+            ViewBag.EsUsuarioFFC = IsUsuarioFFC();
         }
 
         public ActionResult SUGEF()
@@ -70,6 +71,11 @@ namespace FGA.Controllers
         public ActionResult Graficas()
         {
             LoadPage();
+            if (!IsUsuarioFFC())
+            {
+                TempData["Warning"] = "Los indicadores personalizados son de uso exclusivo para usuarios de FFC.";
+                return RedirectToAction("SUGEF");
+            }
             return View();
         }
 
@@ -230,6 +236,10 @@ namespace FGA.Controllers
 
         public ActionResult GetGridIndicadorFormula()
         {
+            if (!IsUsuarioFFC())
+            {
+                return Json(new { aaData = new object[0] }, JsonRequestBehavior.AllowGet);
+            }
             try
             {
                 var ObjUsuario = usr.Get(Env.GetUserInfo("userid"));
@@ -492,12 +502,19 @@ namespace FGA.Controllers
 
         public PartialViewResult ListaIndicadores()
         {
+            ViewBag.EsUsuarioFFC = IsUsuarioFFC();
             var ObjUsuario = usr.Get(Env.GetUserInfo("userid"));
             return PartialView("_ListaIndicadores", sp.FGA_Consultar_Tipos_Indicadores(Session["IdEntidad"].ToString(), ObjUsuario.Entidad_Usuario_Id).ToList());
         }
 
         public PartialViewResult GuardarFormula(String Nombre, String Formula, bool IndPorcentaje)
         {
+            bool esUsuarioFFC = IsUsuarioFFC();
+            ViewBag.EsUsuarioFFC = esUsuarioFFC;
+            if (!esUsuarioFFC)
+            {
+                return PartialView("_ListaIndicadores", new List<FGA_Consultar_Tipos_Indicadores_Result>());
+            }
             var ObjUsuario = usr.Get(Env.GetUserInfo("userid"));
             Formulas newFormula = new Formulas();
             newFormula.Formula = Formula;

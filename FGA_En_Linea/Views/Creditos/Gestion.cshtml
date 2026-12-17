@@ -9,16 +9,20 @@
     <script>
         function resolver(id, estado) {
             var accion = estado == 2 ? 'aprobar' : 'rechazar';
-            if (confirm('\xbfEst\xe1 seguro de que desea ' + accion + ' esta solicitud?')) {
-                $('#solId').val(id);
-                $('#estId').val(estado);
-                if (estado == 3) {
-                    var m = prompt('Indique el motivo del rechazo:');
-                    if (m == null) return;
-                    $('#motivo').val(m);
-                }
-                $('#formResolver').submit();
-            }
+            window.confirmarAccionFFC(
+                '\xbfEst\xe1 seguro de que desea ' + accion + ' esta solicitud?',
+                function () {
+                    $('#solId').val(id);
+                    $('#estId').val(estado);
+                    if (estado == 3) {
+                        var m = prompt('Indique el motivo del rechazo:');
+                        if (m == null) return;
+                        $('#motivo').val(m);
+                    }
+                    $('#formResolver').submit();
+                },
+                { titulo: 'Confirmar resoluci\u00f3n', textoConfirmar: estado == 2 ? 'Aprobar' : 'Rechazar', peligroso: estado == 3 }
+            );
         }
     </script>
 }
@@ -78,7 +82,7 @@
                                     <td class="text-center">
                                         @if (sol.EstadoSolicitud_Id == 1) // Pendiente
                                         {
-                                            <button class="btn btn-sm btn-success" style="border-radius: 15px; padding: 5px 15px;" onclick="resolver(@sol.Id, 2)">
+                                            <button class="btn btn-sm btn-primary" style="border-radius: 15px; padding: 5px 15px;" onclick="resolver(@sol.Id, 2)">
                                                 <i class="fa fa-check"></i> Aprobar
                                             </button>
                                             <button class="btn btn-sm btn-danger" style="border-radius: 15px; padding: 5px 15px; margin-left: 5px;" onclick="resolver(@sol.Id, 3)">

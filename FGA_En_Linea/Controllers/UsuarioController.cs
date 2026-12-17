@@ -383,9 +383,7 @@ namespace FGA.Controllers
                         Para conocer más de nosotros le invitamos a visitar nuestro sitio web <a href='https://www.ffc.co.cr/'>ffc.co.cr</a>, llamar al 2257-1111 o puede contactar a las analistas de riesgo:
                         <br/>
                         <br/>
-                        Cinthya Salazar <a href='mailto:csalazar@ffc.co.cr'>csalazar@ffc.co.cr</a>
-                        <br/>
-                        Viviana Zumbado <a href='mailto:vzumbado@ffc.co.cr'>vzumbado@ffc.co.cr</a>
+                        " + BaseController.GetCorreosAnalistasHtml(false) + @"
                         <br/>
                         <br/>
                         <b>Nuevo Usuario:</b> " + usuario.Nombre +

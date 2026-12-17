@@ -91,52 +91,28 @@
                         </div>
                     </div>
 
-                    <!-- Resumen por tarjetas métricas -->
+                    <!-- Resumen en cinta KPI unificada -->
                     <div class="col-xs-12 col-md-7 col-lg-8">
-                        <div class="row" style="margin-bottom: 14px;">
-                            <div class="col-sm-6" style="margin-bottom: 14px;">
-                                <div class="kpi-stat-card">
-                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: #e0f2fe; color: #0071AD; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                                        <i class="fa fa-files-o"></i>
-                                    </div>
-                                    <div>
-                                        <span style="font-size: 12px; color: #64748b; font-weight: 600; display: block; text-transform: uppercase;">Total Requeridos</span>
-                                        <span style="font-size: 20px; font-weight: 700; color: #0f172a;">@totalArchivos</span>
-                                    </div>
-                                </div>
+                        <div class="ffc-kpi-ribbon cols-4" style="margin-bottom: 14px;">
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Total Requeridos</span><i class="fa fa-files-o"></i></div>
+                                <div class="ffc-kpi-value">@totalArchivos</div>
+                                <div class="ffc-kpi-sub"><span class="ffc-dot navy"></span> Archivos del período</div>
                             </div>
-                            <div class="col-sm-6" style="margin-bottom: 14px;">
-                                <div class="kpi-stat-card">
-                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                                        <i class="fa fa-check-circle"></i>
-                                    </div>
-                                    <div>
-                                        <span style="font-size: 12px; color: #64748b; font-weight: 600; display: block; text-transform: uppercase;">Archivos Aceptados</span>
-                                        <span style="font-size: 20px; font-weight: 700; color: #16a34a;">@aceptados</span>
-                                    </div>
-                                </div>
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Aceptados</span><i class="fa fa-check-circle"></i></div>
+                                <div class="ffc-kpi-value is-blue">@aceptados</div>
+                                <div class="ffc-kpi-sub"><span class="ffc-dot blue"></span> Validados OK</div>
                             </div>
-                            <div class="col-sm-6" style="margin-bottom: 14px;">
-                                <div class="kpi-stat-card">
-                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                                        <i class="fa fa-clock-o"></i>
-                                    </div>
-                                    <div>
-                                        <span style="font-size: 12px; color: #64748b; font-weight: 600; display: block; text-transform: uppercase;">Archivos Pendientes</span>
-                                        <span style="font-size: 20px; font-weight: 700; color: #d97706;">@pendientes</span>
-                                    </div>
-                                </div>
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Pendientes</span><i class="fa fa-clock-o"></i></div>
+                                <div class="ffc-kpi-value is-muted">@pendientes</div>
+                                <div class="ffc-kpi-sub"><span class="ffc-dot sky"></span> Por cargar</div>
                             </div>
-                            <div class="col-sm-6" style="margin-bottom: 14px;">
-                                <div class="kpi-stat-card">
-                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: #ffedd5; color: #c2410c; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                                        <i class="fa fa-exclamation-triangle"></i>
-                                    </div>
-                                    <div>
-                                        <span style="font-size: 12px; color: #64748b; font-weight: 600; display: block; text-transform: uppercase;">Con Errores</span>
-                                        <span style="font-size: 20px; font-weight: 700; color: #c2410c;">@conErrores</span>
-                                    </div>
-                                </div>
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Con Errores</span><i class="fa fa-exclamation-triangle"></i></div>
+                                <div class="ffc-kpi-value @(conErrores > 0 ? "is-coral" : "")">@conErrores</div>
+                                <div class="ffc-kpi-sub"><span class="ffc-dot @(conErrores > 0 ? "coral" : "slate")"></span> Requieren revisión</div>
                             </div>
                         </div>
 
@@ -299,7 +275,7 @@
                                                     <div class="cierre-actions-cell">
                                                         @if (Session["IsFGA"] != null && Session["IsFGA"].ToString() == "1" && item.XML_ID == FGA.Utility.Utilitarios.archivoAceptado)
                                                         {
-                                                            <a href="@Url.Action("Eliminar", "Cierre", new { id = item.ID_ENCABEZADO })" class="btn btn-xs btn-cierre-action btn-cierre-delete" title="Borrar archivo" onclick="return confirm('¿Está seguro de que desea eliminar este archivo?');">
+                                                            <a href="@Url.Action("Eliminar", "Cierre", new { id = item.ID_ENCABEZADO })" class="btn btn-xs btn-cierre-action btn-cierre-delete" title="Borrar archivo" onclick="var _u = this.href; window.confirmarAccionFFC('¿Está seguro de que desea eliminar este archivo?', function () { window.location.href = _u; }, { titulo: 'Eliminar archivo', textoConfirmar: 'Eliminar', peligroso: true }); return false;">
                                                                 <i class="fa fa-trash"></i> <span>Borrar</span>
                                                             </a>
                                                         }

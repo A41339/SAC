@@ -271,7 +271,7 @@
                 <!-- Cuenta 2: Cartera de crédito -->
                 <div class="cuenta-card clickable-kpi-card" onclick="getGraph('B130')" title="Cartera de cr&eacute;dito (Click para ampliar gr&aacute;fico)" role="button" tabindex="0">
                     <div class="cuenta-card-header">
-                        <div class="icon-circle-blue"><i class="fa fa-credit-card"></i></div>
+                        <div class="icon-circle-orange"><i class="fa fa-credit-card"></i></div>
                         <div class="cuenta-title">Cartera de cr&eacute;dito</div>
                         <span class="kpi-expand-btn" onclick="event.stopPropagation(); getGraph('B130');" style="margin-left:auto; color:#94a3b8;" title="Ampliar gr&aacute;fico"><i class="fa fa-expand"></i></span>
                     </div>
@@ -298,13 +298,13 @@
                 <!-- Cuenta 3: Obligaciones con el público -->
                 <div class="cuenta-card clickable-kpi-card" onclick="getGraph('B210')" title="Obligaciones con el p&uacute;blico (Click para ampliar gr&aacute;fico)" role="button" tabindex="0">
                     <div class="cuenta-card-header">
-                        <div class="icon-circle-orange"><i class="fa fa-database"></i></div>
+                        <div class="icon-circle-blue"><i class="fa fa-database"></i></div>
                         <div class="cuenta-title">Obligaciones con el p&uacute;blico</div>
                         <span class="kpi-expand-btn" onclick="event.stopPropagation(); getGraph('B210');" style="margin-left:auto; color:#94a3b8;" title="Ampliar gr&aacute;fico"><i class="fa fa-expand"></i></span>
                     </div>
                     <div class="cuenta-value-row">
                         <div class="cuenta-big-value">@FormatVal(modelData.ObligacionesPublico, 1, "N0", "")</div>
-                        @MiniBars(obligPrev, obligVal, "#ea580c", 4)
+                        @MiniBars(obligPrev, obligVal, "#6DB5CB", 4)
                     </div>
                     <div class="cuenta-subtable">
                         <div class="subtable-col">
@@ -577,8 +577,8 @@
             <div class="indicator-item">
                 <span class="indicator-name">Estimaciones sobre cartera de cr&eacute;ditos / Cartera con mora mayor a 90 d&iacute;as y cobro judicial</span>
                 <div class="indicator-val-group">
-                    <span class="indicator-main-val">@((GetVal(modelData.EstimacionesMora, 1) / 100m).ToString("N2"))x</span>
-                    @IndicatorTrendBadge(GetVal(modelData.EstimacionesMora, 1), GetVal(modelData.EstimacionesMora, 0), "N2", "%", false)
+                    <span class="indicator-main-val">@FormatVal(modelData.EstimacionesMora, 1, "N2", " veces")</span>
+                    @IndicatorTrendBadge(GetVal(modelData.EstimacionesMora, 1), GetVal(modelData.EstimacionesMora, 0), "N2", " veces", false)
                 </div>
             </div>
 
@@ -638,12 +638,12 @@
 <div class="modal fade" id="defModal" tabindex="-1" role="dialog">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header ffc-modal-light">
                 <div style="display: flex; align-items: center; gap: 12px; background: transparent;">
                     <img width="40" height="40" src="@Session["Logo"]" style="border-radius: 6px; background: #ffffff; padding: 2px;" />
-                    <h3 id="titulo" class="modal-title" style="margin: 0; color: #ffffff !important; font-size: 16px; font-weight: 600;"></h3>
+                    <h3 id="titulo" class="modal-title" style="margin: 0; color: #003F6B; font-size: 16px; font-weight: 700;"></h3>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ffffff !important; opacity: 0.9;"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
                 <p id="definicion"></p>
@@ -660,17 +660,17 @@
 <div class="modal fade" id="mSuficiencia" tabindex="-1" role="dialog" aria-labelledby="mSuficienciaLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-chart-xl" style="max-width: 1300px; width: 95%; margin: 25px auto;">
         <div class="modal-content" style="border-radius: 14px; overflow: hidden; border: none; box-shadow: 0 16px 40px rgba(0,0,0,0.25);">
-            <div class="modal-header" style="background: linear-gradient(135deg, #0071AD 0%, #003F6B 100%); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 12px; background: transparent;">
-                    <img width="38" height="38" src="@Session["Logo"]" style="border-radius: 6px; background: #ffffff; padding: 2px;" />
-                    <h3 class="modal-title" style="margin: 0; color: #ffffff !important; font-size: 16px; font-weight: 600;">Nivel y Calidad del Capital &mdash; Suficiencia, CN1, CCN1 y Apalancamiento</h3>
+            <div class="modal-header ffc-modal-light">
+                <div style="display: flex; align-items: center; gap: 10px; background: transparent;">
+                    <img width="34" height="34" src="@Session["Logo"]" style="border-radius: 7px; background: #ffffff; padding: 2px;" />
+                    <h3 class="modal-title" style="margin: 0; font-size: 15px; font-weight: 700;">Nivel y Calidad del Capital &mdash; Suficiencia, CN1, CCN1 y Apalancamiento</h3>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ffffff !important; opacity: 0.9; font-size: 22px;"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
             </div>
-            <div class="modal-body" style="padding: 20px 24px; min-height: 480px; background: #ffffff;">
+            <div class="modal-body" style="padding: 14px 20px; background: #ffffff;">
                 <!-- Strip resumen con métricas clave del indicador / series -->
-                <div id="suficienciaModalKpiStrip" style="margin-bottom: 18px;"></div>
-                <div style="width: 100%; min-height: 460px; overflow: visible;">
+                <div id="suficienciaModalKpiStrip" style="margin-bottom: 12px;"></div>
+                <div style="width: 100%; min-height: 300px; overflow: visible;">
                     @modelData.pSuficiencia
                 </div>
             </div>
@@ -784,7 +784,7 @@
             new { nombre = "Inversiones en títulos valores / Activo productivo", anterior = FormatVal(modelData.InversionesTitulos, 0, "N2", "%"), actual = FormatVal(modelData.InversionesTitulos, 1, "N2", "%"), variacion = pdfVarText(GetVal(modelData.InversionesTitulos, 1), GetVal(modelData.InversionesTitulos, 0), true), varColor = pdfVarColor(GetVal(modelData.InversionesTitulos, 1), GetVal(modelData.InversionesTitulos, 0), false) },
             new { nombre = "Captaciones a plazo con el público / Pasivo con costo", anterior = FormatVal(modelData.CaptacionesPlazo, 0, "N2", "%"), actual = FormatVal(modelData.CaptacionesPlazo, 1, "N2", "%"), variacion = pdfVarText(GetVal(modelData.CaptacionesPlazo, 1), GetVal(modelData.CaptacionesPlazo, 0), true), varColor = pdfVarColor(GetVal(modelData.CaptacionesPlazo, 1), GetVal(modelData.CaptacionesPlazo, 0), false) },
             new { nombre = "Concentración de los 20 inversionistas", anterior = FormatVal(modelData.Concentracion20, 0, "N2", "%"), actual = FormatVal(modelData.Concentracion20, 1, "N2", "%"), variacion = pdfVarText(GetVal(modelData.Concentracion20, 1), GetVal(modelData.Concentracion20, 0), true), varColor = pdfVarColor(GetVal(modelData.Concentracion20, 1), GetVal(modelData.Concentracion20, 0), true) },
-            new { nombre = "Estimaciones cartera / Mora > 90 días y cobro judicial", anterior = ((GetVal(modelData.EstimacionesMora, 0) / 100m).ToString("N2")) + "x", actual = ((GetVal(modelData.EstimacionesMora, 1) / 100m).ToString("N2")) + "x", variacion = pdfVarText(GetVal(modelData.EstimacionesMora, 1), GetVal(modelData.EstimacionesMora, 0), true), varColor = pdfVarColor(GetVal(modelData.EstimacionesMora, 1), GetVal(modelData.EstimacionesMora, 0), false) },
+            new { nombre = "Estimaciones cartera / Mora > 90 días y cobro judicial", anterior = FormatVal(modelData.EstimacionesMora, 0, "N2", " veces"), actual = FormatVal(modelData.EstimacionesMora, 1, "N2", " veces"), variacion = pdfVarText(GetVal(modelData.EstimacionesMora, 1), GetVal(modelData.EstimacionesMora, 0), false) + " veces", varColor = pdfVarColor(GetVal(modelData.EstimacionesMora, 1), GetVal(modelData.EstimacionesMora, 0), false) },
             new { nombre = "Pérdida Esperada Cartera Total / Estimación deterioro", anterior = FormatVal(modelData.PerdidaEsperada, 0, "N2", "%"), actual = FormatVal(modelData.PerdidaEsperada, 1, "N2", "%"), variacion = pdfVarText(GetVal(modelData.PerdidaEsperada, 1), GetVal(modelData.PerdidaEsperada, 0), true), varColor = pdfVarColor(GetVal(modelData.PerdidaEsperada, 1), GetVal(modelData.PerdidaEsperada, 0), true) },
             new { nombre = "Índice de Cobertura de Liquidez (ICL)", anterior = FormatVal(modelData.ICL, 0, "N2", " veces"), actual = FormatVal(modelData.ICL, 1, "N2", " veces"), variacion = pdfVarText(GetVal(modelData.ICL, 1), GetVal(modelData.ICL, 0), false) + " veces", varColor = pdfVarColor(GetVal(modelData.ICL, 1), GetVal(modelData.ICL, 0), false) },
             new { nombre = "Disponibilidades / Captaciones a la vista", anterior = FormatVal(modelData.DisponibilidadesVista, 0, "N2", "%"), actual = FormatVal(modelData.DisponibilidadesVista, 1, "N2", "%"), variacion = pdfVarText(GetVal(modelData.DisponibilidadesVista, 1), GetVal(modelData.DisponibilidadesVista, 0), true), varColor = pdfVarColor(GetVal(modelData.DisponibilidadesVista, 1), GetVal(modelData.DisponibilidadesVista, 0), false) }
@@ -1049,12 +1049,16 @@
         }
 
         $('#mSuficiencia').on('shown.bs.modal', function () {
+            var modalDom = this;
             setTimeout(function () {
                 renderSuficienciaKpi(0);
                 if (typeof Highcharts !== 'undefined' && Highcharts.charts) {
+                    var dynH = (typeof window.computeModalChartHeight === 'function')
+                        ? window.computeModalChartHeight(modalDom, null)
+                        : Math.max(300, Math.min(480, (window.innerHeight || 768) - 240));
                     Highcharts.charts.forEach(function (c) {
-                        if (c) {
-                            try { c.reflow(); } catch (e) {}
+                        if (c && c.renderTo && $(c.renderTo).closest('#mSuficiencia').length) {
+                            try { c.setSize(null, dynH, false); } catch (e) { try { c.reflow(); } catch (e2) {} }
                         }
                     });
                 }

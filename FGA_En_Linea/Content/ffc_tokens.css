@@ -130,12 +130,12 @@ html, body {
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 6px 18px !important;
-    padding: 14px 24px 12px 24px !important;
+    gap: 4px 14px !important;
+    padding: 10px 18px 9px 18px !important;
     background: var(--ffc-surface) !important;
     border-bottom: 2px solid var(--ffc-primary) !important;
     box-shadow: 0 2px 8px rgba(0, 63, 107, 0.06) !important;
-    margin-bottom: 18px !important;
+    margin-bottom: 12px !important;
 }
 
 /* Fila superior dedicada para el enlace "Volver a..." cuando es hijo directo */
@@ -275,7 +275,15 @@ html, body {
 }
 
 section.content {
-    padding: 0 24px 24px 24px !important;
+    padding: 0 18px 18px 18px !important;
+}
+
+/* Eliminar doble/triple padding cuando una vista anida section.content dentro de tabs o tarjetas */
+section.content section.content,
+.tab-content section.content,
+.nav-tabs-custom section.content {
+    padding: 0 !important;
+    min-height: 0 !important;
 }
 
 /* ==========================================================================
@@ -288,8 +296,8 @@ section.content {
     background: var(--ffc-surface) !important;
     border: 1px solid var(--ffc-border) !important;
     border-radius: var(--ffc-radius-lg) !important;
-    padding: 12px 18px !important;
-    margin-bottom: 18px !important;
+    padding: 9px 14px !important;
+    margin-bottom: 12px !important;
     box-shadow: var(--ffc-shadow-sm) !important;
     overflow: visible !important;
 }
@@ -320,6 +328,19 @@ section.content {
     min-width: 0 !important;
     width: auto !important;
     max-width: 100% !important;
+}
+
+/* Respetar alineación al extremo derecho en acciones finales (Descargar / Supuestos) */
+.modern-filter-toolbar > .filter-item[style*="margin-left: auto"],
+.modern-filter-toolbar > .filter-item[style*="margin-left:auto"],
+.modern-filter-card .filter-item[style*="margin-left: auto"],
+.modern-filter-card .filter-item[style*="margin-left:auto"] {
+    margin-left: auto !important;
+}
+
+.report-toolbar-card .liquidez-hidden-filter,
+.liquidez-hidden-filter {
+    display: none !important;
 }
 
 .hub-filter-card .hub-filter-row {
@@ -613,12 +634,20 @@ a.pill-item.active {
 /* ==========================================================================
    E. PESTAÑAS (TABS — SUBRAYADO INFERIOR ÚNICO FFC), TARJETAS KPI Y TABLAS
    ========================================================================== */
+.nav-tabs,
+.nav-tabs-custom > .nav-tabs,
+.balance-modern-tabs,
+.balance-nav-tabs,
+.er-nav-tabs {
+    border-bottom: 2px solid #e2e8f0 !important;
+}
+
 .nav-tabs > li,
 .nav-tabs > li.active,
 .nav-tabs-custom > .nav-tabs > li,
 .nav-tabs-custom > .nav-tabs > li.active {
     border-top: none !important;
-    margin-bottom: -1px;
+    margin-bottom: -2px !important;
 }
 
 .nav-tabs > li > a,
@@ -635,6 +664,25 @@ a.pill-item.active {
     border-right: none !important;
     border-bottom: 3px solid transparent !important;
     border-radius: 6px 6px 0 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.nav-tabs > li > a:focus,
+.nav-tabs-custom > .nav-tabs > li > a:focus,
+.balance-nav-tabs > li > a:focus,
+.balance-modern-tabs > li > a:focus,
+.er-nav-tabs > li > a:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.nav-tabs > li > a:focus-visible,
+.nav-tabs-custom > .nav-tabs > li > a:focus-visible {
+    outline: none !important;
+    box-shadow: inset 0 0 0 2px rgba(0, 113, 173, 0.28) !important;
 }
 
 .nav-tabs > li.active > a,
@@ -673,24 +721,30 @@ a.pill-item.active {
     border-right: none !important;
     border-bottom: 3px solid var(--ffc-primary) !important;
     font-weight: 700 !important;
-    background-color: var(--ffc-surface) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 .liquidez-estres-page .nav-tabs > li.active > a,
 .liquidez-estres-page .nav-tabs > li.active > a:hover,
 .liquidez-estres-page .nav-tabs > li.active > a:focus {
-    color: #c2410c !important;
+    color: var(--ffc-primary) !important;
     border-top: none !important;
     border-left: none !important;
     border-right: none !important;
-    border-bottom: 3px solid var(--ffc-orange, #FE7235) !important;
+    border-bottom: 3px solid var(--ffc-primary) !important;
     font-weight: 700 !important;
-    background-color: var(--ffc-surface) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 .nav-tabs > li:not(.active) > a:hover {
     color: var(--ffc-primary) !important;
-    background-color: var(--ffc-primary-soft) !important;
+    background-color: rgba(230, 241, 248, 0.55) !important;
     border-top: none !important;
     border-left: none !important;
     border-right: none !important;
@@ -698,9 +752,43 @@ a.pill-item.active {
 }
 
 .liquidez-estres-page .nav-tabs > li:not(.active) > a:hover {
-    color: var(--ffc-orange, #FE7235) !important;
-    background-color: #fff7ed !important;
-    border-bottom: 3px solid #fed7aa !important;
+    color: var(--ffc-primary) !important;
+    background-color: rgba(230, 241, 248, 0.55) !important;
+    border-bottom: 3px solid var(--ffc-primary-border) !important;
+}
+
+/* Densidad optimizada para contenedores de pestañas y tarjetas (sin espacios muertos ni bordes redondeados en barra de tabs) */
+.nav-tabs-custom {
+    margin-bottom: 14px !important;
+}
+
+.nav-tabs-custom > .nav-tabs {
+    background: transparent !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin-bottom: 14px !important;
+    padding: 0 !important;
+}
+
+.nav-tabs > li > a > i,
+.nav-tabs-custom > .nav-tabs > li > a > i,
+.balance-modern-tabs > li > a > i,
+.balance-nav-tabs > li > a > i,
+.er-nav-tabs > li > a > i {
+    color: var(--ffc-primary) !important;
+}
+
+.nav-tabs-custom > .nav-tabs > li > a {
+    padding: 9px 16px !important;
+    font-size: 13px !important;
+}
+
+.nav-tabs-custom > .tab-content {
+    padding: 12px 14px !important;
 }
 
 /* Tarjetas contenedoras y KPI homogéneas */
@@ -715,6 +803,49 @@ a.pill-item.active {
     box-shadow: var(--ffc-shadow-sm) !important;
 }
 
+.modern-table-card {
+    margin: 0 0 14px 0 !important;
+}
+
+.modern-table-card > .box-header {
+    padding: 10px 14px !important;
+}
+
+.modern-table-card > .box-body {
+    padding: 10px 14px !important;
+}
+
+.modern-table-card .dataTables_wrapper {
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+.modern-table-card .dt-buttons {
+    margin-bottom: 8px !important;
+}
+
+.nav-tabs-custom .tab-content .row {
+    margin-left: -7px;
+    margin-right: -7px;
+}
+
+.nav-tabs-custom .tab-content .row > [class*="col-"] {
+    padding-left: 7px;
+    padding-right: 7px;
+}
+
+.nav-tabs-custom .tab-content .dataTables_wrapper .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.nav-tabs-custom .tab-content .dataTables_wrapper .row > [class*="col-"] {
+    padding-left: 0;
+    padding-right: 0;
+}
+
 .kpi-alert-card .kpi-num,
 .kpi-stat-value,
 .kpi-number-display,
@@ -725,16 +856,22 @@ a.pill-item.active {
 }
 
 /* Tablas corporativas FFC */
-table.tabla-liquidez-azul thead,
-table.tabla-liquidez-azul thead tr,
-table.tabla-liquidez-azul thead th,
-.table-sticky-container thead th.col-sticky-first,
-.table-rdl-balance thead th,
-.table-facturacion thead th {
+.table-rdl-balance thead th {
     background: var(--ffc-primary-dark) !important;
     background-color: var(--ffc-primary-dark) !important;
     color: #ffffff !important;
     border-bottom: 2px solid var(--ffc-primary) !important;
+}
+
+table.tabla-liquidez-azul thead,
+table.tabla-liquidez-azul thead tr,
+table.tabla-liquidez-azul thead th,
+.table-sticky-container thead th.col-sticky-first,
+.table-facturacion thead th {
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    color: #003F6B !important;
+    border-bottom: 2.5px solid #0071AD !important;
 }
 
 .modern-data-table:not(.tabla-liquidez-azul) thead th {
@@ -832,20 +969,169 @@ table.tabla-liquidez-azul thead th,
     opacity: 1 !important;
 }
 
-/* Preservar estilo rojo suave en modales de confirmación de eliminación */
+/* Encabezado limpio para modales de confirmación de eliminación (sin rojo legado) */
 .modal-header[style*="#fef2f2"],
 .modal-header[style*="#dc2626"],
 .modal-header.modal-header-danger {
-    background: #fef2f2 !important;
-    border-bottom: 1px solid #fecaca !important;
-    color: #991b1b !important;
+    background: #f8fafc !important;
+    background-image: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    color: #003F6B !important;
 }
 
 .modal-header[style*="#fef2f2"] .modal-title,
 .modal-header[style*="#fef2f2"] h4,
+.modal-header[style*="#dc2626"] .modal-title,
+.modal-header.modal-header-danger .modal-title,
+.modal-header.modal-header-danger h4 {
+    color: #003F6B !important;
+}
+
 .modal-header[style*="#fef2f2"] i.fa,
-.modal-header[style*="#dc2626"] .modal-title {
-    color: #991b1b !important;
+.modal-header.modal-header-danger i.fa,
+.modal-header.ffc-modal-light i.fa-exclamation-triangle,
+.modal-header.ffc-modal-light i.fa-trash {
+    color: #D95B26 !important;
+}
+
+/* Encabezado limpio / claro unificado para todos los popups de gráficos (.ffc-modal-light) */
+.modal-header.ffc-modal-light,
+#mPopUp .modal-header,
+#mPopUp .modal-header.ffc-modal-light,
+.modal .indicador-detalle-header,
+.wrapper .content-wrapper .content .modal .indicador-detalle-header {
+    background: #f8fafc !important;
+    background-image: none !important;
+    color: #003F6B !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 10px 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+}
+
+.modal-header.ffc-modal-light::after,
+#mPopUp .modal-header::after {
+    display: none !important;
+}
+
+.modal-header.ffc-modal-light .modal-title,
+.modal-header.ffc-modal-light .box-title,
+.modal-header.ffc-modal-light h1,
+.modal-header.ffc-modal-light h2,
+.modal-header.ffc-modal-light h3,
+.modal-header.ffc-modal-light h4,
+.modal-header.ffc-modal-light h5,
+#mPopUp .modal-header .modal-title,
+#mPopUp .modal-header h3,
+.modal .indicador-detalle-header .box-title {
+    color: #003F6B !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    margin: 0 !important;
+}
+
+.modal-header.ffc-modal-light i.fa,
+#mPopUp .modal-header i.fa,
+.modal .indicador-detalle-header i.fa {
+    color: #0071AD !important;
+}
+
+.modal-header.ffc-modal-light i.fa.fa-exclamation-triangle,
+.modal-header.ffc-modal-light i.fa.fa-trash {
+    color: #D95B26 !important;
+}
+
+.modal-header.ffc-modal-light .btn:not(.btn-default) i.fa,
+.modal-header.ffc-modal-light button.btn-modern-filter i.fa {
+    color: #ffffff !important;
+}
+
+.modal-header.ffc-modal-light .ffc-modal-subtitle,
+.modal-header.ffc-modal-light [id^="pSubEntidad"],
+.modal-header.ffc-modal-light #modalTrendSubtitulo,
+#mPopUp .modal-header [id^="pSubEntidad"] {
+    color: #64748b !important;
+    font-weight: 500 !important;
+}
+
+.modal-header.ffc-modal-light img,
+#mPopUp .modal-header img {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 7px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 2px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+    object-fit: contain !important;
+}
+
+.modal-header.ffc-modal-light .close,
+#mPopUp .modal-header .close,
+.modal .indicador-detalle-header .close,
+.modal .btn-cerrar-indicador-modal {
+    color: #475569 !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    opacity: 1 !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 18px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    text-shadow: none !important;
+    padding: 0 !important;
+    transition: all 0.15s ease !important;
+}
+
+.modal-header.ffc-modal-light .close:hover,
+#mPopUp .modal-header .close:hover,
+.modal .indicador-detalle-header .close:hover,
+.modal .btn-cerrar-indicador-modal:hover {
+    background: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+    color: #003F6B !important;
+    opacity: 1 !important;
+}
+
+/* Controles internos del encabezado claro en popups de gráficos */
+.modal-header.ffc-modal-light select.form-control,
+#mPopUp .modal-header select.form-control {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 2px 24px 2px 8px !important;
+    line-height: 1.2 !important;
+}
+
+.modal-header.ffc-modal-light .btn-toggle-3d-modal,
+#mPopUp .modal-header .btn-toggle-3d-modal {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+.modal-header.ffc-modal-light .btn-toggle-3d-modal:hover,
+#mPopUp .modal-header .btn-toggle-3d-modal:hover {
+    background: #e6f1f8 !important;
+    border-color: #0071AD !important;
+    color: #003F6B !important;
+}
+
+.modal-header.ffc-modal-light .btn-toggle-3d-modal.active-3d,
+#mPopUp .modal-header .btn-toggle-3d-modal.active-3d {
+    background: #E6F1F8 !important;
+    border-color: #0071AD !important;
+    color: #003F6B !important;
 }
 
 /* ==========================================================================
@@ -901,8 +1187,246 @@ table td [class*="pill"] {
     color: var(--ffc-primary) !important;
 }
 
+/* Homologación de botones legacy Bootstrap 3 hacia identidad FFC */
+.btn-info {
+    background-color: var(--ffc-primary) !important;
+    border-color: var(--ffc-primary-hover) !important;
+    color: #ffffff !important;
+}
+.btn-info:hover,
+.btn-info:focus {
+    background-color: var(--ffc-primary-hover) !important;
+    border-color: var(--ffc-primary-dark) !important;
+    color: #ffffff !important;
+}
+.btn-success {
+    background-color: var(--ffc-primary) !important;
+    border-color: var(--ffc-primary-hover) !important;
+    color: #ffffff !important;
+}
+.btn-success:hover,
+.btn-success:focus {
+    background-color: var(--ffc-primary-dark) !important;
+    border-color: var(--ffc-primary-dark) !important;
+    color: #ffffff !important;
+}
+.alert-success {
+    background-color: var(--ffc-primary-soft) !important;
+    border-color: var(--ffc-primary-border) !important;
+    color: var(--ffc-primary-dark) !important;
+}
+
+/* ==========================================================================
+   K. CINTA KPI EJECUTIVA UNIFICADA (.ffc-kpi-ribbon + .ffc-entity-bar)
+      Estándar compacto compartido por Liquidez (Contractual y Estrés),
+      Origen, Proyección Matriz, Alertas, SUGEF, Cierre y Remediación.
+   ========================================================================== */
+.ffc-entity-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.ffc-entity-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+.ffc-entity-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid #dce6ef;
+    background: #ffffff;
+    padding: 2px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.ffc-entity-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ffc-primary-dark);
+    line-height: 1.25;
+}
+.ffc-entity-meta {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.3;
+}
+.ffc-entity-meta strong {
+    color: var(--ffc-primary-dark);
+    font-weight: 700;
+}
+.ffc-entity-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.ffc-kpi-ribbon {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: #f8fafc;
+    border: 1px solid #dce6ef;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+.ffc-kpi-ribbon.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ffc-kpi-ribbon.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ffc-kpi-ribbon.cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ffc-kpi-cell {
+    padding: 11px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    background: #f8fafc;
+    min-width: 0;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ffc-kpi-cell + .ffc-kpi-cell {
+    border-left: 1px solid #e2e8f0;
+}
+.ffc-kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+    line-height: 1.25;
+}
+.ffc-kpi-label i {
+    font-size: 11.5px;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+.ffc-kpi-value {
+    font-size: 19.5px;
+    font-weight: 800;
+    color: var(--ffc-primary-dark);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ffc-kpi-value.is-coral { color: #D95B26 !important; }
+.ffc-kpi-value.is-blue { color: var(--ffc-primary) !important; }
+.ffc-kpi-value.is-muted { color: #475569 !important; }
+.ffc-kpi-sub {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.25;
+    min-width: 0;
+}
+.ffc-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.ffc-dot.blue { background: #0071AD; }
+.ffc-dot.sky { background: #6DB5CB; }
+.ffc-dot.navy { background: #003F6B; }
+.ffc-dot.coral { background: #FE7235; }
+.ffc-dot.slate { background: #94A3B8; }
+
+.ffc-kpi-dual {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 1px;
+}
+.ffc-kpi-dual-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 1.3;
+}
+.ffc-kpi-dual-row .k {
+    color: #64748b;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.ffc-kpi-dual-row .v {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 13.5px;
+    color: var(--ffc-primary-dark);
+    white-space: nowrap;
+}
+.ffc-kpi-dual-row .v.is-coral { color: #D95B26 !important; }
+.ffc-kpi-dual-row .v.is-blue { color: var(--ffc-primary) !important; }
+
+/* Modo filtro rápido clicable (Alertas / Riesgo de Crédito) */
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell {
+    cursor: pointer;
+    user-select: none;
+}
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell:hover {
+    background: #f1f7fc;
+    box-shadow: inset 0 2px 0 #6DB5CB;
+}
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.is-active,
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.active,
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.active-filter {
+    background: #E6F1F8 !important;
+    box-shadow: inset 0 3px 0 #0071AD !important;
+}
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.is-active .ffc-kpi-label,
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.active .ffc-kpi-label,
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.active-filter .ffc-kpi-label {
+    color: var(--ffc-primary-dark) !important;
+}
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.is-active .ffc-kpi-label i,
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.active .ffc-kpi-label i,
+.ffc-kpi-ribbon.is-selectable .ffc-kpi-cell.active-filter .ffc-kpi-label i {
+    color: var(--ffc-primary) !important;
+}
+
 /* Responsivo: en pantallas pequeñas el breadcrumb pasa limpio debajo del título */
 @media (max-width: 991px) {
+    .ffc-kpi-ribbon,
+    .ffc-kpi-ribbon.cols-3,
+    .ffc-kpi-ribbon.cols-4,
+    .ffc-kpi-ribbon.cols-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ffc-kpi-cell {
+        border-left: none !important;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .ffc-kpi-cell:nth-child(even) {
+        border-left: 1px solid #e2e8f0 !important;
+    }
     .content-header {
         padding: 12px 16px !important;
     }
@@ -913,5 +1437,778 @@ table td [class*="pill"] {
     .breadcrumb.modern-breadcrumb-pill {
         margin-left: 0 !important;
         margin-top: 6px !important;
+    }
+}
+
+/* ==========================================================================
+   H. IMPRESIÓN PROFESIONAL POR PESTAÑA ACTIVA (BALANCE / ER / ORIGEN)
+   ========================================================================== */
+.er-donut-layout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.er-donut-layout > .er-donut-wrapper {
+    flex: 0 0 49%;
+    min-width: 185px;
+    width: 49%;
+}
+
+.er-donut-legend {
+    flex: 1 1 51%;
+    min-width: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.er-donut-legend-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    line-height: 1.3;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.15s ease;
+}
+
+.er-donut-legend-item.is-hidden {
+    opacity: 0.42;
+    text-decoration: line-through;
+}
+
+.er-donut-legend-name {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: #334155;
+    font-weight: 500;
+    min-width: 0;
+}
+
+.er-donut-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.er-donut-legend-pct {
+    color: #0f172a;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+    .er-donut-layout {
+        flex-direction: column;
+    }
+    .er-donut-layout > .er-donut-wrapper,
+    .er-donut-legend {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}
+
+body.ffc-print-reflow-landscape .er-donut-layout,
+.ffc-print-active-tab-page .er-donut-layout {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+body.ffc-print-reflow-landscape .er-donut-layout > .er-donut-wrapper {
+    flex: 0 0 47% !important;
+    width: 47% !important;
+    min-width: 0 !important;
+}
+
+body.ffc-print-reflow-landscape .er-donut-legend {
+    flex: 1 1 53% !important;
+    gap: 8px !important;
+}
+
+body.ffc-print-reflow-landscape .er-donut-legend-item {
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+}
+
+.ffc-print-only-banner {
+    display: none;
+}
+
+/* Preparación temporal de ancho de hoja horizontal para reflow preciso de Highcharts (980px cabe simétrico en Carta y A4 con margen 8mm) */
+body.ffc-print-reflow-landscape .content-wrapper,
+body.ffc-print-reflow-landscape .right-side {
+    margin-left: 0 !important;
+    width: 980px !important;
+    max-width: none !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page {
+    width: 980px !important;
+    min-width: 980px !important;
+    max-width: 980px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page .modern-table-card {
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion > .row::before,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion > .row::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion > .row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin: 0 0 12px 0 !important;
+    width: 100% !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion > .row > .col-md-6 {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    float: none !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .dash-card {
+    min-height: 0 !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .dash-card > .row::before,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .dash-card > .row::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .dash-card > .row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    margin: 0 !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .dash-card > .row > .col-sm-5 {
+    width: 40% !important;
+    flex: 0 0 40% !important;
+    max-width: 40% !important;
+    padding: 0 !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .dash-card > .row > .col-sm-7 {
+    width: 60% !important;
+    flex: 0 0 60% !important;
+    max-width: 60% !important;
+    padding: 0 0 0 6px !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartComposicionPasivoPatri,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartActivoDonut,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartVarActivo,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartVarPasivos,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartVarPasivoCosto,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartVarPatrimonio {
+    height: 225px !important;
+    width: 100% !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartComposicionPasivoPatri .highcharts-data-label text,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartComposicionPasivoPatri .highcharts-data-label tspan {
+    font-size: 8.5px !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartIngresosDonutER,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartIngresosEvolucionER,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartGastosDonutER,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #chartGastosEvolucionER {
+    height: 205px !important;
+    width: 100% !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-card {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    margin-bottom: 8px !important;
+    background: #ffffff !important;
+    box-sizing: border-box !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-header {
+    margin-bottom: 4px !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-title {
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-subtitle,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-desc {
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-icon {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 15px !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-card > .row::before,
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-card > .row::after {
+    display: none !important;
+    content: none !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-card > .row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    margin: 0 !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-donut-col {
+    width: 47% !important;
+    flex: 0 0 47% !important;
+    max-width: 47% !important;
+    float: none !important;
+    border-right: 1px solid #e2e8f0 !important;
+    padding: 0 12px 0 0 !important;
+    box-sizing: border-box !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page #tab_composicion .er-comp-evol-col {
+    width: 53% !important;
+    flex: 0 0 53% !important;
+    max-width: 53% !important;
+    float: none !important;
+    padding: 0 0 0 12px !important;
+    box-sizing: border-box !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page .er-donut-center-badge {
+    width: 112px !important;
+    max-width: 112px !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page .er-donut-center-title {
+    font-size: 9.5px !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page .er-donut-center-amount {
+    font-size: 14px !important;
+}
+
+body.ffc-print-reflow-landscape .ffc-print-active-tab-page .er-donut-center-unit {
+    font-size: 9.5px !important;
+}
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    html,
+    body,
+    body.modern-dashboard-body,
+    .wrapper,
+    .skin-blue .wrapper,
+    body:not(.sidebar-collapse) .content-wrapper,
+    body:not(.sidebar-collapse) .right-side,
+    body.sidebar-collapse .content-wrapper,
+    body.sidebar-collapse .right-side,
+    .content-wrapper,
+    .right-side,
+    .content {
+        margin: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        overflow: visible !important;
+        float: none !important;
+    }
+
+    .main-header,
+    .main-sidebar,
+    .main-footer,
+    .control-sidebar,
+    .control-sidebar-bg,
+    .content-header,
+    .report-toolbar-card,
+    .modern-filter-card,
+    .breadcrumb,
+    .no-print,
+    .highcharts-exporting-group,
+    .highcharts-contextbutton,
+    .btn-section-collapse,
+    .btn-chart-expand,
+    .btn-ampliar,
+    #starkloader,
+    #sacChatbotLauncher,
+    #sacChatbotWindow,
+    .sac-chatbot-launcher,
+    .sac-chatbot-window,
+    #chatbot-widget-root,
+    .chatbot-fab,
+    .fga-toast-container,
+    .modal,
+    .modal-backdrop {
+        display: none !important;
+    }
+
+    body.ffc-print-reflow-landscape .content-wrapper,
+    body.ffc-print-reflow-landscape .right-side,
+    body.ffc-print-reflow-landscape .ffc-print-active-tab-page,
+    .ffc-print-active-tab-page {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Contenedores limpios sin overflow:hidden que recorte páginas */
+    .ffc-print-active-tab-page .modern-table-card,
+    .ffc-print-active-tab-page .nav-tabs-custom,
+    .ffc-print-active-tab-page .tab-content,
+    .ffc-print-active-tab-page .report-paper-container,
+    .ffc-print-active-tab-page .balance-table-scroll-wrapper,
+    .ffc-print-active-tab-page .table-responsive {
+        overflow: visible !important;
+        max-height: none !important;
+        min-height: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+    }
+
+    /* Mostrar ÚNICAMENTE la pestaña activa (sobreescribe regla global de liquidez.css) */
+    .ffc-print-active-tab-page .nav-tabs,
+    .ffc-print-active-tab-page .balance-modern-tabs,
+    .ffc-print-active-tab-page .er-nav-tabs {
+        display: none !important;
+    }
+
+    .ffc-print-active-tab-page .tab-content > .tab-pane {
+        display: none !important;
+        visibility: hidden !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    .ffc-print-active-tab-page .tab-content > .tab-pane.active {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    /* Membrete solo visible en impresión (usado en pestaña Composición) */
+    .ffc-print-active-tab-page .ffc-print-only-banner {
+        display: flex !important;
+        margin-bottom: 14px !important;
+        padding-bottom: 10px !important;
+    }
+
+    /* Encabezados de tabla repetibles y filas sin cortes */
+    .ffc-print-active-tab-page table thead {
+        display: table-header-group;
+    }
+
+    .ffc-print-active-tab-page table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .ffc-print-active-tab-page .table-rdl-balance {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    .ffc-print-active-tab-page .table-rdl-balance thead th,
+    .ffc-print-active-tab-page .table-rdl-balance tbody td,
+    .ffc-print-active-tab-page .table-rdl-balance tfoot td {
+        min-width: 0 !important;
+        position: static !important;
+        font-size: 9.5px !important;
+        padding: 3.5px 5px !important;
+        line-height: 1.25 !important;
+    }
+
+    /* Ajuste fino para la tabla de 13 columnas de Análisis (Balance y ER) */
+    .ffc-print-active-tab-page #tbAnalisisNativo thead th,
+    .ffc-print-active-tab-page #tbAnalisisNativo tbody td {
+        font-size: 8px !important;
+        padding: 2.5px 3.5px !important;
+        white-space: nowrap !important;
+    }
+
+    .ffc-print-active-tab-page #tbAnalisisNativo thead th:first-child,
+    .ffc-print-active-tab-page #tbAnalisisNativo tbody td:first-child {
+        white-space: normal !important;
+        max-width: 195px !important;
+    }
+
+    /* Composición de Balance: 2 tarjetas por fila con CSS Grid sin desborde lateral */
+    .ffc-print-active-tab-page #tab_composicion .ffc-print-only-banner {
+        margin-bottom: 10px !important;
+        padding-bottom: 8px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .ffc-print-only-banner .report-header-logo {
+        max-height: 42px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion > .row::before,
+    .ffc-print-active-tab-page #tab_composicion > .row::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion > .row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin: 0 0 10px 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion > .row > .col-md-6 {
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        float: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 9px 11px !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        background: #ffffff !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card-header {
+        margin-bottom: 6px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card-bar {
+        width: 0 !important;
+        border-left: 4px solid #0071AD !important;
+        height: 28px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card-title {
+        font-size: 12.5px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card-subtitle {
+        font-size: 10px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card > .row::before,
+    .ffc-print-active-tab-page #tab_composicion .dash-card > .row::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card > .row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        margin: 0 !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card > .row > .col-sm-5 {
+        width: 40% !important;
+        flex: 0 0 40% !important;
+        max-width: 40% !important;
+        padding: 0 !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card > .row > .col-sm-7 {
+        width: 60% !important;
+        flex: 0 0 60% !important;
+        max-width: 60% !important;
+        padding: 0 0 0 6px !important;
+    }
+
+    .ffc-print-active-tab-page #chartComposicionPasivoPatri,
+    .ffc-print-active-tab-page #chartActivoDonut,
+    .ffc-print-active-tab-page #chartVarActivo,
+    .ffc-print-active-tab-page #chartVarPasivos,
+    .ffc-print-active-tab-page #chartVarPasivoCosto,
+    .ffc-print-active-tab-page #chartVarPatrimonio {
+        height: 225px !important;
+        width: 100% !important;
+    }
+
+    /* Ocultar etiquetas externas del donut de Activo en papel (los % ya figuran en la tabla adjunta) */
+    .ffc-print-active-tab-page #chartActivoDonut .highcharts-data-labels,
+    .ffc-print-active-tab-page #chartActivoDonut .highcharts-data-label-connector {
+        display: none !important;
+    }
+
+    .ffc-print-active-tab-page #chartComposicionPasivoPatri .highcharts-data-label text,
+    .ffc-print-active-tab-page #chartComposicionPasivoPatri .highcharts-data-label tspan {
+        font-size: 8.5px !important;
+    }
+
+    .ffc-print-active-tab-page #donutCenterActivoBalance {
+        font-size: 11px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card table.table {
+        width: 100% !important;
+        table-layout: auto !important;
+        margin-bottom: 4px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card table.table th,
+    .ffc-print-active-tab-page #tab_composicion .dash-card table.table td {
+        padding: 4px 5px !important;
+        font-size: 9.5px !important;
+        line-height: 1.25 !important;
+        white-space: nowrap !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card table.table th:first-child,
+    .ffc-print-active-tab-page #tab_composicion .dash-card table.table td:first-child {
+        white-space: normal !important;
+        text-align: left !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .dash-card table.table th:not(:first-child),
+    .ffc-print-active-tab-page #tab_composicion .dash-card table.table td:not(:first-child) {
+        text-align: right !important;
+    }
+
+    /* Composición de Estado de Resultados: Donut + Evolución lado a lado (1 sola hoja horizontal) */
+    .ffc-print-active-tab-page #chartIngresosDonutER,
+    .ffc-print-active-tab-page #chartIngresosEvolucionER,
+    .ffc-print-active-tab-page #chartGastosDonutER,
+    .ffc-print-active-tab-page #chartGastosEvolucionER {
+        height: 205px !important;
+        width: 100% !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-card {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 8px 12px !important;
+        margin-top: 0 !important;
+        margin-bottom: 8px !important;
+        background: #ffffff !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-header {
+        margin-bottom: 4px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-title {
+        font-size: 13.5px !important;
+        line-height: 1.2 !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-subtitle,
+    .ffc-print-active-tab-page #tab_composicion .er-comp-desc {
+        font-size: 10.5px !important;
+        line-height: 1.2 !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-icon {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 15px !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-note {
+        margin-top: 6px !important;
+        margin-bottom: 0 !important;
+        padding: 7px 12px !important;
+        font-size: 11px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-card > .row::before,
+    .ffc-print-active-tab-page #tab_composicion .er-comp-card > .row::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-card > .row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        margin: 0 !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion.active {
+        width: 980px !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        box-sizing: border-box !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-donut-col {
+        width: 47% !important;
+        flex: 0 0 47% !important;
+        max-width: 47% !important;
+        float: none !important;
+        border-right: 1px solid #e2e8f0 !important;
+        padding: 0 12px 0 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .ffc-print-active-tab-page #tab_composicion .er-comp-evol-col {
+        width: 53% !important;
+        flex: 0 0 53% !important;
+        max-width: 53% !important;
+        float: none !important;
+        padding: 0 0 0 12px !important;
+        box-sizing: border-box !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-layout {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-layout > .er-donut-wrapper {
+        flex: 0 0 47% !important;
+        width: 47% !important;
+        min-width: 0 !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-legend {
+        flex: 1 1 53% !important;
+        gap: 8px !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-legend-item {
+        font-size: 10.5px !important;
+        line-height: 1.25 !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-center-badge {
+        width: 112px !important;
+        max-width: 112px !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-center-title {
+        font-size: 9.5px !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-center-amount {
+        font-size: 14px !important;
+    }
+
+    .ffc-print-active-tab-page .er-donut-center-unit {
+        font-size: 9.5px !important;
+    }
+
+    /* Origen y Aplicación: 2 columnas Origen / Aplicación lado a lado */
+    .ffc-print-active-tab-page #tab_origen > .row::before,
+    .ffc-print-active-tab-page #tab_origen > .row::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    .ffc-print-active-tab-page #tab_origen > .row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin: 0 !important;
+    }
+
+    .ffc-print-active-tab-page #tab_origen > .row > .col-md-6 {
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        float: none !important;
+    }
+
+    .ffc-print-active-tab-page .ffc-kpi-ribbon {
+        margin-bottom: 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .ffc-print-active-tab-page .highcharts-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        max-height: 100% !important;
+    }
+
+    .ffc-print-active-tab-page .highcharts-container svg.highcharts-root {
+        max-width: 100% !important;
+        max-height: 100% !important;
+        display: block !important;
+    }
+
+    .ffc-print-active-tab-page #donutCenterActivoBalance > div:first-child {
+        font-size: 10.5px !important;
+    }
+
+    .ffc-print-active-tab-page #donutCenterActivoBalance > div:last-child {
+        font-size: 9px !important;
     }
 }

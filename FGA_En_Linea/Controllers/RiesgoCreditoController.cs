@@ -28,10 +28,10 @@ namespace FGA.Controllers
             catch { }
 
             // Sincronizar entidad con sesión
-            string currentEntidad = !string.IsNullOrWhiteSpace(idEntidad) ? idEntidad.Trim() : (Session["IdEntidad"]?.ToString() ?? "2");
+            string currentEntidad = GetCurrentEntidadOrDefault(idEntidad);
             Session["IdEntidad"] = currentEntidad;
 
-            string nombreEntidad = Session["NomEntidad"]?.ToString() ?? "COOPENAE";
+            string nombreEntidad = Session["NomEntidad"]?.ToString() ?? "Entidad Cooperativa";
             var entidades = CargarListaEntidades(currentEntidad, out nombreEntidad);
 
             string paramCorte = !string.IsNullOrEmpty(periodo) ? periodo : fechaCorte;
@@ -46,7 +46,7 @@ namespace FGA.Controllers
         {
             try
             {
-                string currentEntidad = idEntidad ?? Session["IdEntidad"]?.ToString() ?? "2";
+                string currentEntidad = GetCurrentEntidadOrDefault(idEntidad);
                 string paramCorte = !string.IsNullOrEmpty(periodo) ? periodo : fechaCorte;
                 DateTime dtCorte = DeterminarFechaCorte(paramCorte);
                 string currentSegmento = !string.IsNullOrEmpty(segmento) ? segmento : "Todos";
@@ -95,7 +95,7 @@ namespace FGA.Controllers
         {
             try
             {
-                string currentEntidad = idEntidad ?? Session["IdEntidad"]?.ToString() ?? "2";
+                string currentEntidad = GetCurrentEntidadOrDefault(idEntidad);
                 string paramCorte = !string.IsNullOrEmpty(periodo) ? periodo : fechaCorte;
                 DateTime dtCorte = DeterminarFechaCorte(paramCorte);
 
@@ -110,7 +110,7 @@ namespace FGA.Controllers
 
         private SelectList CargarListaEntidades(string entidadSeleccionada, out string nombreSeleccionado)
         {
-            nombreSeleccionado = Session["NomEntidad"]?.ToString() ?? "COOPENAE";
+            nombreSeleccionado = Session["NomEntidad"]?.ToString() ?? "Entidad Cooperativa";
             var items = new List<SelectListItem>();
             try
             {
@@ -134,9 +134,10 @@ namespace FGA.Controllers
             }
             catch
             {
-                items.Add(new SelectListItem { Value = "2", Text = "COOPENAE", Selected = true });
-                items.Add(new SelectListItem { Value = "1", Text = "COOPEALIANZA" });
-                items.Add(new SelectListItem { Value = "3", Text = "CREDECOOP" });
+                if (!string.IsNullOrWhiteSpace(entidadSeleccionada))
+                {
+                    items.Add(new SelectListItem { Value = entidadSeleccionada, Text = nombreSeleccionado, Selected = true });
+                }
             }
             return new SelectList(items, "Value", "Text", entidadSeleccionada);
         }
@@ -156,8 +157,7 @@ namespace FGA.Controllers
                 }
             }
 
-            // Fecha base de análisis calibrada del proyecto (Setiembre 2026)
-            return new DateTime(2026, 9, 1);
+            return GetUltimoMesCerradoFallback();
         }
 
         private List<string> Generar12MesesTexto(DateTime dtCorte)

@@ -101,23 +101,22 @@ namespace FGA.Controllers
                         Series serie;
                         i = 0;
 
-                        // Paleta ejecutiva moderna y distintiva para segmentos de tasas de crédito
-                        // Cada color posee un matiz completamente diferente y armónico
+                        // Paleta corporativa oficial FFC para segmentos de tasas de crédito
                         string[] paletaDistintiva = new string[]
                         {
-                            "#2563eb", // Azul cobalto real
-                            "#7c3aed", // Violeta real / Púrpura corporativo
-                            "#059669", // Verde esmeralda fresco
-                            "#0284c7", // Celeste océano vibrante
-                            "#d97706", // Miel ocre dorado
-                            "#e11d48", // Coral rosa ejecutivo
-                            "#0d9488", // Teal financiero
-                            "#4338ca", // Índigo corporativo
-                            "#10b981", // Menta esmeralda
-                            "#64748b"  // Slate neutro
+                            "#0071AD", // Azul primario FFC
+                            "#6DB5CB", // Celeste corporativo FFC
+                            "#003F6B", // Azul profundo FFC
+                            "#B7D8DF", // Celeste suave FFC
+                            "#94A3B8", // Gris pizarra neutro
+                            "#0099D6", // Azul claro acento FFC
+                            "#565656", // Gris oscuro neutro
+                            "#3B82A6", // Azul acero FFC
+                            "#FE7235", // Coral acento FFC
+                            "#CBD5E1"  // Gris claro
                         };
 
-                        // Mapeo semántico de alta estética para categorías de crédito de la SUGEF
+                        // Mapeo semántico corporativo FFC para categorías de crédito SUGEF
                         Func<string, int, Color> resolverColorSegmento = (nombre, idx) =>
                         {
                             if (!string.IsNullOrWhiteSpace(nombre))
@@ -125,31 +124,31 @@ namespace FGA.Controllers
                                 string s = nombre.Trim().ToLowerInvariant();
 
                                 if (s.Contains("revolutivo") || s.Contains("tarjeta"))
-                                    return ColorTranslator.FromHtml("#2563eb"); // Azul cobalto real (Revolutivos)
+                                    return ColorTranslator.FromHtml("#003F6B"); // Azul profundo FFC (Revolutivos)
 
                                 if (s.Contains("tasa ponderada") || s.Contains("ponderada total"))
-                                    return ColorTranslator.FromHtml("#ea580c"); // Naranja institucional cálido (Referencia ponderada global destacada)
+                                    return ColorTranslator.FromHtml("#FE7235"); // Coral acento FFC (Referencia ponderada global)
 
                                 if (s.Contains("consumo") || s.Contains("personal"))
-                                    return ColorTranslator.FromHtml("#7c3aed"); // Violeta real (Consumo)
+                                    return ColorTranslator.FromHtml("#0071AD"); // Azul primario FFC (Consumo)
 
                                 if (s.Contains("empresarial 1") || s.Contains("corporativo 1"))
-                                    return ColorTranslator.FromHtml("#059669"); // Verde esmeralda (Empresarial 1)
+                                    return ColorTranslator.FromHtml("#6DB5CB"); // Celeste corporativo (Empresarial 1)
 
                                 if (s.Contains("empresarial 2") || s.Contains("corporativo 2"))
-                                    return ColorTranslator.FromHtml("#0284c7"); // Celeste océano (Empresarial 2)
+                                    return ColorTranslator.FromHtml("#0099D6"); // Azul claro FFC (Empresarial 2)
 
                                 if (s.Contains("vehicular") || s.Contains("auto"))
-                                    return ColorTranslator.FromHtml("#e11d48"); // Coral rosa (Vehiculares)
+                                    return ColorTranslator.FromHtml("#3B82A6"); // Azul acero FFC (Vehiculares)
 
                                 if (s.Contains("vivienda") || s.Contains("hipotec"))
-                                    return ColorTranslator.FromHtml("#0d9488"); // Teal financiero (Vivienda)
+                                    return ColorTranslator.FromHtml("#B7D8DF"); // Celeste suave FFC (Vivienda)
 
                                 if (s.Contains("empresarial 3") || s.Contains("corporativo 3") || s.Contains("micro"))
-                                    return ColorTranslator.FromHtml("#d97706"); // Miel / Ocre dorado (Empresarial 3)
+                                    return ColorTranslator.FromHtml("#565656"); // Gris oscuro neutro (Empresarial 3)
 
                                 if (s.Contains("no aplica") || s.Contains("otro"))
-                                    return ColorTranslator.FromHtml("#64748b"); // Slate neutro (No aplica)
+                                    return ColorTranslator.FromHtml("#94A3B8"); // Gris pizarra neutro (No aplica)
                             }
                             return ColorTranslator.FromHtml(paletaDistintiva[idx % paletaDistintiva.Length]);
                         };
@@ -500,21 +499,21 @@ namespace FGA.Controllers
                         new Series{
                             Name = "Margen Ponderado",
                             Data = new Data(Margen),
-                            Color = ColorTranslator.FromHtml("#2F5597"),
+                            Color = ColorTranslator.FromHtml("#003F6B"),
                             Type = ChartTypes.Areaspline,
-                            PlotOptionsAreaspline = HighChart.getAreasplinePercent(0.18, 2)
+                            PlotOptionsAreaspline = HighChart.getAreasplinePercent(0.16, 2)
                         },
                         new Series{
                             Name = "Tasa Activa Implícita",
                             Data = new Data(TasaActivo),
-                            Color = ColorTranslator.FromHtml("#0284c7"),
+                            Color = ColorTranslator.FromHtml("#0071AD"),
                             Type = ChartTypes.Spline,
                             PlotOptionsSpline = HighChart.getSplinePercent(3)
                         },
                         new Series{
                             Name = "Tasa Pasiva Implícita",
                             Data = new Data(TasaPasivo),
-                            Color = ColorTranslator.FromHtml("#ea580c"),
+                            Color = ColorTranslator.FromHtml("#6DB5CB"),
                             Type = ChartTypes.Spline,
                             PlotOptionsSpline = HighChart.getSplineDashPercent(2)
                         },

@@ -111,6 +111,68 @@
     window.mostrarToastInfo = function (m, t) { window.mostrarToast(m, 'info', t); };
     window.mostrarToastAdvertencia = function (m, t) { window.mostrarToast(m, 'warning', t || 'Advertencia'); };
 
+    // Modal de confirmación institucional FFC (reemplaza confirm() nativo del navegador)
+    window.confirmarAccionFFC = function (mensaje, onConfirm, opciones) {
+        opciones = opciones || {};
+        var titulo = opciones.titulo || 'Confirmar acci\u00f3n';
+        var textoConfirmar = opciones.textoConfirmar || 'Confirmar';
+        var textoCancelar = opciones.textoCancelar || 'Cancelar';
+        var peligroso = !!opciones.peligroso;
+
+        if (!window.jQuery || typeof jQuery.fn.modal !== 'function') {
+            if (window.confirm(mensaje) && typeof onConfirm === 'function') {
+                onConfirm();
+            }
+            return;
+        }
+
+        var $modal = $('#modalConfirmarAccionFFC');
+        if (!$modal.length) {
+            var html =
+                '<div class="modal fade" id="modalConfirmarAccionFFC" tabindex="-1" role="dialog" aria-hidden="true" style="z-index: 10900;">' +
+                '  <div class="modal-dialog modal-sm" style="max-width: 440px; width: 92%; margin: 110px auto;">' +
+                '    <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 18px 40px rgba(15,23,42,0.22);">' +
+                '      <div class="modal-header" style="background: linear-gradient(135deg, #003F6B 0%, #0071AD 100%); color: #ffffff; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between;">' +
+                '        <h4 class="modal-title" id="ffcConfirmTitle" style="margin: 0; font-size: 14.5px; font-weight: 700; color: #ffffff !important; display: flex; align-items: center; gap: 8px;"></h4>' +
+                '        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar" style="color: #ffffff !important; opacity: 0.9; font-size: 20px; line-height: 1; margin: 0;">&times;</button>' +
+                '      </div>' +
+                '      <div class="modal-body" style="padding: 20px 20px 18px 20px; background: #ffffff;">' +
+                '        <p id="ffcConfirmMessage" style="margin: 0; font-size: 13.5px; color: #334155; line-height: 1.55;"></p>' +
+                '      </div>' +
+                '      <div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 11px 18px; display: flex; justify-content: flex-end; gap: 8px;">' +
+                '        <button type="button" id="ffcConfirmCancelBtn" class="btn btn-default" data-dismiss="modal" style="border-radius: 7px; font-weight: 600; font-size: 12.5px; padding: 6px 15px;"></button>' +
+                '        <button type="button" id="ffcConfirmOkBtn" class="btn btn-primary" style="border-radius: 7px; font-weight: 600; font-size: 12.5px; padding: 6px 16px;"></button>' +
+                '      </div>' +
+                '    </div>' +
+                '  </div>' +
+                '</div>';
+            $('body').append(html);
+            $modal = $('#modalConfirmarAccionFFC');
+        }
+
+        var iconClass = peligroso ? 'fa-exclamation-triangle' : 'fa-question-circle';
+        $modal.find('#ffcConfirmTitle').html('<i class="fa ' + iconClass + '"></i> ' + $('<div>').text(titulo).html());
+        $modal.find('#ffcConfirmMessage').text(mensaje || '');
+        $modal.find('#ffcConfirmCancelBtn').text(textoCancelar);
+
+        var $okBtn = $modal.find('#ffcConfirmOkBtn');
+        $okBtn.text(textoConfirmar);
+        if (peligroso) {
+            $okBtn.css({ background: '#FE7235', borderColor: '#ea580c', color: '#ffffff' });
+        } else {
+            $okBtn.css({ background: '#0071AD', borderColor: '#005A8C', color: '#ffffff' });
+        }
+
+        $okBtn.off('click.ffcConfirm').on('click.ffcConfirm', function () {
+            $modal.modal('hide');
+            if (typeof onConfirm === 'function') {
+                onConfirm();
+            }
+        });
+
+        $modal.modal('show');
+    };
+
     if (window.jQuery) {
         jQuery.sticky = function (msg, opts) {
             var tipo = 'success';

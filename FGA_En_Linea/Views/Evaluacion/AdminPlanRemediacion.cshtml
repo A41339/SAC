@@ -34,40 +34,22 @@
 
 <section class="content">
 
-    <!-- Tarjetas de metricas -->
-    <div class="row plan-rem-metrics-row">
-        <div class="col-md-4 col-sm-6 col-xs-12">
-            <div class="stat-metric-card">
-                <div class="stat-metric-icon stat-metric-icon-blue">
-                    <i class="fa fa-university"></i>
-                </div>
-                <div>
-                    <div class="stat-metric-label">Total Entidades</div>
-                    <div class="stat-metric-value">@totalEntidades</div>
-                </div>
-            </div>
+    <!-- Cinta KPI de métricas unificada -->
+    <div class="ffc-kpi-ribbon cols-3" style="margin-bottom: 16px;">
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Total Entidades</span><i class="fa fa-university"></i></div>
+            <div class="ffc-kpi-value">@totalEntidades</div>
+            <div class="ffc-kpi-sub"><span class="ffc-dot navy"></span> Cooperativas registradas</div>
         </div>
-        <div class="col-md-4 col-sm-6 col-xs-12">
-            <div class="stat-metric-card">
-                <div class="stat-metric-icon stat-metric-icon-green">
-                    <i class="fa fa-check-circle"></i>
-                </div>
-                <div>
-                    <div class="stat-metric-label">Con Plan Cargado</div>
-                    <div class="stat-metric-value-green">@conPlan</div>
-                </div>
-            </div>
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Con Plan Cargado</span><i class="fa fa-check-circle"></i></div>
+            <div class="ffc-kpi-value is-blue">@conPlan</div>
+            <div class="ffc-kpi-sub"><span class="ffc-dot blue"></span> Documentación recibida</div>
         </div>
-        <div class="col-md-4 col-sm-6 col-xs-12">
-            <div class="stat-metric-card">
-                <div class="stat-metric-icon stat-metric-icon-red">
-                    <i class="fa fa-clock-o"></i>
-                </div>
-                <div>
-                    <div class="stat-metric-label">Pendientes de Cargar</div>
-                    <div class="stat-metric-value-red">@sinPlan</div>
-                </div>
-            </div>
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Pendientes de Cargar</span><i class="fa fa-clock-o"></i></div>
+            <div class="ffc-kpi-value @(sinPlan > 0 ? "is-coral" : "")">@sinPlan</div>
+            <div class="ffc-kpi-sub"><span class="ffc-dot @(sinPlan > 0 ? "coral" : "slate")"></span> Requieren seguimiento</div>
         </div>
     </div>
 
@@ -352,7 +334,7 @@
         if (input.files && input.files[0]) {
             var file = input.files[0];
             if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-                alert('El archivo seleccionado debe ser un documento PDF (.pdf).');
+                window.mostrarToastAdvertencia('El archivo seleccionado debe ser un documento PDF (.pdf).');
                 input.value = '';
                 $('#lblNombreArchivo').html('Haga clic para seleccionar el archivo PDF');
                 return;
@@ -366,13 +348,13 @@
         e.preventDefault();
         var idEntidad = $('#modalSubirIdEntidad').val();
         if (!idEntidad) {
-            alert('Debe seleccionar una entidad.');
+            window.mostrarToastAdvertencia('Debe seleccionar una entidad.');
             return;
         }
 
         var fileInput = document.getElementById('inputArchivoPdf');
         if (!fileInput.files || fileInput.files.length === 0) {
-            alert('Debe seleccionar el archivo PDF del plan de remediación.');
+            window.mostrarToastAdvertencia('Debe seleccionar el archivo PDF del plan de remediación.');
             return;
         }
 
@@ -427,25 +409,27 @@
     });
 
     function confirmarEliminarPlan(idEntidad, nombreEntidad) {
-        if (!confirm('¿Está seguro de que desea eliminar el Plan de Remediación de ' + nombreEntidad + '? Esta acción no se puede deshacer.')) {
-            return;
-        }
-
-        $.ajax({
-            url: '@Url.Action("EliminarPlanRemediacion", "Evaluacion")',
-            type: 'POST',
-            data: { idEntidad: idEntidad },
-            success: function (res) {
-                if (res.success) {
-                    alert(res.message);
-                    window.location.reload();
-                } else {
-                    alert('Error: ' + res.message);
-                }
+        window.confirmarAccionFFC(
+            '¿Está seguro de que desea eliminar el Plan de Remediación de ' + nombreEntidad + '? Esta acción no se puede deshacer.',
+            function () {
+                $.ajax({
+                    url: '@Url.Action("EliminarPlanRemediacion", "Evaluacion")',
+                    type: 'POST',
+                    data: { idEntidad: idEntidad },
+                    success: function (res) {
+                        if (res.success) {
+                            window.mostrarToastExito(res.message || 'Plan eliminado correctamente.');
+                            setTimeout(function () { window.location.reload(); }, 600);
+                        } else {
+                            window.mostrarToastError(res.message || 'No se pudo eliminar el plan.');
+                        }
+                    },
+                    error: function () {
+                        window.mostrarToastError('Ocurrió un error al intentar eliminar el plan.');
+                    }
+                });
             },
-            error: function () {
-                alert('Ocurrió un error al intentar eliminar el plan.');
-            }
-        });
+            { titulo: 'Eliminar Plan de Remediación', textoConfirmar: 'Eliminar', peligroso: true }
+        );
     }
 </script>

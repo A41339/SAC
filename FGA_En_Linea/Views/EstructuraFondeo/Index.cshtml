@@ -9,7 +9,7 @@
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
         <div>
             <h1 style="margin: 0; font-size: 18px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 8px;">
-                <i class="fa fa-database" style="color: #ea580c;"></i>
+                <i class="fa fa-database" style="color: #0071AD;"></i>
                 Estructura de Fondeo
             </h1>
             <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">
@@ -67,10 +67,10 @@
                         </button>
                     </div>
 
-                    <!-- Acceso Rápido de Periodos (Mes, Trimestre, Acumulado, Anual) -->
+                    <!-- Comparativo de Periodos (Mes, Trimestre, Acumulado, Anual) -->
                     <div class="filter-item" style="display: flex; flex-direction: column; gap: 4px;">
                         <label style="margin: 0; font-size: 12px; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
-                            <i class="fa fa-clock-o" style="color: #0071AD;"></i> Acceso R&aacute;pido:
+                            <i class="fa fa-sliders" style="color: #0071AD;"></i> Comparativo:
                         </label>
                         <div class="quick-period-group" style="display: flex; flex-direction: row; align-items: center; gap: 4px;">
                             <button type="button" class="btn-quick-period" onclick="setQuickPeriodFondeo('month')" title="&Uacute;ltimo Mes">Mes</button>
@@ -148,13 +148,13 @@
 <div class="modal fade" id="modalTablaDatos" tabindex="-1" role="dialog" aria-labelledby="modalTablaTitulo" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document" style="width: 90%; max-width: 1050px;">
         <div class="modal-content" style="border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: none;">
-            <div class="modal-header" style="background: linear-gradient(135deg, #003F6B 0%, #0071AD 100%); color: #ffffff; padding: 16px 22px;">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar" style="color: #ffffff; opacity: 0.8; text-shadow: none; font-size: 22px;">
+            <div class="modal-header ffc-modal-light">
+                <h4 class="modal-title" id="modalTablaTitulo" style="font-size: 16px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 8px; margin: 0;">
+                    <i class="fa fa-table" style="color: #0071AD;"></i> Datos del Gráfico
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
                     <span aria-hidden="true">&times;</span>
                 </button>
-                <h4 class="modal-title" id="modalTablaTitulo" style="font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa fa-table"></i> Datos del Gráfico
-                </h4>
             </div>
             <div class="modal-body" style="padding: 22px; max-height: 520px; overflow-y: auto;">
                 <div id="modalTablaContenido">
@@ -162,7 +162,7 @@
                 </div>
             </div>
             <div class="modal-footer" style="padding: 14px 22px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
-                <button type="button" id="btnDescargarExcelDesdeModal" class="btn" style="background: #16a34a; color: #ffffff; font-weight: 600; font-size: 13px; border-radius: 6px; padding: 7px 16px; display: flex; align-items: center; gap: 6px;">
+                <button type="button" id="btnDescargarExcelDesdeModal" class="btn" style="background: #0071AD; color: #ffffff; font-weight: 600; font-size: 13px; border-radius: 6px; padding: 7px 16px; display: flex; align-items: center; gap: 6px;">
                     <i class="fa fa-file-excel-o"></i> Descargar
                 </button>
                 <button type="button" class="btn btn-default" data-dismiss="modal" style="font-weight: 600; font-size: 13px; border-radius: 6px; padding: 7px 18px;">
@@ -475,8 +475,8 @@
                 error: function () {
                     $('#graficaIndicadorContainer').html(
                         '<div style="padding: 40px; text-align: center;">' +
-                        '  <i class="fa fa-exclamation-triangle fa-2x" style="color:#ef4444; margin-bottom:10px;"></i>' +
-                        '  <p style="color:#ef4444; font-weight:600;">Ocurrió un error al generar el diagrama del indicador.</p>' +
+                        '  <i class="fa fa-exclamation-triangle fa-2x" style="color:#D95B26; margin-bottom:10px;"></i>' +
+                        '  <p style="color:#D95B26; font-weight:600;">Ocurrió un error al generar el diagrama del indicador.</p>' +
                         '  <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>' +
                         '</div>'
                     );
@@ -751,7 +751,7 @@
                     maxPadding: 0.15,
                     title: {
                         text: data.EjeYDerechoTitulo,
-                        style: { color: '#ea580c', fontWeight: '700', fontSize: '13.5px' }
+                        style: { color: '#D95B26', fontWeight: '700', fontSize: '13.5px' }
                     },
                     labels: {
                         format: data.TipoGrafico === 1 ? '₡{value:,.0f}M' : '{value}%',
@@ -807,12 +807,12 @@
                         enabled: true,
                         allowOverlap: true,
                         backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                        borderColor: '#ea580c',
+                        borderColor: '#FE7235',
                         borderWidth: 1,
                         borderRadius: 4,
                         padding: 3,
                         y: -12,
-                        style: { fontSize: '12px', fontWeight: '700', color: '#c2410c' }
+                        style: { fontSize: '12px', fontWeight: '700', color: '#D95B26' }
                     }
                 },
                 spline: {
@@ -820,12 +820,12 @@
                         enabled: true,
                         allowOverlap: true,
                         backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                        borderColor: '#ea580c',
+                        borderColor: '#FE7235',
                         borderWidth: 1,
                         borderRadius: 4,
                         padding: 3,
                         y: -12,
-                        style: { fontSize: '12px', fontWeight: '700', color: '#c2410c' }
+                        style: { fontSize: '12px', fontWeight: '700', color: '#D95B26' }
                     }
                 }
             };
@@ -929,14 +929,14 @@
                             x: esBarra ? 4 : 0,
                             y: esLinea ? -12 : (esBarra ? 0 : -6),
                             backgroundColor: esLinea ? 'rgba(255, 255, 255, 0.95)' : undefined,
-                            borderColor: esLinea ? (s.Color || '#ea580c') : undefined,
+                            borderColor: esLinea ? (s.Color || '#FE7235') : undefined,
                             borderWidth: esLinea ? 1 : 0,
                             borderRadius: esLinea ? 4 : 0,
                             padding: esLinea ? 3 : 2,
                             style: {
                                 fontSize: esBarra ? '11px' : '12px',
                                 fontWeight: '700',
-                                color: esLinea ? (s.Color || '#c2410c') : (esBarra ? '#1e293b' : '#003F6B'),
+                                color: esLinea ? (s.Color || '#D95B26') : (esBarra ? '#1e293b' : '#003F6B'),
                                 textOutline: 'none'
                             }
                         };

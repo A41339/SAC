@@ -899,25 +899,25 @@ namespace FGA.Model
             switch (i)
             {
                 case 0:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.AzulCorporativo); // #2F5597 (Azul primario FFC)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.AzulCorporativo);      // #0071AD (Azul primario FFC)
                 case 1:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.GrisAuxiliar);     // #959595 (Gris auxiliar FFC para series comparativas)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.AzulClaro);            // #6DB5CB (Celeste corporativo FFC)
                 case 2:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.AzulClaro);       // #0284c7 (Azul acento FFC)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.AzulOscuro);           // #003F6B (Azul profundo FFC)
                 case 3:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.NaranjaInstitucional); // #ea580c (Naranja FFC)
+                    return ColorTranslator.FromHtml("#B7D8DF");                                 // Celeste suave FFC
                 case 4:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.GrisPrincipal);   // #565656 (Gris principal FFC)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.GrisAuxiliar);         // #94A3B8 (Gris pizarra neutro)
                 case 5:
-                    return ColorTranslator.FromHtml("#6DB5CB");                            // Celeste medio FFC (sin verde)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.NaranjaInstitucional); // #FE7235 (Coral acento FFC)
                 case 6:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.AzulOscuro);      // #143750 (Azul oscuro FFC)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.GrisPrincipal);        // #565656 (Gris oscuro neutro)
                 case 7:
-                    return ColorTranslator.FromHtml("#B7D8DF");                            // Celeste claro FFC
+                    return ColorTranslator.FromHtml("#0099D6");                                 // Azul claro acento FFC
                 case 8:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.GrisBorde);       // #cbd5e1 (Gris suave FFC)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.GrisBorde);            // #cbd5e1 (Gris suave)
                 case 9:
-                    return ColorTranslator.FromHtml(FGAConstants.Colores.AmbarAlerta);     // #f59e0b (Ámbar acento FFC)
+                    return ColorTranslator.FromHtml(FGAConstants.Colores.AmbarAlerta);          // #D95B26 (Coral profundo FFC)
                 default:
                     return ColorTranslator.FromHtml(FGAConstants.Colores.AzulCorporativo);
             }
@@ -927,12 +927,12 @@ namespace FGA.Model
         {
             switch (tramo)
             {
-                case 0: return ColorTranslator.FromHtml(FGAConstants.Colores.AzulCorporativo); // 1 - 30 días: Azul Corporativo FFC (#2F5597, sin verde)
-                case 1: return ColorTranslator.FromHtml(FGAConstants.Colores.AzulClaro);       // 31 - 60 días: Celeste / Azul claro (#0284c7)
-                case 2: return ColorTranslator.FromHtml(FGAConstants.Colores.GrisAuxiliar);     // 61 - 90 días: Gris (#959595)
-                case 3: return ColorTranslator.FromHtml(FGAConstants.Colores.NaranjaInstitucional); // 91 - 180 días: Naranja (#ea580c)
-                case 4: return ColorTranslator.FromHtml(FGAConstants.Colores.GrisPrincipal);   // > 180 días: Gris oscuro (#565656)
-                case 5: return ColorTranslator.FromHtml(FGAConstants.Colores.AzulOscuro);      // Cobro Judicial: Azul Oscuro (#143750)
+                case 0: return ColorTranslator.FromHtml(FGAConstants.Colores.AzulCorporativo);      // 1 - 30 días: #0071AD
+                case 1: return ColorTranslator.FromHtml(FGAConstants.Colores.AzulClaro);            // 31 - 60 días: #6DB5CB
+                case 2: return ColorTranslator.FromHtml("#B7D8DF");                                 // 61 - 90 días: #B7D8DF
+                case 3: return ColorTranslator.FromHtml(FGAConstants.Colores.GrisAuxiliar);         // 91 - 180 días: #94A3B8
+                case 4: return ColorTranslator.FromHtml(FGAConstants.Colores.GrisPrincipal);        // > 180 días: #565656
+                case 5: return ColorTranslator.FromHtml(FGAConstants.Colores.NaranjaInstitucional); // Cobro Judicial: #FE7235
                 default: return ColorTranslator.FromHtml(FGAConstants.Colores.AzulCorporativo);
             }
         }

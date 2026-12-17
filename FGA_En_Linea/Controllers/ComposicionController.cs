@@ -990,7 +990,7 @@ namespace FGA.Controllers
 
             model.detalle = gp;
             model.pDetalle = pGp;
-            return PartialView("_GraficaDetallePopUp", model);
+            return PartialView("~/Views/Shared/_GraficaDetallePopUp.cshtml", model);
         }
 
         /*Gráficos financieros*/

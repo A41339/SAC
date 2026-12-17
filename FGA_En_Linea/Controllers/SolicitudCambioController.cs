@@ -362,7 +362,7 @@ namespace FGA.Controllers
             MailSend.Email.EnviarCorreoAduntos("Requerimiento #" + ObjSol.Id.ToString(), "<br /><br />  Se le informa que el requerimiento #" + ObjSol.Id.ToString() +
                                                " solicitado el día " + ObjSol.FechaRegistro.Value.ToShortDateString() + " por " + ObjSol.IdSolicitante.Nombre +
                                                " con el siguiente detalle: " + ObjSol.Descripcion + " ha pasado a estado <b>" + Estado.GetTooltip(ObjSol.IndEstado.Value) + ".</b>" +
-                                               " Realice las validaciones en la siguiente dirección: " + "https://www.ffc.co.cr/FFC/solicitudcambio/", destinatarios,
+                                               " Realice las validaciones en la siguiente dirección: " + Env.GetSiteRoot().TrimEnd('/') + "/SolicitudCambio/", destinatarios,
                                                ServidorCorreo, CuentaCorreo, CuentaCorreo, PasswordCorreo, path);
         }
 

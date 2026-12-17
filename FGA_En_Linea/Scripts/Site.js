@@ -83,7 +83,7 @@ $(function () {
             }
             if ($.fn.MonthPicker && !$input.hasClass('month-year-input')) {
                 $input.MonthPicker({
-                    Button: '<img class="month-picker-open-button" src="' + calImgSrc + '" onerror="this.onerror=null;this.src=\'https://www.ffc.co.cr/FFC/Content/images/calendar.png\';" />',
+                    Button: '<img class="month-picker-open-button" src="' + calImgSrc + '" onerror="this.onerror=null;this.style.display=\'none\';" />',
                     OnAfterMenuOpen: function () {
                         posicionarMenu($(this));
                         $('#MonthPicker_' + $(this).attr('id')).find('.ui-state-highlight').removeClass('ui-state-highlight');
@@ -234,4 +234,174 @@ $(function () {
         }
     });
 });
+
+// =============================================================================
+// Impresión limpia por pestaña activa (Balance General, ER, Origen y Aplicación)
+// Aislado en IIFE independiente para garantizar disponibilidad en todas las vistas
+// =============================================================================
+(function () {
+    var isPreparedForPrint = false;
+
+    function getActivePrintTabPane() {
+        return document.querySelector('.ffc-print-active-tab-page .tab-content > .tab-pane.active');
+    }
+
+    function updateDynamicPrintOrientation() {
+        var activePane = getActivePrintTabPane();
+        if (!activePane) return 'landscape';
+
+        // Orientación horizontal (landscape) por defecto en todos los reportes financieros tabulados y gráficos
+        var orientation = activePane.getAttribute('data-print-orientation') || 'landscape';
+
+        var styleEl = document.getElementById('ffcDynamicPrintPageStyle');
+        if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = 'ffcDynamicPrintPageStyle';
+            document.head.appendChild(styleEl);
+        }
+        var pageMargin = (orientation === 'landscape') ? '8mm' : '10mm';
+        styleEl.textContent = '@page { size: ' + orientation + '; margin: ' + pageMargin + '; }';
+        return orientation;
+    }
+
+    function reflowChartsInActivePane(isPrintMode) {
+        if (typeof Highcharts === 'undefined' || !Highcharts.charts) return;
+        var activePane = getActivePrintTabPane();
+        if (!activePane) return;
+
+        Highcharts.charts.forEach(function (chart) {
+            if (chart && chart.renderTo && activePane.contains(chart.renderTo)) {
+                try {
+                    if (isPrintMode === true) {
+                        if (typeof chart._ffcOrigSpacingTop === 'undefined') {
+                            var curTop = (chart.options && chart.options.chart && typeof chart.options.chart.spacingTop === 'number')
+                                ? chart.options.chart.spacingTop
+                                : (chart.spacing ? chart.spacing[0] : 55);
+                            var curBot = (chart.options && chart.options.chart && typeof chart.options.chart.spacingBottom === 'number')
+                                ? chart.options.chart.spacingBottom
+                                : (chart.spacing ? chart.spacing[2] : 15);
+                            chart._ffcOrigSpacingTop = curTop;
+                            chart._ffcOrigSpacingBottom = curBot;
+                            chart._ffcOrigAnim = chart.options && chart.options.chart ? chart.options.chart.animation : null;
+                        }
+                        var isPie = chart.options && chart.options.chart && chart.options.chart.type === 'pie';
+                        var upd = {
+                            chart: { animation: false },
+                            plotOptions: { series: { animation: false } }
+                        };
+                        if (isPie) {
+                            upd.chart.spacingTop = 6;
+                            upd.chart.spacingBottom = 6;
+                        } else if (chart._ffcOrigSpacingTop > 18) {
+                            upd.chart.spacingTop = 18;
+                        }
+                        chart.update(upd, false);
+                    } else if (isPrintMode === false && typeof chart._ffcOrigSpacingTop !== 'undefined') {
+                        var restoreUpd = {
+                            chart: {
+                                animation: chart._ffcOrigAnim,
+                                spacingTop: chart._ffcOrigSpacingTop,
+                                spacingBottom: chart._ffcOrigSpacingBottom
+                            },
+                            plotOptions: { series: { animation: chart._ffcOrigAnim } }
+                        };
+                        chart.update(restoreUpd, false);
+                    }
+                    var w = chart.renderTo.clientWidth;
+                    var h = chart.renderTo.clientHeight;
+                    if (w > 0 && h > 0) {
+                        chart.setSize(w, h, false);
+                    } else {
+                        chart.reflow();
+                    }
+                } catch (e) { }
+            }
+        });
+    }
+
+    function restoreAfterActiveTabPrint() {
+        isPreparedForPrint = false;
+        if (document.body && document.body.classList.contains('ffc-print-reflow-landscape')) {
+            document.body.classList.remove('ffc-print-reflow-landscape');
+            setTimeout(function () { reflowChartsInActivePane(false); }, 80);
+        }
+    }
+
+    function initActiveTabPrintHooks() {
+        if (!document.querySelector('.ffc-print-active-tab-page')) return;
+
+        updateDynamicPrintOrientation();
+
+        if (window.jQuery) {
+            window.jQuery(document).on('shown.bs.tab', '.ffc-print-active-tab-page a[data-toggle="tab"]', function () {
+                updateDynamicPrintOrientation();
+            });
+        }
+
+        window.addEventListener('beforeprint', function () {
+            if (isPreparedForPrint) return;
+            var orientation = updateDynamicPrintOrientation();
+            var activePane = getActivePrintTabPane();
+            if (activePane && activePane.id === 'tab_composicion' && typeof window.ffcEnsureBalanceComposicionCharts === 'function') {
+                try { window.ffcEnsureBalanceComposicionCharts(); } catch (e) { }
+            }
+            if (orientation === 'landscape' && activePane && (activePane.id === 'tab_composicion' || activePane.querySelector('.highcharts-container'))) {
+                isPreparedForPrint = true;
+                document.body.classList.add('ffc-print-reflow-landscape');
+                reflowChartsInActivePane(true);
+            }
+        });
+
+        window.addEventListener('afterprint', restoreAfterActiveTabPrint);
+
+        if (window.matchMedia) {
+            var mql = window.matchMedia('print');
+            var onPrintMediaChange = function (e) {
+                if (!e.matches) {
+                    restoreAfterActiveTabPrint();
+                }
+            };
+            if (typeof mql.addEventListener === 'function') {
+                mql.addEventListener('change', onPrintMediaChange);
+            } else if (typeof mql.addListener === 'function') {
+                mql.addListener(onPrintMediaChange);
+            }
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initActiveTabPrintHooks);
+    } else {
+        initActiveTabPrintHooks();
+    }
+
+    window.ffcPrintActiveTab = function (opts) {
+        opts = opts || {};
+        if (window.jQuery) {
+            window.jQuery('.btn-group.open').removeClass('open');
+        }
+
+        var orientation = updateDynamicPrintOrientation();
+        var activePane = getActivePrintTabPane();
+
+        if (typeof opts.prepareCharts === 'function') {
+            try { opts.prepareCharts(); } catch (e) { }
+        }
+
+        var hasCharts = activePane && (activePane.id === 'tab_composicion' || activePane.querySelector('.highcharts-container'));
+        if (hasCharts && orientation === 'landscape') {
+            isPreparedForPrint = true;
+            document.body.classList.add('ffc-print-reflow-landscape');
+            setTimeout(function () {
+                reflowChartsInActivePane(true);
+                setTimeout(function () {
+                    window.print();
+                }, 150);
+            }, 80);
+        } else {
+            window.print();
+        }
+        return false;
+    };
+})();
 

@@ -787,15 +787,15 @@ namespace FGA.Controllers
                     Series serie;
                     int i = 0;
 
-                    // Paleta graduada semafórica para los tramos de mora (centralizada en HighChart)
+                    // Paleta corporativa FFC graduada para tramos de mora (centralizada en HighChart)
                     Color[] moraColores = new Color[]
                     {
-                        HighChart.GetMoraColor(0), // 1 - 30 días: Verde esmeralda (#10b981)
-                        HighChart.GetMoraColor(1), // 31 - 60 días: Cyan (#06b6d4)
-                        HighChart.GetMoraColor(2), // 61 - 90 días: Ámbar (#f59e0b)
-                        HighChart.GetMoraColor(3), // 91 - 180 días: Naranja cálido (#ea580c)
-                        HighChart.GetMoraColor(4), // Más de 180 días: Rojo alerta (#e11d48)
-                        HighChart.GetMoraColor(5)  // Cobro Judicial: Borgoña / Rojo oscuro (#991b1b)
+                        HighChart.GetMoraColor(0), // 1 - 30 días: #0071AD
+                        HighChart.GetMoraColor(1), // 31 - 60 días: #6DB5CB
+                        HighChart.GetMoraColor(2), // 61 - 90 días: #B7D8DF
+                        HighChart.GetMoraColor(3), // 91 - 180 días: #94A3B8
+                        HighChart.GetMoraColor(4), // Más de 180 días: #565656
+                        HighChart.GetMoraColor(5)  // Cobro Judicial: #FE7235
                     };
 
                     foreach (Serie detalle in listaSeries.OrderByDescending(o => o.total))
@@ -819,7 +819,7 @@ namespace FGA.Controllers
                         Type = ChartTypes.Spline,
                         Name = "Al d\u00eda",
                         Data = new Data(AlDia),
-                        Color = HighChart.GetColor(0),
+                        Color = HighChart.GetColor(2),
                         YAxis = "AlDia",
                         PlotOptionsSpline = HighChart.getSplinePercent(3)
                     };

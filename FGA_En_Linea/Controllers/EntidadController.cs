@@ -45,7 +45,7 @@ namespace FGA.Controllers
                         indCargar = e.Ind_Cargar,
                         indValidar = e.Ind_Validar,
                         indEvaluacion = e.Ind_Evaluacion,
-                        logoUrl = "https://www.ffc.co.cr/img/secciones/afiliados/" + (e.Nombre ?? "").Trim() + ".jpg"
+                        logoUrl = BaseController.GetUrlBaseSecciones() + "/afiliados/" + (e.Nombre ?? "").Trim() + ".jpg"
                     }
                 }, JsonRequestBehavior.AllowGet);
             }
@@ -79,7 +79,7 @@ namespace FGA.Controllers
                         indCargar = (e.Ind_Cargar == true ? "Sí" : "No"),
                         indValidar = (e.Ind_Validar == true ? "Sí" : "No"),
                         indEvaluacion = (e.Ind_Evaluacion == true ? "Sí" : "No"),
-                        logoUrl = "https://www.ffc.co.cr/img/secciones/afiliados/" + (e.Nombre ?? "").Trim() + ".jpg"
+                        logoUrl = BaseController.GetUrlBaseSecciones() + "/afiliados/" + (e.Nombre ?? "").Trim() + ".jpg"
                     }
                 }, JsonRequestBehavior.AllowGet);
             }

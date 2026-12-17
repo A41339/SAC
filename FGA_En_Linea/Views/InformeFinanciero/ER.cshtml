@@ -4,6 +4,10 @@
     ViewBag.Title = "Estado de Resultados - " + (Model.NombreEntidad ?? "Entidad");
 }
 
+<style type="text/css">
+    @@page { size: landscape; margin: 8mm; }
+</style>
+
 <!-- ============================================================ -->
 <!-- ENCABEZADO Y MIGAS DE PAN                                    -->
 <!-- ============================================================ -->
@@ -29,7 +33,7 @@
 <!-- ============================================================ -->
 <!-- CONTENIDO PRINCIPAL                                          -->
 <!-- ============================================================ -->
-<section class="content" style="padding: 0 20px 24px 20px;">
+<section class="content ffc-print-active-tab-page" style="padding: 0 20px 24px 20px;">
 
     <!-- Barra de Filtros y Configuración de Parámetros -->
     <div class="report-toolbar-card">
@@ -78,13 +82,13 @@
                     <div class="pill-group">
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Mensual" })"
                            onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
-                           class="pill-item @(Model.TipoComparacion == "Mensual" ? "active" : "")">Mensual</a>
+                           class="pill-item @(Model.TipoComparacion == "Mensual" ? "active" : "")">Mes</a>
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Trimestral" })"
                            onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
-                           class="pill-item @(Model.TipoComparacion == "Trimestral" ? "active" : "")">Trimestral</a>
+                           class="pill-item @(Model.TipoComparacion == "Trimestral" ? "active" : "")">Trimestre</a>
                         <a href="@Url.Action("ER", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), Modalidad = Model.Modalidad, TipoComparacion = "Interanual" })"
                            onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarER', true);"
-                           class="pill-item @(Model.TipoComparacion == "Interanual" ? "active" : "")">Interanual</a>
+                           class="pill-item @(Model.TipoComparacion == "Interanual" ? "active" : "")">Anual</a>
                     </div>
                 </div>
             </div>
@@ -105,7 +109,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="javascript:window.print();" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
+                            <a href="javascript:void(0);" onclick="return ffcPrintActiveTab();" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
                                 <i class="fa fa-print text-primary" style="margin-right: 8px;"></i> Imprimir / Guardar PDF
                             </a>
                         </li>
@@ -299,7 +303,7 @@
             <!-- ======================================================== -->
             <!-- CEJILLA 2: ANÁLISIS FINANCIERO                           -->
             <!-- ======================================================== -->
-            <div class="tab-pane" id="tab_analisis">
+            <div class="tab-pane" id="tab_analisis" data-print-orientation="landscape">
                 <div class="report-paper-container">
 
                     <!-- Membrete Formal Análisis -->
@@ -461,7 +465,7 @@
             <!-- ======================================================== -->
             <!-- CEJILLA 3: COMPOSICIÓN (GRÁFICOS HIGHCHARTS)             -->
             <!-- ======================================================== -->
-            <div class="tab-pane" id="tab_composicion">
+            <div class="tab-pane" id="tab_composicion" data-print-orientation="landscape">
                 @{
                     var comp = Model.DatosComposicion ?? new FGA.Model.ComposicionERDTO();
                     var crCulture = (System.Globalization.CultureInfo)System.Globalization.CultureInfo.GetCultureInfo("es-CR").Clone();
@@ -469,7 +473,38 @@
                     crCulture.NumberFormat.NumberDecimalSeparator = ",";
                     string totalIngresosStr = (comp.TotalIngresosUltimo).ToString("#,##0", crCulture);
                     string totalGastosStr = (comp.TotalGastosUltimo).ToString("#,##0", crCulture);
+
+                    decimal sumIng = comp.CarteraUltimo + comp.InversionesUltimo + comp.DisponibilidadesUltimo + comp.OtrosIngresosUltimo;
+                    string pctIngCartera = (sumIng > 0 ? (comp.CarteraUltimo / sumIng) * 100m : 0m).ToString("0.0", crCulture) + "%";
+                    string pctIngInversiones = (sumIng > 0 ? (comp.InversionesUltimo / sumIng) * 100m : 0m).ToString("0.0", crCulture) + "%";
+                    string pctIngDisp = (sumIng > 0 ? (comp.DisponibilidadesUltimo / sumIng) * 100m : 0m).ToString("0.0", crCulture) + "%";
+                    string pctIngOtros = (sumIng > 0 ? (comp.OtrosIngresosUltimo / sumIng) * 100m : 0m).ToString("0.0", crCulture) + "%";
+
+                    decimal sumGas = comp.GastosPublicoUltimo + comp.GastosEntidadesUltimo + comp.OtrosGastosFinancierosUltimo;
+                    string pctGasPublico = (sumGas > 0 ? (comp.GastosPublicoUltimo / sumGas) * 100m : 0m).ToString("0.0", crCulture) + "%";
+                    string pctGasEntidades = (sumGas > 0 ? (comp.GastosEntidadesUltimo / sumGas) * 100m : 0m).ToString("0.0", crCulture) + "%";
+                    string pctGasOtros = (sumGas > 0 ? (comp.OtrosGastosFinancierosUltimo / sumGas) * 100m : 0m).ToString("0.0", crCulture) + "%";
                 }
+
+                <!-- Membrete Formal Solo Impresión -->
+                <div class="report-header-banner ffc-print-only-banner">
+                    <div style="min-width: 150px;">
+                        @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                        {
+                            <img src="@Model.LogoUrl" alt="Logo Entidad" class="report-header-logo" onerror="this.style.display='none';" />
+                        }
+                    </div>
+                    <div class="report-header-titles">
+                        <h1>COMPOSICI&Oacute;N DEL ESTADO DE RESULTADOS (@Model.Modalidad.ToUpper())</h1>
+                        <p class="entity-name">@Model.NombreEntidad.ToUpper()</p>
+                        <p class="report-subtitle">@Model.ComparacionTitulo &bull; @Model.ComparacionSubtitulo</p>
+                    </div>
+                    <div class="report-header-meta">
+                        <div><strong>Corte:</strong> @Model.PeriodoReferencia.ToString("MM/yyyy")</div>
+                        <div><strong>Modalidad:</strong> @Model.Modalidad</div>
+                        <div><strong>Moneda:</strong> CRC (Millones)</div>
+                    </div>
+                </div>
 
                 <!-- Fila 1: Ingresos (Donut de Composición + Evolución) -->
                 <div class="er-comp-card" style="margin-top: 10px;">
@@ -486,13 +521,33 @@
                                     <p class="er-comp-desc">Porcentaje de participaci&oacute;n</p>
                                 </div>
                             </div>
-                            <div class="er-donut-wrapper">
-                                <div id="chartIngresosDonutER" style="height: 290px; width: 100%;"></div>
-                                <div id="donutCenterIngresosER" class="er-donut-center-badge">
-                                    <div class="er-donut-center-title">Ingresos</div>
-                                    <div class="er-donut-center-amount">₡ @totalIngresosStr</div>
-                                    <div class="er-donut-center-unit">millones</div>
+                            <div class="er-donut-layout">
+                                <div class="er-donut-wrapper">
+                                    <div id="chartIngresosDonutER" style="height: 280px; width: 100%;"></div>
+                                    <div id="donutCenterIngresosER" class="er-donut-center-badge">
+                                        <div class="er-donut-center-title">Ingresos</div>
+                                        <div class="er-donut-center-amount">₡ @totalIngresosStr</div>
+                                        <div class="er-donut-center-unit">millones</div>
+                                    </div>
                                 </div>
+                                <ul class="er-donut-legend" aria-label="Leyenda de composición de ingresos">
+                                    <li class="er-donut-legend-item" onclick="toggleERDonutSlice('chartIngresosDonutER', 0, this)">
+                                        <span class="er-donut-legend-name"><span class="er-donut-legend-dot" style="background: #003F6B;"></span><span>Cartera de cr&eacute;dito</span></span>
+                                        <span class="er-donut-legend-pct">@pctIngCartera</span>
+                                    </li>
+                                    <li class="er-donut-legend-item" onclick="toggleERDonutSlice('chartIngresosDonutER', 1, this)">
+                                        <span class="er-donut-legend-name"><span class="er-donut-legend-dot" style="background: #0071AD;"></span><span>Instrumentos financieros</span></span>
+                                        <span class="er-donut-legend-pct">@pctIngInversiones</span>
+                                    </li>
+                                    <li class="er-donut-legend-item" onclick="toggleERDonutSlice('chartIngresosDonutER', 2, this)">
+                                        <span class="er-donut-legend-name"><span class="er-donut-legend-dot" style="background: #6DB5CB;"></span><span>Ingresos por disponibilidad</span></span>
+                                        <span class="er-donut-legend-pct">@pctIngDisp</span>
+                                    </li>
+                                    <li class="er-donut-legend-item" onclick="toggleERDonutSlice('chartIngresosDonutER', 3, this)">
+                                        <span class="er-donut-legend-name"><span class="er-donut-legend-dot" style="background: #94A3B8;"></span><span>Otros ingresos</span></span>
+                                        <span class="er-donut-legend-pct">@pctIngOtros</span>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
 
@@ -524,13 +579,29 @@
                                     <p class="er-comp-desc">Porcentaje de participaci&oacute;n</p>
                                 </div>
                             </div>
-                            <div class="er-donut-wrapper">
-                                <div id="chartGastosDonutER" style="height: 290px; width: 100%;"></div>
-                                <div id="donutCenterGastosER" class="er-donut-center-badge">
-                                    <div class="er-donut-center-title">Gastos</div>
-                                    <div class="er-donut-center-amount">₡ @totalGastosStr</div>
-                                    <div class="er-donut-center-unit">millones</div>
+                            <div class="er-donut-layout">
+                                <div class="er-donut-wrapper">
+                                    <div id="chartGastosDonutER" style="height: 280px; width: 100%;"></div>
+                                    <div id="donutCenterGastosER" class="er-donut-center-badge">
+                                        <div class="er-donut-center-title">Gastos</div>
+                                        <div class="er-donut-center-amount">₡ @totalGastosStr</div>
+                                        <div class="er-donut-center-unit">millones</div>
+                                    </div>
                                 </div>
+                                <ul class="er-donut-legend" aria-label="Leyenda de composición de gastos">
+                                    <li class="er-donut-legend-item" onclick="toggleERDonutSlice('chartGastosDonutER', 0, this)">
+                                        <span class="er-donut-legend-name"><span class="er-donut-legend-dot" style="background: #003F6B;"></span><span>Gastos por obligaciones con el p&uacute;blico</span></span>
+                                        <span class="er-donut-legend-pct">@pctGasPublico</span>
+                                    </li>
+                                    <li class="er-donut-legend-item" onclick="toggleERDonutSlice('chartGastosDonutER', 1, this)">
+                                        <span class="er-donut-legend-name"><span class="er-donut-legend-dot" style="background: #0071AD;"></span><span>Gastos por obligaciones con entidades</span></span>
+                                        <span class="er-donut-legend-pct">@pctGasEntidades</span>
+                                    </li>
+                                    <li class="er-donut-legend-item" onclick="toggleERDonutSlice('chartGastosDonutER', 2, this)">
+                                        <span class="er-donut-legend-name"><span class="er-donut-legend-dot" style="background: #6DB5CB;"></span><span>Otros gastos financieros</span></span>
+                                        <span class="er-donut-legend-pct">@pctGasOtros</span>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
 
@@ -566,12 +637,12 @@
 <div class="modal fade" id="modalAmpliarGraficoER" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="width: 85%; max-width: 1200px;">
         <div class="modal-content" style="border-radius: 8px;">
-            <div class="modal-header" style="background: #0071AD; color: #ffffff; border-radius: 8px 8px 0 0; padding: 12px 18px;">
-                <button type="button" class="close" data-dismiss="modal" style="color: #ffffff; opacity: 0.9;">&times;</button>
+            <div class="modal-header ffc-modal-light">
                 <h4 class="modal-title" id="modalGraficoTituloER" style="font-weight: 700; font-size: 15px;"></h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">&times;</button>
             </div>
-            <div class="modal-body" style="padding: 20px;">
-                <div id="containerGraficoModalER" style="height: 520px; width: 100%;"></div>
+            <div class="modal-body" style="padding: 14px 20px;">
+                <div id="containerGraficoModalER" style="min-height: 320px; width: 100%;"></div>
             </div>
             <div class="modal-footer" style="padding: 10px 18px; border-top: 1px solid #e2e8f0;">
                 <button type="button" class="btn btn-default" data-dismiss="modal" style="font-size: 12px; font-weight: 600;">Cerrar</button>
@@ -615,27 +686,61 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            // Paleta Corporativa Institucional
-            Highcharts.setOptions({
-                lang: {
-                    decimalPoint: ',',
-                    thousandsSep: '.',
-                    loading: 'Cargando...',
-                    contextButtonTitle: 'Menú contextual',
-                    viewData: '<i class="fa fa-table" style="color: #0071AD; margin-right: 8px;"></i> Ver tabla de datos',
-                    hideData: '<i class="fa fa-table" style="color: #0071AD; margin-right: 8px;"></i> Ocultar tabla de datos'
-                },
-                credits: { enabled: false }
-            });
-
             function updateDonutCenterPosition(chart, badgeId) {
                 if (!chart || !chart.series || !chart.series[0] || !chart.series[0].center) return;
                 var badge = document.getElementById(badgeId);
                 if (!badge) return;
                 var cx = chart.series[0].center[0] + chart.plotLeft;
                 var cy = chart.series[0].center[1] + chart.plotTop;
-                badge.style.left = cx + 'px';
-                badge.style.top = cy + 'px';
+                if (chart.chartWidth > 0 && chart.chartHeight > 0) {
+                    badge.style.left = ((cx / chart.chartWidth) * 100).toFixed(3) + '%';
+                    badge.style.top = ((cy / chart.chartHeight) * 100).toFixed(3) + '%';
+                } else {
+                    badge.style.left = cx + 'px';
+                    badge.style.top = cy + 'px';
+                }
+            }
+
+            // Evita colisiones entre etiquetas de barras (montos) y píldoras de variación (%) en pantalla y PDF
+            function avoidComboLabelOverlap(chart) {
+                if (!chart || !chart.series || chart.series.length < 2) return;
+                var colSeries = chart.series[0];
+                var lineSeries = chart.series[1];
+                if (!colSeries || !lineSeries || !colSeries.points || !lineSeries.points) return;
+
+                var minAllowedTop = -(chart.plotTop || 14) + 2;
+                var maxAllowedBottom = (chart.plotHeight || 160) - 2;
+                var len = Math.min(colSeries.points.length, lineSeries.points.length);
+                for (var i = 0; i < len; i++) {
+                    var cp = colSeries.points[i];
+                    var lp = lineSeries.points[i];
+                    if (!cp || !lp || !cp.dataLabel || !lp.dataLabel) continue;
+                    var cb = cp.dataLabel.getBBox();
+                    var lb = lp.dataLabel.getBBox();
+                    var cx = (cp.dataLabel.attr('translateX') || 0);
+                    var cy = (cp.dataLabel.attr('translateY') || 0);
+                    var lx = (lp.dataLabel.attr('translateX') || 0);
+                    var ly = (lp.dataLabel.attr('translateY') || 0);
+
+                    var cLeft = cx + cb.x, cRight = cLeft + cb.width, cTop = cy + cb.y, cBottom = cTop + cb.height;
+                    var lLeft = lx + lb.x, lRight = lLeft + lb.width, lTop = ly + lb.y, lBottom = lTop + lb.height;
+
+                    var horizOverlap = lLeft < (cRight + 3) && lRight > (cLeft - 3);
+                    var vertOverlap = lTop < (cBottom + 3) && lBottom > (cTop - 3);
+                    if (horizOverlap && vertOverlap) {
+                        var shiftUp = cTop - (lBottom + 3);
+                        var newTop = lTop + shiftUp;
+                        if (newTop >= minAllowedTop) {
+                            lp.dataLabel.attr({ translateY: ly + shiftUp });
+                        } else {
+                            // Si no hay espacio arriba del área del gráfico, ubicar la píldora justo debajo del marcador dentro de la barra
+                            var markerPlotY = (typeof lp.plotY === 'number') ? lp.plotY : cBottom;
+                            var belowTarget = Math.min(maxAllowedBottom - lb.height, Math.max(cBottom + 4, markerPlotY + 9));
+                            var shiftDown = belowTarget - lTop;
+                            lp.dataLabel.attr({ translateY: ly + shiftDown });
+                        }
+                    }
+                }
             }
 
             var commonExporting = {
@@ -687,47 +792,47 @@
             chartConfigsER['chartIngresosDonutER'] = {
                 chart: {
                     type: 'pie',
+                    spacingTop: 42,
+                    spacingRight: 4,
+                    spacingBottom: 4,
+                    spacingLeft: 4,
                     events: {
                         render: function () {
                             updateDonutCenterPosition(this, 'donutCenterIngresosER');
                         }
                     }
                 },
-                exporting: commonExporting,
+                exporting: $.extend(true, {}, commonExporting, {
+                    buttons: { contextButton: { y: -38 } },
+                    chartOptions: {
+                        title: { text: 'Composición de Ingresos', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
+                        legend: {
+                            enabled: true,
+                            useHTML: false,
+                            layout: 'vertical',
+                            align: 'right',
+                            verticalAlign: 'middle',
+                            labelFormatter: function () {
+                                var pct = (this.percentage !== undefined && this.percentage !== null) ? this.percentage.toFixed(1).replace('.', ',') + '%' : '0,0%';
+                                return this.name + ' (' + pct + ')';
+                            }
+                        }
+                    }
+                }),
                 title: { text: null },
                 tooltip: {
                     pointFormat: '{series.name}: <b>{point.y:,.2f}M</b> ({point.percentage:.1f}%)'
                 },
-                legend: {
-                    enabled: true,
-                    layout: 'vertical',
-                    align: 'right',
-                    verticalAlign: 'middle',
-                    itemMarginTop: 6,
-                    itemMarginBottom: 6,
-                    symbolRadius: 6,
-                    symbolWidth: 9,
-                    symbolHeight: 9,
-                    useHTML: true,
-                    labelFormatter: function () {
-                        var pct = (this.percentage !== undefined && this.percentage !== null)
-                            ? this.percentage.toFixed(1).replace('.', ',') + '%'
-                            : '0,0%';
-                        return '<div style="display: flex; justify-content: space-between; width: 175px; font-size: 11px; font-family: Segoe UI, Calibri, sans-serif;">' +
-                            '<span style="color: #334155; font-weight: 500;">' + this.name + '</span>' +
-                            '<span style="color: #0f172a; font-weight: 700; margin-left: 8px;">' + pct + '</span>' +
-                            '</div>';
-                    }
-                },
+                legend: { enabled: false },
                 plotOptions: {
                     pie: {
-                        innerSize: '68%',
+                        innerSize: '64%',
                         showInLegend: true,
-                        center: ['30%', '50%'],
-                        size: '95%',
+                        center: ['50%', '50%'],
+                        size: '90%',
                         dataLabels: {
                             enabled: true,
-                            distance: -20,
+                            distance: -16,
                             format: '{point.percentage:.1f}%',
                             filter: {
                                 property: 'percentage',
@@ -746,10 +851,10 @@
                 series: [{
                     name: 'Ingresos',
                     data: [
-                        { name: 'Cartera de crédito', y: @((Model.DatosComposicion?.CarteraUltimo ?? 0m).ToString("0.00", invCulture)), color: '#0071AD' },
-                        { name: 'Instrumentos financieros', y: @((Model.DatosComposicion?.InversionesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#f58220' },
-                        { name: 'Ingresos por disponibilidad', y: @((Model.DatosComposicion?.DisponibilidadesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#94a3b8' },
-                        { name: 'Otros ingresos', y: @((Model.DatosComposicion?.OtrosIngresosUltimo ?? 0m).ToString("0.00", invCulture)), color: '#4172be' }
+                        { name: 'Cartera de crédito', y: @((Model.DatosComposicion?.CarteraUltimo ?? 0m).ToString("0.00", invCulture)), color: '#003F6B' },
+                        { name: 'Instrumentos financieros', y: @((Model.DatosComposicion?.InversionesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#0071AD' },
+                        { name: 'Ingresos por disponibilidad', y: @((Model.DatosComposicion?.DisponibilidadesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#6DB5CB' },
+                        { name: 'Otros ingresos', y: @((Model.DatosComposicion?.OtrosIngresosUltimo ?? 0m).ToString("0.00", invCulture)), color: '#94A3B8' }
                     ]
                 }]
             };
@@ -757,7 +862,14 @@
 
             // 2. Gráfico Combinado: Evolución de los Ingresos Financieros Totales
             chartConfigsER['chartIngresosEvolucionER'] = {
-                chart: { zoomType: 'xy' },
+                chart: {
+                    zoomType: 'xy',
+                    events: {
+                        render: function () {
+                            avoidComboLabelOverlap(this);
+                        }
+                    }
+                },
                 exporting: commonExporting,
                 title: { text: null },
                 xAxis: [{
@@ -775,6 +887,7 @@
                         },
                         title: { text: null },
                         min: 0,
+                        maxPadding: 0.24,
                         gridLineDashStyle: 'Dash',
                         gridLineColor: '#f1f5f9'
                     },
@@ -782,8 +895,10 @@
                         title: { text: null },
                         labels: {
                             format: '{value}%',
-                            style: { color: '#ea580c', fontSize: '10px' }
+                            style: { color: '#D95B26', fontSize: '10px' }
                         },
+                        maxPadding: 0.28,
+                        minPadding: 0.20,
                         opposite: true,
                         gridLineWidth: 0
                     }
@@ -818,8 +933,12 @@
                         data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.DatosComposicion.TotalIngresosFinancieros)),
                         dataLabels: {
                             enabled: true,
+                            inside: false,
+                            crop: false,
+                            overflow: 'allow',
+                            y: -4,
                             format: '{point.y:,.0f}',
-                            style: { fontSize: '10px', color: '#1e293b', textOutline: 'none', fontWeight: '600' }
+                            style: { fontSize: '10px', color: '#1e293b', textOutline: '2px #ffffff', fontWeight: '600' }
                         },
                         borderRadius: 2
                     },
@@ -827,27 +946,32 @@
                         name: 'Variación (%)',
                         type: 'spline',
                         yAxis: 1,
-                        color: '#ea580c',
+                        color: '#FE7235',
                         data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.DatosComposicion.VarIngresosPct)),
                         marker: {
                             symbol: 'circle',
                             radius: 4,
                             fillColor: '#ffffff',
                             lineWidth: 2,
-                            lineColor: '#ea580c'
+                            lineColor: '#FE7235'
                         },
                         dataLabels: {
                             enabled: true,
+                            allowOverlap: true,
+                            crop: false,
+                            overflow: 'allow',
+                            y: -10,
+                            zIndex: 8,
                             formatter: function() {
                                 if (this.y === null || this.y === undefined) return '';
                                 return this.y.toFixed(1).replace('.', ',') + '%';
                             },
                             backgroundColor: '#ffffff',
-                            borderColor: '#ea580c',
+                            borderColor: '#FE7235',
                             borderWidth: 1,
                             borderRadius: 4,
                             padding: 3,
-                            style: { fontSize: '10px', color: '#ea580c', fontWeight: '700', textOutline: 'none' }
+                            style: { fontSize: '10px', color: '#D95B26', fontWeight: '700', textOutline: 'none' }
                         }
                     }
                 ]
@@ -858,47 +982,47 @@
             chartConfigsER['chartGastosDonutER'] = {
                 chart: {
                     type: 'pie',
+                    spacingTop: 42,
+                    spacingRight: 4,
+                    spacingBottom: 4,
+                    spacingLeft: 4,
                     events: {
                         render: function () {
                             updateDonutCenterPosition(this, 'donutCenterGastosER');
                         }
                     }
                 },
-                exporting: commonExporting,
+                exporting: $.extend(true, {}, commonExporting, {
+                    buttons: { contextButton: { y: -38 } },
+                    chartOptions: {
+                        title: { text: 'Composición de Gastos', style: { fontWeight: '700', color: '#003F6B', fontSize: '14px' } },
+                        legend: {
+                            enabled: true,
+                            useHTML: false,
+                            layout: 'vertical',
+                            align: 'right',
+                            verticalAlign: 'middle',
+                            labelFormatter: function () {
+                                var pct = (this.percentage !== undefined && this.percentage !== null) ? this.percentage.toFixed(1).replace('.', ',') + '%' : '0,0%';
+                                return this.name + ' (' + pct + ')';
+                            }
+                        }
+                    }
+                }),
                 title: { text: null },
                 tooltip: {
                     pointFormat: '{series.name}: <b>{point.y:,.2f}M</b> ({point.percentage:.1f}%)'
                 },
-                legend: {
-                    enabled: true,
-                    layout: 'vertical',
-                    align: 'right',
-                    verticalAlign: 'middle',
-                    itemMarginTop: 8,
-                    itemMarginBottom: 8,
-                    symbolRadius: 6,
-                    symbolWidth: 9,
-                    symbolHeight: 9,
-                    useHTML: true,
-                    labelFormatter: function () {
-                        var pct = (this.percentage !== undefined && this.percentage !== null)
-                            ? this.percentage.toFixed(1).replace('.', ',') + '%'
-                            : '0,0%';
-                        return '<div style="display: flex; justify-content: space-between; width: 195px; font-size: 11px; font-family: Segoe UI, Calibri, sans-serif;">' +
-                            '<span style="color: #334155; font-weight: 500;">' + this.name + '</span>' +
-                            '<span style="color: #0f172a; font-weight: 700; margin-left: 8px;">' + pct + '</span>' +
-                            '</div>';
-                    }
-                },
+                legend: { enabled: false },
                 plotOptions: {
                     pie: {
-                        innerSize: '68%',
+                        innerSize: '64%',
                         showInLegend: true,
-                        center: ['30%', '50%'],
-                        size: '95%',
+                        center: ['50%', '50%'],
+                        size: '90%',
                         dataLabels: {
                             enabled: true,
-                            distance: -20,
+                            distance: -16,
                             format: '{point.percentage:.1f}%',
                             filter: {
                                 property: 'percentage',
@@ -917,9 +1041,9 @@
                 series: [{
                     name: 'Gastos',
                     data: [
-                        { name: 'Gastos por obligaciones con el público', y: @((Model.DatosComposicion?.GastosPublicoUltimo ?? 0m).ToString("0.00", invCulture)), color: '#0071AD' },
-                        { name: 'Gastos por obligaciones con entidades', y: @((Model.DatosComposicion?.GastosEntidadesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#f58220' },
-                        { name: 'Otros gastos financieros', y: @((Model.DatosComposicion?.OtrosGastosFinancierosUltimo ?? 0m).ToString("0.00", invCulture)), color: '#4172be' }
+                        { name: 'Gastos por obligaciones con el público', y: @((Model.DatosComposicion?.GastosPublicoUltimo ?? 0m).ToString("0.00", invCulture)), color: '#003F6B' },
+                        { name: 'Gastos por obligaciones con entidades', y: @((Model.DatosComposicion?.GastosEntidadesUltimo ?? 0m).ToString("0.00", invCulture)), color: '#0071AD' },
+                        { name: 'Otros gastos financieros', y: @((Model.DatosComposicion?.OtrosGastosFinancierosUltimo ?? 0m).ToString("0.00", invCulture)), color: '#6DB5CB' }
                     ]
                 }]
             };
@@ -927,7 +1051,14 @@
 
             // 4. Gráfico Combinado: Evolución de los Gastos Financieros
             chartConfigsER['chartGastosEvolucionER'] = {
-                chart: { zoomType: 'xy' },
+                chart: {
+                    zoomType: 'xy',
+                    events: {
+                        render: function () {
+                            avoidComboLabelOverlap(this);
+                        }
+                    }
+                },
                 exporting: commonExporting,
                 title: { text: null },
                 xAxis: [{
@@ -945,6 +1076,7 @@
                         },
                         title: { text: null },
                         min: 0,
+                        maxPadding: 0.24,
                         gridLineDashStyle: 'Dash',
                         gridLineColor: '#f1f5f9'
                     },
@@ -952,8 +1084,10 @@
                         title: { text: null },
                         labels: {
                             format: '{value}%',
-                            style: { color: '#ea580c', fontSize: '10px' }
+                            style: { color: '#D95B26', fontSize: '10px' }
                         },
+                        maxPadding: 0.28,
+                        minPadding: 0.20,
                         opposite: true,
                         gridLineWidth: 0
                     }
@@ -988,8 +1122,12 @@
                         data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.DatosComposicion.TotalGastosFinancieros.Select(x => Math.Abs(x)).ToArray())),
                         dataLabels: {
                             enabled: true,
+                            inside: false,
+                            crop: false,
+                            overflow: 'allow',
+                            y: -4,
                             format: '{point.y:,.0f}',
-                            style: { fontSize: '10px', color: '#1e293b', textOutline: 'none', fontWeight: '600' }
+                            style: { fontSize: '10px', color: '#1e293b', textOutline: '2px #ffffff', fontWeight: '600' }
                         },
                         borderRadius: 2
                     },
@@ -997,27 +1135,32 @@
                         name: 'Variación (%)',
                         type: 'spline',
                         yAxis: 1,
-                        color: '#ea580c',
+                        color: '#FE7235',
                         data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.DatosComposicion.VarGastosPct)),
                         marker: {
                             symbol: 'circle',
                             radius: 4,
                             fillColor: '#ffffff',
                             lineWidth: 2,
-                            lineColor: '#ea580c'
+                            lineColor: '#FE7235'
                         },
                         dataLabels: {
                             enabled: true,
+                            allowOverlap: true,
+                            crop: false,
+                            overflow: 'allow',
+                            y: -10,
+                            zIndex: 8,
                             formatter: function() {
                                 if (this.y === null || this.y === undefined) return '';
                                 return this.y.toFixed(1).replace('.', ',') + '%';
                             },
                             backgroundColor: '#ffffff',
-                            borderColor: '#ea580c',
+                            borderColor: '#FE7235',
                             borderWidth: 1,
                             borderRadius: 4,
                             padding: 3,
-                            style: { fontSize: '10px', color: '#ea580c', fontWeight: '700', textOutline: 'none' }
+                            style: { fontSize: '10px', color: '#D95B26', fontWeight: '700', textOutline: 'none' }
                         }
                     }
                 ]
@@ -1038,6 +1181,19 @@
             });
         });
 
+        // Permite mostrar/ocultar tajadas desde la leyenda HTML externa de los donuts
+        function toggleERDonutSlice(chartId, pointIndex, el) {
+            var chart = $('#' + chartId).highcharts();
+            if (!chart || !chart.series || !chart.series[0]) return;
+            var pt = chart.series[0].points && chart.series[0].points[pointIndex];
+            if (!pt) return;
+            var nextVisible = !pt.visible;
+            pt.setVisible(nextVisible, true);
+            if (el) {
+                $(el).toggleClass('is-hidden', !nextVisible);
+            }
+        }
+
         // Ampliar Gráfico en Modal
         function expandirGraficoER(chartId, titulo) {
             document.getElementById('modalGraficoTituloER').innerText = titulo;
@@ -1046,7 +1202,14 @@
             $('#modalAmpliarGraficoER').off('shown.bs.modal').on('shown.bs.modal', function () {
                 var config = chartConfigsER[chartId];
                 if (config) {
+                    var modalEl = document.getElementById('modalAmpliarGraficoER');
+                    var wrapEl = document.getElementById('containerGraficoModalER');
+                    var dynH = (typeof window.computeModalChartHeight === 'function')
+                        ? window.computeModalChartHeight(modalEl, wrapEl)
+                        : Math.max(320, Math.min(520, (window.innerHeight || 768) - 210));
                     var clone = $.extend(true, {}, config);
+                    clone.chart = clone.chart || {};
+                    clone.chart.height = dynH;
                     Highcharts.chart('containerGraficoModalER', clone);
                 }
             });

@@ -1,6 +1,7 @@
 @{
     ViewBag.Title = "Indicadores";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    bool esUsuarioFFC = ViewBag.EsUsuarioFFC != null && (bool)ViewBag.EsUsuarioFFC;
 }
 
 @section ScriptsOrCss
@@ -20,7 +21,9 @@
                 Indicadores
             </h1>
             <p style="margin: 6px 0 0 0; font-size: 13px; color: #64748b;">
-                Consulte y compare la evoluci&oacute;n de los indicadores de cartera, financieros y personalizados.
+                @(esUsuarioFFC
+                    ? Html.Raw("Consulte y compare la evoluci&oacute;n de los indicadores de cartera, financieros y personalizados.")
+                    : Html.Raw("Consulte y compare la evoluci&oacute;n de los indicadores de cartera y financieros."))
             </p>
         </div>
     </div>
@@ -81,11 +84,14 @@
                                 <i class="fa fa-balance-scale" style="color: #059669; margin-right: 6px;"></i> Financiero
                             </a>
                         </li>
-                        <li>
-                            <a href="#tab_3" data-toggle="tab" style="font-weight: 700; font-size: 13px; color: #003F6B; border-radius: 8px 8px 0 0; padding: 10px 18px;">
-                                <i class="fa fa-sliders" style="color: #d97706; margin-right: 6px;"></i> Personalizados
-                            </a>
-                        </li>
+                        @if (esUsuarioFFC)
+                        {
+                            <li>
+                                <a href="#tab_3" data-toggle="tab" style="font-weight: 700; font-size: 13px; color: #003F6B; border-radius: 8px 8px 0 0; padding: 10px 18px;">
+                                    <i class="fa fa-sliders" style="color: #d97706; margin-right: 6px;"></i> Personalizados
+                                </a>
+                            </li>
+                        }
                     </ul>
 
                     <div class="tab-content" style="padding: 0;">
@@ -143,30 +149,33 @@
                             </div>
                         </div>
 
-                        <!-- TAB 3: PERSONALIZADOS -->
-                        <div class="tab-pane" id="tab_3">
-                            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
-                                <img class="img-logo-entidad" width="44" height="44" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" style="border-radius: 8px; background: #ffffff; padding: 3px; border: 1px solid #e2e8f0; object-fit: contain;" />
-                                <div>
-                                    <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: #003F6B;">Indicadores Personalizados - <span class="lblEntidadHeader">@(Session["NomEntidad"] ?? "")</span></h4>
-                                    <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">F&oacute;rmulas calculadas seg&uacute;n criterios definidos por la entidad</p>
+                        @if (esUsuarioFFC)
+                        {
+                            <!-- TAB 3: PERSONALIZADOS (Exclusivo usuarios FFC) -->
+                            <div class="tab-pane" id="tab_3">
+                                <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
+                                    <img class="img-logo-entidad" width="44" height="44" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" style="border-radius: 8px; background: #ffffff; padding: 3px; border: 1px solid #e2e8f0; object-fit: contain;" />
+                                    <div>
+                                        <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: #003F6B;">Indicadores Personalizados - <span class="lblEntidadHeader">@(Session["NomEntidad"] ?? "")</span></h4>
+                                        <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">F&oacute;rmulas calculadas seg&uacute;n criterios definidos por la entidad</p>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table id="tbPersonalizado" class="table table-striped modern-data-table" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-left" style="text-align: left !important; padding-left: 16px;">Indicador</th>
+                                                <th class="text-right" style="text-align: right !important; padding-right: 14px;">@FGA.Utility.Utilitarios.toUpperFirstLetter(FGA.Utility.Utilitarios.ConvertirAFecha(Session["Periodo1"].ToString()).ToString("MMMM yyyy"))</th>
+                                                <th class="text-right" style="text-align: right !important; padding-right: 14px;">@FGA.Utility.Utilitarios.toUpperFirstLetter(FGA.Utility.Utilitarios.ConvertirAFecha(Session["Periodo2"].ToString()).ToString("MMMM yyyy"))</th>
+                                                <th class="text-center" style="width: 110px; text-align: center !important;">Variaci&oacute;n (&Delta;)</th>
+                                                <th class="text-center" style="width: 50px; text-align: center !important;"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
                                 </div>
                             </div>
-                            <div class="table-responsive">
-                                <table id="tbPersonalizado" class="table table-striped modern-data-table" style="width:100%">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-left" style="text-align: left !important; padding-left: 16px;">Indicador</th>
-                                            <th class="text-right" style="text-align: right !important; padding-right: 14px;">@FGA.Utility.Utilitarios.toUpperFirstLetter(FGA.Utility.Utilitarios.ConvertirAFecha(Session["Periodo1"].ToString()).ToString("MMMM yyyy"))</th>
-                                            <th class="text-right" style="text-align: right !important; padding-right: 14px;">@FGA.Utility.Utilitarios.toUpperFirstLetter(FGA.Utility.Utilitarios.ConvertirAFecha(Session["Periodo2"].ToString()).ToString("MMMM yyyy"))</th>
-                                            <th class="text-center" style="width: 110px; text-align: center !important;">Variaci&oacute;n (&Delta;)</th>
-                                            <th class="text-center" style="width: 50px; text-align: center !important;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </div>
+                        }
                     </div>
                 </div>
 
@@ -309,8 +318,8 @@
             return '<span class="delta-badge ' + badgeClass + '">' + arrow + ' ' + dStr + '</span>';
         }
 
-        // TABLA PERSONALIZADOS
-        var tablePersonalizado = $("#tbPersonalizado").DataTable({
+        // TABLA PERSONALIZADOS (solo si el usuario pertenece a FFC)
+        var tablePersonalizado = $('#tbPersonalizado').length ? $("#tbPersonalizado").DataTable({
             "bRetrieve": true,
             "bProcessing": true,
             "dom": 'lBfrtip',
@@ -347,7 +356,7 @@
             "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
             "autoWidth": false,
             "language": languageConfig
-        });
+        }) : null;
 
         // TABLA CARTERA
         var tableCartera = $("#tbCartera").DataTable({

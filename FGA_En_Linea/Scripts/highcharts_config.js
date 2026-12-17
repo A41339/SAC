@@ -8,8 +8,8 @@
 
     var FONT_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
     var FFC_PALETTE = [
-        '#0071AD', '#003F6B', '#6DB5CB', '#FE7235', '#959595',
-        '#B7D8DF', '#0099D6', '#FFB347', '#565656', '#CFCFCF'
+        '#0071AD', '#6DB5CB', '#003F6B', '#B7D8DF', '#94A3B8',
+        '#FE7235', '#565656', '#0099D6', '#CBD5E1', '#D95B26'
     ];
 
     // Normalización universal de etiquetas de período (ej. "08/2026" -> "Ago.-26")
@@ -244,6 +244,7 @@
 
     // Única llamada autoritativa a Highcharts.setOptions
     Highcharts.setOptions({
+        credits: { enabled: false },
         colors: FFC_PALETTE,
         lang: {
             decimalPoint: '.',

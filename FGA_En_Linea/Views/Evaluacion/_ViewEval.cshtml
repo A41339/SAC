@@ -162,26 +162,30 @@
     }
 
     $('.action.submit').click(function () {
-        if (confirm("\u00bfEst\u00e1 seguro de enviar la evaluaci\u00f3n? No podr\u00e1 ingresar nuevamente.")) {
-            var evalIdCategoriaId = @Model.evaluaciones[0].IdCategoria;
-            var evalIdSubCategoriaId = @Model.evaluaciones[0].IdSubCategoria;
-            $.ajax({
-                url: '@Url.Action("Confirmar", "Evaluacion")',
-                type: 'POST',
-                data: {
-                    'idCategoria': evalIdCategoriaId,
-                    'idSubCategoria': evalIdSubCategoriaId
-                },
-                success: function () {
-                    $('.action.back').prop('disabled', true);
-                    $('#alert').addClass('hidden');
-                    $('#success').removeClass('hidden');
-                    if (window.mostrarToast) {
-                        mostrarToast('Evaluación enviada con éxito. Se ha enviado la notificación por correo.', 'success');
+        window.confirmarAccionFFC(
+            "\u00bfEst\u00e1 seguro de enviar la evaluaci\u00f3n? No podr\u00e1 ingresar nuevamente.",
+            function () {
+                var evalIdCategoriaId = @Model.evaluaciones[0].IdCategoria;
+                var evalIdSubCategoriaId = @Model.evaluaciones[0].IdSubCategoria;
+                $.ajax({
+                    url: '@Url.Action("Confirmar", "Evaluacion")',
+                    type: 'POST',
+                    data: {
+                        'idCategoria': evalIdCategoriaId,
+                        'idSubCategoria': evalIdSubCategoriaId
+                    },
+                    success: function () {
+                        $('.action.back').prop('disabled', true);
+                        $('#alert').addClass('hidden');
+                        $('#success').removeClass('hidden');
+                        if (window.mostrarToast) {
+                            mostrarToast('Evaluación enviada con éxito. Se ha enviado la notificación por correo.', 'success');
+                        }
                     }
-                }
-            });
-        }
+                });
+            },
+            { titulo: 'Enviar evaluaci\u00f3n', textoConfirmar: 'Enviar evaluaci\u00f3n' }
+        );
      });
 
     function Respuesta(IdOpcion, IdPregunta) {

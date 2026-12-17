@@ -1,183 +1,169 @@
 @model FGA.Model.LiquidezIndexViewModel
 
-
-
-<!-- Selector Colones / Dólares y Encabezado -->
-<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
-    <div style="display: flex; align-items: center; gap: 14px;">
-        <img class="img-logo-entidad" width="44" height="44" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" style="border-radius: 8px; background: #ffffff; padding: 3px; border: 1px solid #e2e8f0; object-fit: contain;" />
-        <div>
-            <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: #003F6B;">Indicador de Cobertura de Liquidez (ICL) - <span id="lblEntidadICL">@Model.NombreEntidad</span></h4>
-            <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">Evolución mensual ilustrativa del ICL y referencia mínima de 1,00 vez (Reglamento SUGEF 17-23)</p>
-        </div>
+<!-- Encabezado compacto + Selector Colones / Dólares -->
+<div class="ffc-entity-bar">
+    <div class="ffc-entity-bar-left">
+        <img class="img-logo-entidad ffc-entity-logo" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" />
+        <span class="ffc-entity-title">Indicador de Cobertura de Liquidez (ICL) &mdash; <span id="lblEntidadICL">@Model.NombreEntidad</span></span>
+        <span class="ffc-entity-meta">&bull; SUGEF 17-23 &bull; Corte: <strong>@Model.Periodo2Header (@Model.Periodo2)</strong> &bull; M&iacute;n. 1,00 vez</span>
     </div>
 
-    <!-- Toggle Moneda (ICL Colones vs ICL Dólares) -->
-    <div style="display: inline-flex; align-items: center; background: #f1f5f9; padding: 4px; border-radius: 8px; border: 1px solid #cbd5e1; gap: 4px;">
-        <button type="button" id="btnMonedaColones" class="btn-moneda-pill @(Model.ICLDatos.MonedaTipo == 1 ? "activo" : "inactivo")" onclick="cambiarMonedaICL(1)">
-            <i class="fa fa-money" style="margin-right: 5px;"></i> ICL COLONES
-        </button>
-        <button type="button" id="btnMonedaDolares" class="btn-moneda-pill @(Model.ICLDatos.MonedaTipo == 2 ? "activo" : "inactivo")" onclick="cambiarMonedaICL(2)">
-            <i class="fa fa-dollar" style="margin-right: 5px;"></i> ICL DÓLARES
-        </button>
+    <div class="ffc-entity-bar-right">
+        <div style="display: inline-flex; align-items: center; background: #f1f5f9; padding: 3px; border-radius: 8px; border: 1px solid #e2e8f0; gap: 3px;">
+            <button type="button" id="btnMonedaColones" class="btn-moneda-pill @(Model.ICLDatos.MonedaTipo == 1 ? "activo" : "inactivo")" onclick="cambiarMonedaICL(1)">
+                <i class="fa fa-money" style="margin-right: 5px;"></i> ICL Colones
+            </button>
+            <button type="button" id="btnMonedaDolares" class="btn-moneda-pill @(Model.ICLDatos.MonedaTipo == 2 ? "activo" : "inactivo")" onclick="cambiarMonedaICL(2)">
+                <i class="fa fa-dollar" style="margin-right: 5px;"></i> ICL Dólares
+            </button>
+        </div>
     </div>
 </div>
 
-<!-- Banner de Alerta para Dólares (Especificación literal del requerimiento P38) -->
-<div id="alertaNoDolares" style="display: @(Model.ICLDatos.MonedaTipo == 2 && !Model.ICLDatos.TieneDolares ? "block" : "none"); margin-bottom: 20px; padding: 16px 20px; background-color: #fff7ed; border-left: 4px solid #f97316; border-radius: 8px; font-size: 13.5px; color: #9a3412; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-    <i class="fa fa-info-circle" style="color: #ea580c; margin-right: 8px; font-size: 18px; vertical-align: middle;"></i>
+<!-- Banner de Alerta para Dólares -->
+<div id="alertaNoDolares" style="display: @(Model.ICLDatos.MonedaTipo == 2 && !Model.ICLDatos.TieneDolares ? "block" : "none"); margin-bottom: 16px; padding: 12px 16px; background-color: #FFF5F0; border-left: 4px solid #FE7235; border-radius: 8px; font-size: 13px; color: #9A3B14;">
+    <i class="fa fa-info-circle" style="color: #FE7235; margin-right: 8px; font-size: 15px; vertical-align: middle;"></i>
     <strong>Aviso:</strong> Esta cooperativa no cuenta con un cálculo de su ICL en dólares por lo que no hay información por mostrar.
 </div>
 
 <!-- Contenedor Detalle ICL -->
 <div id="contenedorDetalleICL" style="display: @(Model.ICLDatos.MonedaTipo == 2 && !Model.ICLDatos.TieneDolares ? "none" : "block");">
 
-    <!-- 4 Tarjetas Resumen Idénticas a la Imagen 4 del Requerimiento -->
-    <div class="row" style="margin-bottom: 20px;">
-        <!-- Card 1: ICL Actual -->
-        <div class="col-md-3 col-sm-6 col-xs-12" style="margin-bottom: 10px;">
-            <div class="icl-kpi-card" style="border-top: 3px solid @(Model.ICLDatos.ICLRatio >= 1.00m ? "#0071AD" : "#b91c1c");">
-                <span class="kpi-label">ICL actual</span>
-                <span class="kpi-number" id="lblICLRatio">@(Model.ICLDatos.ICLRatio.ToString("N2")) veces</span>
-                <div style="margin-top: auto;">
-                    @if (Model.ICLDatos.ICLRatio >= 1.00m)
-                    {
-                        <span class="badge" style="background: #e6f1f8; color: #0071AD; font-size: 11px; font-weight: 700; padding: 2px 8px; border: 1px solid #B7D8DF; display: inline-block;">
-                            <i class="fa fa-check-circle"></i> Cumple (&ge; 1,00 vez)
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="badge" style="background: #fef2f2; color: #b91c1c; font-size: 11px; font-weight: 700; padding: 2px 8px; border: 1px solid #fecaca; display: inline-block;">
-                            <i class="fa fa-exclamation-triangle"></i> Déficit (&lt; 1,00 vez)
-                        </span>
-                    }
-                </div>
+    <!-- Cinta KPI Ejecutiva Unificada -->
+    <div class="ffc-kpi-ribbon cols-4">
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>ICL actual</span><i class="fa fa-shield"></i></div>
+            <div class="ffc-kpi-value @(Model.ICLDatos.ICLRatio >= 1.00m ? "" : "is-coral")" id="lblICLRatio">@(Model.ICLDatos.ICLRatio.ToString("N2")) veces</div>
+            <div class="ffc-kpi-sub">
+                <span class="ffc-dot @(Model.ICLDatos.ICLRatio >= 1.00m ? "blue" : "coral")"></span>
+                @(Model.ICLDatos.ICLRatio >= 1.00m ? "Cumple (≥ 1,00 vez)" : "Déficit (< 1,00 vez)")
             </div>
         </div>
 
-        <!-- Card 2: Variación Mensual -->
-        <div class="col-md-3 col-sm-6 col-xs-12" style="margin-bottom: 10px;">
-            <div class="icl-kpi-card" style="border-top: 3px solid @(Model.ICLDatos.VariacionMensual >= 0 ? "#0071AD" : "#ea580c");">
-                <span class="kpi-label">Variación mensual</span>
-                <span class="kpi-number" id="lblICLVar">@(Model.ICLDatos.VariacionMensual >= 0 ? "+" : "")@(Model.ICLDatos.VariacionMensual.ToString("N2")) veces</span>
-                <div style="margin-top: auto;">
-                    @if (Model.ICLDatos.VariacionMensual >= 0)
-                    {
-                        <span class="badge" style="background: #e6f1f8; color: #0071AD; font-size: 11px; font-weight: 700; padding: 2px 8px; border: 1px solid #B7D8DF; display: inline-block;">
-                            <i class="fa fa-arrow-up"></i> Incremento
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="badge" style="background: #fff7ed; color: #c2410c; font-size: 11px; font-weight: 700; padding: 2px 8px; border: 1px solid #fed7aa; display: inline-block;">
-                            <i class="fa fa-arrow-down"></i> Reducción
-                        </span>
-                    }
-                </div>
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Variación mensual</span><i class="fa fa-line-chart"></i></div>
+            <div class="ffc-kpi-value @(Model.ICLDatos.VariacionMensual >= 0 ? "is-blue" : "is-coral")" id="lblICLVar">@(Model.ICLDatos.VariacionMensual >= 0 ? "+" : "")@(Model.ICLDatos.VariacionMensual.ToString("N2")) veces</div>
+            <div class="ffc-kpi-sub">
+                <span class="ffc-dot @(Model.ICLDatos.VariacionMensual >= 0 ? "sky" : "coral")"></span>
+                @(Model.ICLDatos.VariacionMensual >= 0 ? "Incremento vs. mes ant." : "Reducción vs. mes ant.")
             </div>
         </div>
 
-        <!-- Card 3: Mínimo 12 meses -->
-        <div class="col-md-3 col-sm-6 col-xs-12" style="margin-bottom: 10px;">
-            <div class="icl-kpi-card" style="border-top: 3px solid #0071AD;">
-                <span class="kpi-label">Mínimo 12 meses</span>
-                <span class="kpi-number" id="lblICLMin">@(Model.ICLDatos.Minimo12Meses.ToString("N2")) veces</span>
-                <div style="margin-top: auto;">
-                    <span class="badge" style="background: #E6F1F8; color: #003F6B; font-size: 11px; font-weight: 600; padding: 2px 8px; border: 1px solid #B7D8DF; display: inline-block;">
-                        <i class="fa fa-history"></i> Mínimo anual
-                    </span>
-                </div>
-            </div>
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Mínimo 12 meses</span><i class="fa fa-history"></i></div>
+            <div class="ffc-kpi-value" id="lblICLMin">@(Model.ICLDatos.Minimo12Meses.ToString("N2")) veces</div>
+            <div class="ffc-kpi-sub"><span class="ffc-dot slate"></span> Piso anual observado</div>
         </div>
 
-        <!-- Card 4: Margen sobre 1,00 -->
-        <div class="col-md-3 col-sm-6 col-xs-12" style="margin-bottom: 10px;">
-            <div class="icl-kpi-card" style="border-top: 3px solid @(Model.ICLDatos.MargenSobreUno >= 0 ? "#0071AD" : "#b91c1c");">
-                <span class="kpi-label">Margen sobre 1,00</span>
-                <span class="kpi-number" id="lblICLMargen" style="color: @(Model.ICLDatos.MargenSobreUno >= 0 ? "#0071AD" : "#b91c1c");">@(Model.ICLDatos.MargenSobreUno >= 0 ? "+" : "")@(Model.ICLDatos.MargenSobreUno.ToString("N2")) veces</span>
-                <div style="margin-top: auto;">
-                    @if (Model.ICLDatos.MargenSobreUno >= 0)
-                    {
-                        <span class="badge" style="background: #e6f1f8; color: #0071AD; font-size: 11px; font-weight: 700; padding: 2px 8px; border: 1px solid #B7D8DF; display: inline-block;">
-                            <i class="fa fa-shield"></i> Holgura positiva
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="badge" style="background: #fef2f2; color: #b91c1c; font-size: 11px; font-weight: 700; padding: 2px 8px; border: 1px solid #fecaca; display: inline-block;">
-                            <i class="fa fa-warning"></i> Holgura negativa
-                        </span>
-                    }
-                </div>
+        <div class="ffc-kpi-cell">
+            <div class="ffc-kpi-label"><span>Margen sobre 1,00</span><i class="fa fa-check-square-o"></i></div>
+            <div class="ffc-kpi-value @(Model.ICLDatos.MargenSobreUno >= 0 ? "" : "is-coral")" id="lblICLMargen">@(Model.ICLDatos.MargenSobreUno >= 0 ? "+" : "")@(Model.ICLDatos.MargenSobreUno.ToString("N2")) veces</div>
+            <div class="ffc-kpi-sub">
+                <span class="ffc-dot @(Model.ICLDatos.MargenSobreUno >= 0 ? "blue" : "coral")"></span>
+                @(Model.ICLDatos.MargenSobreUno >= 0 ? "Holgura positiva" : "Holgura negativa")
             </div>
         </div>
     </div>
 
-    <!-- Gráfico Evolución Ilustrativa a 12 meses (Requerimiento imagen 4) -->
-    <div class="row" style="margin-bottom: 20px;">
+    <!-- Gráfico Evolución Mensual (Tarjeta limpia estilo Balance -> Composición, sin repetir título) -->
+    <div class="row">
         <div class="col-md-12">
-            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); overflow: hidden;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 8px 8px 0 0;">
-                    <div>
-                        <h5 style="margin: 0; font-size: 14px; font-weight: 700; color: #003F6B;">
-                            <i class="fa fa-line-chart" style="color: #0071AD; margin-right: 6px;"></i>Indicador de Cobertura de Liquidez (ICL)
-                        </h5>
-                        <span style="font-size: 12px; color: #64748b;">Evolución mensual ilustrativa del ICL y referencia mínima de 1,00 vez.</span>
+            <div class="liq-chart-card">
+                <div class="liq-chart-card-header">
+                    <div class="liq-chart-title-wrap">
+                        <h5 class="liq-chart-title">Evolución Mensual del ICL (Últimos 12 Meses)</h5>
+                        <p class="liq-chart-subtitle">Trayectoria del indicador frente al límite regulatorio mínimo de 1,00 vez</p>
                     </div>
-                    <button type="button" class="btn-ampliar" onclick="expandirGraficoModal('chartEvolucionICL', 'Indicador de Cobertura de Liquidez (ICL) - Últimos 12 Meses')">
+                    <button type="button" class="btn-ampliar" onclick="expandirGraficoModal('chartEvolucionICL', 'Evolución Mensual del ICL - Últimos 12 Meses')">
                         <i class="fa fa-expand"></i> Ampliar
                     </button>
                 </div>
-                <div style="padding: 10px 6px 16px 10px;">
-                    <div id="chartEvolucionICL" style="height: 320px; width: 100%;"></div>
+                <div class="liq-chart-card-body">
+                    <div id="chartEvolucionICL" style="height: 300px; width: 100%;"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Barra de Acciones de la Tabla ICL -->
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; margin-bottom: 8px;">
-        <h5 style="margin: 0; font-size: 14px; font-weight: 700; color: #003F6B; display: flex; align-items: center; gap: 6px;">
-            <i class="fa fa-table" style="color: #0071AD;"></i> Desglose Detallado del Cálculo ICL (XML SUGEF)
-        </h5>
-        <button type="button" class="btn btn-xs btn-default" onclick="copiarTablaPortapapeles('tblDetalleICL')" style="border-radius: 6px; border-color: #cbd5e1; font-weight: 600; padding: 4px 10px; display: inline-flex; align-items: center; gap: 5px; color: #003F6B;" title="Copiar toda la tabla estructurada para pegar en Excel">
-            <i class="fa fa-clipboard"></i> Copiar a Excel
-        </button>
-    </div>
+    <!-- Panel Desplegable Estándar: Desglose Detallado del Cálculo ICL -->
+    <div class="liq-chart-card liq-collapse-card is-collapsed" style="margin-bottom: 6px;">
+        <div class="liq-chart-card-header liq-collapse-header" data-toggle="collapse" data-target="#collapseTblDetalleICL" title="Clic para desplegar u ocultar el desglose detallado del ICL">
+            <div class="liq-chart-title-wrap" style="flex: 1 1 auto;">
+                <h5 class="liq-chart-title">
+                    Desglose Detallado del Cálculo ICL (XML SUGEF)
+                    <span class="liq-expand-hint"><i class="fa fa-table"></i> Clic para desplegar</span>
+                </h5>
+                <p class="liq-chart-subtitle">Activos líquidos elegibles, salidas netas a 30 días y ponderadores normativos</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="btn btn-xs btn-default" onclick="event.stopPropagation(); copiarTablaPortapapeles('tblDetalleICL');" style="border-radius: 6px; border-color: #cbd5e1; font-weight: 600; padding: 6px 10px; display: inline-flex; align-items: center; gap: 5px; color: #003F6B; background: #ffffff;" title="Copiar toda la tabla estructurada para pegar en Excel">
+                    <i class="fa fa-clipboard" style="color: #0071AD;"></i> Copiar a Excel
+                </button>
+                <button type="button" class="liq-collapse-btn" aria-expanded="false">
+                    <i class="fa fa-chevron-down" id="iconChevronICLDet"></i> <span id="textToggleICLDet">Ver Desglose Completo</span>
+                </button>
+            </div>
+        </div>
+        <div id="collapseTblDetalleICL" class="panel-collapse collapse">
+            <div style="padding: 0;">
+                <div class="table-responsive" style="margin: 0;">
+                    <table id="tblDetalleICL" class="table modern-data-table tabla-liquidez-azul" style="width: 100%; margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th class="text-left col-sticky-first" style="width: 90px; min-width: 82px; text-align: left !important; white-space: nowrap;">Código</th>
+                                <th class="text-left" style="text-align: left !important;">Concepto</th>
+                                <th class="text-right" style="width: 18%; text-align: right !important; white-space: nowrap;">Saldo Bruto (₡)</th>
+                                <th class="text-center" style="width: 11%; text-align: center !important; white-space: nowrap;">Ponderador</th>
+                                <th class="text-right" style="width: 18%; text-align: right !important; white-space: nowrap;">Saldo Ponderado (₡)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDetalleICL">
+                            @if (Model.ICLDatos.Items != null && Model.ICLDatos.Items.Count > 0)
+                            {
+                                foreach (var item in Model.ICLDatos.Items)
+                                {
+                                    string paddingLeft = (14 + item.Nivel * 16) + "px";
+                                    string rowClass = item.Nivel == 0 ? "liq-row-total-primary" : (item.EsTotalizador ? "liq-row-total" : "");
+                                    bool esDestacado = (item.Nivel == 0 || item.EsTotalizador);
+                                    string fontWeight = esDestacado ? "700" : "400";
+                                    string textColor = esDestacado ? "#003F6B" : "#334155";
+                                    string codeColor = esDestacado ? "#003F6B" : "#64748b";
 
-    <!-- Tabla Detallada XML ICL con diseño corporativo oficial (#0071AD) y Sticky Headers -->
-    <div class="table-responsive table-sticky-container" style="box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-        <table id="tblDetalleICL" class="table table-striped modern-data-table tabla-liquidez-azul" style="width: 100%; margin-bottom: 0; border-collapse: collapse;">
-            <thead style="background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important;">
-                <tr style="background-color: #0071AD !important; background: #0071AD !important;">
-                    <th class="text-left col-sticky-first" style="width: 12%; text-align: left !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none;">Código</th>
-                    <th class="text-left" style="width: 46%; text-align: left !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none;">Concepto</th>
-                    <th class="text-right" style="width: 15%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 14px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Saldo Bruto (₡)</th>
-                    <th class="text-center" style="width: 11%; text-align: center !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 10px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Ponderador</th>
-                    <th class="text-right" style="width: 16%; text-align: right !important; background-color: #0071AD !important; background: #0071AD !important; color: #ffffff !important; padding: 12px 16px; font-weight: 700; font-size: 13px; border: none; white-space: nowrap;">Saldo Ponderado (₡)</th>
-                </tr>
-            </thead>
-            <tbody id="tbodyDetalleICL">
-                @if (Model.ICLDatos.Items != null && Model.ICLDatos.Items.Count > 0)
-                {
-                    foreach (var item in Model.ICLDatos.Items)
-                    {
-                        string paddingLeft = (16 + item.Nivel * 18) + "px";
-                        string fontWeight = item.EsTotalizador ? "700" : "400";
-                        string bgColor = item.EsTotalizador ? "#f8fafc" : "#ffffff";
-                        string borderBottom = item.EsTotalizador ? "2px solid #cbd5e1" : "1px solid #e2e8f0";
-
-                        <tr style="background-color: @bgColor; border-bottom: @borderBottom;">
-                            <td class="text-left col-sticky-first" style="padding: 9px 16px; vertical-align: middle; font-family: monospace; font-size: 12px; font-weight: @fontWeight; color: #475569; background-color: @bgColor;">@item.Codigo</td>
-                            <td class="text-left" style="padding: 9px 14px; padding-left: @paddingLeft; vertical-align: middle; font-weight: @fontWeight; color: #1e293b; font-size: 12.5px; line-height: 1.4;">@item.Concepto</td>
-                            <td class="text-right" style="padding: 9px 14px; vertical-align: middle; font-variant-numeric: tabular-nums; font-weight: @fontWeight; font-size: 12.5px; white-space: nowrap;">@(item.Nivel == 0 ? item.SaldoBruto.ToString("N2") + " veces" : item.SaldoBruto.ToString("N2"))</td>
-                            <td class="text-center" style="padding: 9px 10px; vertical-align: middle; font-variant-numeric: tabular-nums; font-size: 12px; color: #64748b; white-space: nowrap;">@item.Ponderador.ToString("P0")</td>
-                            <td class="text-right" style="padding: 9px 16px; vertical-align: middle; font-variant-numeric: tabular-nums; font-weight: @fontWeight; color: #0f172a; font-size: 12.5px; white-space: nowrap;">@(item.Nivel == 0 ? item.SaldoPonderado.ToString("N2") + " veces" : item.SaldoPonderado.ToString("N2"))</td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
+                                    <tr class="@rowClass">
+                                        <td class="text-left col-sticky-first" style="padding: 9px 14px; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: @(esDestacado ? "700" : "600"); color: @codeColor; white-space: nowrap;">
+                                            @item.Codigo
+                                        </td>
+                                        <td class="text-left" style="padding: 9px 14px; padding-left: @paddingLeft !important; font-weight: @fontWeight; color: @textColor; font-size: 13px; line-height: 1.4;">
+                                            @item.Concepto
+                                        </td>
+                                        <td class="text-right" style="padding: 9px 14px; font-variant-numeric: tabular-nums; font-weight: @fontWeight; color: @textColor; font-size: 13px; white-space: nowrap;">
+                                            @(item.Nivel == 0 ? item.SaldoBruto.ToString("N2") + " veces" : item.SaldoBruto.ToString("N2"))
+                                        </td>
+                                        <td class="text-center" style="padding: 9px 10px; font-variant-numeric: tabular-nums; font-size: 12.5px; color: @(esDestacado ? "#003F6B" : "#64748b"); font-weight: @(esDestacado ? "700" : "500"); white-space: nowrap;">
+                                            @item.Ponderador.ToString("P0")
+                                        </td>
+                                        <td class="text-right" style="padding: 9px 14px; font-variant-numeric: tabular-nums; font-weight: @(esDestacado ? "800" : "600"); color: @(esDestacado ? "#003F6B" : "#0f172a"); font-size: 13px; white-space: nowrap;">
+                                            @(item.Nivel == 0 ? item.SaldoPonderado.ToString("N2") + " veces" : item.SaldoPonderado.ToString("N2"))
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function () {
+        $('#collapseTblDetalleICL').on('show.bs.collapse', function () {
+            $('#iconChevronICLDet').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+            $('#textToggleICLDet').text('Ocultar Detalle');
+        }).on('hide.bs.collapse', function () {
+            $('#iconChevronICLDet').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+            $('#textToggleICLDet').text('Ver Desglose Completo');
+        });
+    });
+</script>

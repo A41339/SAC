@@ -49,9 +49,9 @@
                 </button>
             </div>
 
-            <!-- Botones de Selección Rápida de Periodos -->
+            <!-- Botones de Selección Rápida de Periodos (Comparativo) -->
             <div class="filter-item">
-                <label><i class="fa fa-clock-o"></i> Acceso R&aacute;pido:</label>
+                <label><i class="fa fa-sliders"></i> Comparativo:</label>
                 <div class="quick-period-group" style="display: flex; align-items: center; gap: 5px;">
                     <button type="button" class="btn-quick-period" onclick="setQuickPeriod('month')" title="&Uacute;ltimo Mes">Mes</button>
                     <button type="button" class="btn-quick-period" onclick="setQuickPeriod('quarter')" title="Trimestre Actual">Trimestre</button>
@@ -158,7 +158,7 @@
     function descargarTableroPDF() {
         var d = window.__tableroPdfData;
         if (!d) {
-            alert('Espere a que el Tablero termine de cargar los datos antes de descargar.');
+            window.mostrarToastInfo('Espere a que el Tablero termine de cargar los datos antes de descargar.');
             return;
         }
         if (typeof pdfMake === 'undefined' || !pdfMake.vfs) {
@@ -171,11 +171,11 @@
                     descargarTableroPDF();
                 }, function () {
                     $btnPre.prop('disabled', false).html(prevHtml);
-                    alert('No se pudo cargar la librería de generación PDF. Intente nuevamente.');
+                    window.mostrarToastError('No se pudo cargar la librería de generación PDF. Intente nuevamente.');
                 });
                 return;
             }
-            alert('La librería de generación PDF aún no ha terminado de cargar. Intente nuevamente en unos segundos.');
+            window.mostrarToastInfo('La librería de generación PDF aún no ha terminado de cargar. Intente nuevamente en unos segundos.');
             return;
         }
 
@@ -266,51 +266,52 @@
 
             var cuentasBody = [
                 [
-                    { text: 'Cuenta Principal (¢ Millones)', style: 'tblHeader', alignment: 'left' },
-                    { text: 'Período Anterior (' + periodoIni + ')', style: 'tblHeader', alignment: 'right' },
-                    { text: 'Período Actual (' + periodoFin + ')', style: 'tblHeader', alignment: 'right' },
-                    { text: 'Variación', style: 'tblHeader', alignment: 'right' },
-                    { text: 'Variación %', style: 'tblHeader', alignment: 'right' }
+                    { text: 'Cuenta Principal (¢ Millones)', style: 'tblHeader', fillColor: '#003F6B', alignment: 'left' },
+                    { text: 'Período Anterior (' + periodoIni + ')', style: 'tblHeader', fillColor: '#003F6B', alignment: 'right' },
+                    { text: 'Período Actual (' + periodoFin + ')', style: 'tblHeader', fillColor: '#003F6B', alignment: 'right' },
+                    { text: 'Variación', style: 'tblHeader', fillColor: '#003F6B', alignment: 'right' },
+                    { text: 'Variación %', style: 'tblHeader', fillColor: '#003F6B', alignment: 'right' }
                 ]
             ];
-            (d.cuentas || []).forEach(function (c) {
+            (d.cuentas || []).forEach(function (c, idx) {
+                var cBg = (idx % 2 === 1) ? '#f8fafc' : '#ffffff';
                 cuentasBody.push([
-                    { text: c.nombre, bold: true, color: '#1e293b', fontSize: 8.5 },
-                    { text: c.anterior, alignment: 'right', color: '#475569', fontSize: 8.5 },
-                    { text: c.actual, alignment: 'right', bold: true, color: '#003F6B', fontSize: 8.5 },
-                    { text: c.variacion, alignment: 'right', bold: true, color: c.varColor || '#334155', fontSize: 8.5 },
-                    { text: c.variacionPct, alignment: 'right', bold: true, color: c.varColor || '#334155', fontSize: 8.5 }
+                    { text: c.nombre, bold: true, color: '#1e293b', fontSize: 8.5, fillColor: cBg },
+                    { text: c.anterior, alignment: 'right', color: '#475569', fontSize: 8.5, fillColor: cBg },
+                    { text: c.actual, alignment: 'right', bold: true, color: '#003F6B', fontSize: 8.5, fillColor: cBg },
+                    { text: c.variacion, alignment: 'right', bold: true, color: c.varColor || '#334155', fontSize: 8.5, fillColor: cBg },
+                    { text: c.variacionPct, alignment: 'right', bold: true, color: c.varColor || '#334155', fontSize: 8.5, fillColor: cBg }
                 ]);
             });
 
             var pe = d.perdidaEsperada || {};
             var perdidaBody = [
                 [
-                    { text: 'Concepto', style: 'tblHeader', alignment: 'left' },
-                    { text: pe.periodoAnterior || 'Anterior', style: 'tblHeader', alignment: 'right' },
-                    { text: pe.periodoActual || 'Actual', style: 'tblHeader', alignment: 'right' },
-                    { text: 'Var. Mensual' + (pe.refMensual ? ' (vs ' + pe.refMensual + ')' : ''), style: 'tblHeader', alignment: 'right' },
-                    { text: '% Mensual', style: 'tblHeader', alignment: 'right' },
-                    { text: 'Var. Anual' + (pe.refInteranual ? ' (vs ' + pe.refInteranual + ')' : ''), style: 'tblHeader', alignment: 'right' },
-                    { text: '% Anual', style: 'tblHeader', alignment: 'right' }
+                    { text: 'Concepto', style: 'tblHeader', fillColor: '#0071AD', alignment: 'left' },
+                    { text: pe.periodoAnterior || 'Anterior', style: 'tblHeader', fillColor: '#0071AD', alignment: 'right' },
+                    { text: pe.periodoActual || 'Actual', style: 'tblHeader', fillColor: '#0071AD', alignment: 'right' },
+                    { text: 'Var. Mensual' + (pe.refMensual ? ' (vs ' + pe.refMensual + ')' : ''), style: 'tblHeader', fillColor: '#0071AD', alignment: 'right' },
+                    { text: '% Mensual', style: 'tblHeader', fillColor: '#0071AD', alignment: 'right' },
+                    { text: 'Var. Anual' + (pe.refInteranual ? ' (vs ' + pe.refInteranual + ')' : ''), style: 'tblHeader', fillColor: '#0071AD', alignment: 'right' },
+                    { text: '% Anual', style: 'tblHeader', fillColor: '#0071AD', alignment: 'right' }
                 ],
                 [
-                    { text: 'Pérdida esperada', bold: true, color: '#003F6B', fontSize: 8.5 },
-                    { text: pe.montoAnterior || '0.000', alignment: 'right', fontSize: 8.5, bold: true, color: '#003F6B' },
-                    { text: pe.montoActual || '0.000', alignment: 'right', fontSize: 8.5, bold: true, color: '#003F6B' },
-                    { text: pe.varMensual || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' },
-                    { text: pe.varMensualPct || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' },
-                    { text: pe.varAnual || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' },
-                    { text: pe.varAnualPct || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155' }
+                    { text: 'Pérdida esperada', bold: true, color: '#003F6B', fontSize: 8.5, fillColor: '#ffffff' },
+                    { text: pe.montoAnterior || '0.000', alignment: 'right', fontSize: 8.5, bold: true, color: '#003F6B', fillColor: '#ffffff' },
+                    { text: pe.montoActual || '0.000', alignment: 'right', fontSize: 8.5, bold: true, color: '#003F6B', fillColor: '#ffffff' },
+                    { text: pe.varMensual || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155', fillColor: '#ffffff' },
+                    { text: pe.varMensualPct || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155', fillColor: '#ffffff' },
+                    { text: pe.varAnual || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155', fillColor: '#ffffff' },
+                    { text: pe.varAnualPct || 'N/D', alignment: 'right', fontSize: 8.5, bold: true, color: '#334155', fillColor: '#ffffff' }
                 ]
             ];
 
             var indBody = [
                 [
-                    { text: 'Indicador Financiero', style: 'tblHeader', alignment: 'left' },
-                    { text: 'Anterior', style: 'tblHeader', alignment: 'right' },
-                    { text: 'Actual', style: 'tblHeader', alignment: 'right' },
-                    { text: 'Variación', style: 'tblHeader', alignment: 'right' }
+                    { text: 'Indicador Financiero', style: 'tblHeader', fillColor: '#003F6B', alignment: 'left' },
+                    { text: 'Anterior', style: 'tblHeader', fillColor: '#003F6B', alignment: 'right' },
+                    { text: 'Actual', style: 'tblHeader', fillColor: '#003F6B', alignment: 'right' },
+                    { text: 'Variación', style: 'tblHeader', fillColor: '#003F6B', alignment: 'right' }
                 ]
             ];
             (d.indicadores || []).forEach(function (ind, idx) {
@@ -456,7 +457,7 @@
             $btn.prop('disabled', false).html(originalHtml);
         }).catch(function (err) {
             console.error('Error al generar PDF del Tablero:', err);
-            alert('No fue posible generar el archivo PDF del Tablero. Intente nuevamente.');
+            window.mostrarToastError('No fue posible generar el archivo PDF del Tablero. Intente nuevamente.');
             $btn.prop('disabled', false).html(originalHtml);
         });
     }

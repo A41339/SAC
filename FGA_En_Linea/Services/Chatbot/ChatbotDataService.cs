@@ -204,7 +204,7 @@ namespace FGA.Services.Chatbot
             // 3. Si no hay periodo válido, tomar el cierre real o fecha activa
             if (refDate == DateTime.MinValue)
             {
-                refDate = fechaCierreReal.HasValue ? fechaCierreReal.Value : new DateTime(2026, 8, 1);
+                refDate = fechaCierreReal.HasValue ? fechaCierreReal.Value : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-1);
             }
 
             // 4. Si la fecha supera el cierre real con datos de la entidad, anclar al cierre real

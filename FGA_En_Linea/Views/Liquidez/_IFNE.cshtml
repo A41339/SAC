@@ -1,99 +1,82 @@
 @model FGA.Model.LiquidezIndexViewModel
 
-<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
-    <div style="display: flex; align-items: center; gap: 14px;">
-        <img class="img-logo-entidad" width="44" height="44" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" style="border-radius: 8px; background: #ffffff; padding: 3px; border: 1px solid #e2e8f0; object-fit: contain;" />
-        <div>
-            <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: #003F6B;">Indicador de Fondeo Neto Estable (IFNE) - <span id="lblEntidadIFNE">@Model.NombreEntidad</span></h4>
-            <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">Artículo 9 del Reglamento sobre la Gestión del Riesgo de Liquidez (Acuerdo SUGEF 17-23)</p>
-        </div>
+<div class="ffc-entity-bar">
+    <div class="ffc-entity-bar-left">
+        <img class="img-logo-entidad ffc-entity-logo" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" />
+        <span class="ffc-entity-title">Indicador de Fondeo Neto Estable (IFNE) &mdash; <span id="lblEntidadIFNE">@Model.NombreEntidad</span></span>
+        <span class="ffc-entity-meta">&bull; Art&iacute;culo 9 &bull; Acuerdo SUGEF 17-23</span>
     </div>
-    <div>
-        <span class="badge" style="background: #e0f2fe; color: #005A8C; border: 1px solid #B7D8DF; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;">
-            <i class="fa fa-info-circle"></i> Marco Regulatorio SUGEF 17-23
+    <div class="ffc-entity-bar-right">
+        <span class="badge" style="background: #eef6fb; color: #003F6B; border: 1px solid #d4e6f2; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 6px;">
+            <i class="fa fa-shield" style="color: #0071AD; margin-right: 4px;"></i> Marco Regulatorio SUGEF 17-23
         </span>
     </div>
 </div>
 
-<!-- 3 Tarjetas KPI Normativas de IFNE -->
-<div class="row" style="margin-bottom: 24px;">
-    <div class="col-md-4 col-sm-6 col-xs-12">
-        <div class="info-box" style="border-radius: 8px; border: 1px solid #B7D8DF; background: #E6F1F8; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            <span class="info-box-icon" style="background-color: #0071AD; color: #ffffff; border-top-left-radius: 8px; border-bottom-left-radius: 8px;"><i class="fa fa-balance-scale"></i></span>
-            <div class="info-box-content" style="padding: 10px 14px;">
-                <span class="info-box-text" style="font-size: 11.5px; color: #003F6B; font-weight: 700;">LÍMITE REGULATORIO</span>
-                <span class="info-box-number" style="font-size: 24px; font-weight: 800; color: #003F6B;">&ge; 1.00x</span>
-                <span style="font-size: 11px; color: #003F6B; font-weight: 600;">FED &ge; FER (100%)</span>
-            </div>
-        </div>
+<!-- Cinta KPI Normativa Unificada -->
+<div class="ffc-kpi-ribbon cols-3">
+    <div class="ffc-kpi-cell">
+        <div class="ffc-kpi-label"><span>Límite regulatorio</span><i class="fa fa-balance-scale"></i></div>
+        <div class="ffc-kpi-value">&ge; 1,00 vez</div>
+        <div class="ffc-kpi-sub"><span class="ffc-dot blue"></span> FED &ge; FER (100% cobertura estructural)</div>
     </div>
-    <div class="col-md-4 col-sm-6 col-xs-12">
-        <div class="info-box" style="border-radius: 8px; border: 1px solid #B7D8DF; background: #E6F1F8; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            <span class="info-box-icon" style="background-color: #0071AD; color: #ffffff; border-top-left-radius: 8px; border-bottom-left-radius: 8px;"><i class="fa fa-clock-o"></i></span>
-            <div class="info-box-content" style="padding: 10px 14px;">
-                <span class="info-box-text" style="font-size: 11.5px; color: #005A8C; font-weight: 700;">HORIZONTE TEMPORAL</span>
-                <span class="info-box-number" style="font-size: 24px; font-weight: 800; color: #0071AD;">1 Año</span>
-                <span style="font-size: 11px; color: #005A8C; font-weight: 600;">Condiciones de tensión continua</span>
-            </div>
-        </div>
+    <div class="ffc-kpi-cell">
+        <div class="ffc-kpi-label"><span>Horizonte temporal</span><i class="fa fa-clock-o"></i></div>
+        <div class="ffc-kpi-value is-blue">1 Año</div>
+        <div class="ffc-kpi-sub"><span class="ffc-dot sky"></span> Condiciones de tensión continua</div>
     </div>
-    <div class="col-md-4 col-sm-6 col-xs-12">
-        <div class="info-box" style="border-radius: 8px; border: 1px solid #fed7aa; background: #fff7ed; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            <span class="info-box-icon" style="background-color: #ea580c; color: #ffffff; border-top-left-radius: 8px; border-bottom-left-radius: 8px;"><i class="fa fa-file-text-o"></i></span>
-            <div class="info-box-content" style="padding: 10px 14px;">
-                <span class="info-box-text" style="font-size: 11.5px; color: #9a3412; font-weight: 700;">DIRECTRIZ DE CÓMPUTO</span>
-                <span class="info-box-number" style="font-size: 20px; font-weight: 800; color: #c2410c;">En Definición</span>
-                <span style="font-size: 11px; color: #9a3412; font-weight: 600;">Directriz complementaria SUGEF</span>
-            </div>
-        </div>
+    <div class="ffc-kpi-cell">
+        <div class="ffc-kpi-label"><span>Directriz de cómputo</span><i class="fa fa-file-text-o"></i></div>
+        <div class="ffc-kpi-value">En Definición</div>
+        <div class="ffc-kpi-sub"><span class="ffc-dot slate"></span> Directriz complementaria SUGEF</div>
     </div>
 </div>
 
-<!-- Panel de Definición y Fórmula Normativa (Requerimiento imagen 13) -->
-<div class="panel panel-default" style="border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); margin-bottom: 24px; overflow: hidden;">
-    <div class="panel-heading" style="background: #0071AD; color: #ffffff; padding: 14px 20px; border-bottom: none;">
-        <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #ffffff;">
-            <i class="fa fa-book" style="margin-right: 8px;"></i> Formulación del Indicador de Fondeo Neto Estable (IFNE)
-        </h4>
+<!-- Tarjeta limpia de Definición y Fórmula Normativa -->
+<div class="liq-chart-card">
+    <div class="liq-chart-card-header">
+        <div class="liq-chart-title-wrap">
+            <h4 class="liq-chart-title">Formulación del Indicador de Fondeo Neto Estable (IFNE)</h4>
+            <p class="liq-chart-subtitle">Estructura conceptual y componentes normativos</p>
+        </div>
     </div>
-    <div class="panel-body" style="padding: 24px 20px; background: #ffffff;">
-        <div style="text-align: center; margin-bottom: 24px; padding: 18px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
-            <div style="font-size: 13px; color: #64748b; font-weight: 600; text-transform: uppercase; margin-bottom: 10px;">Fórmula Normativa Oficial</div>
-            <div style="font-size: 24px; font-weight: 800; color: #003F6B; letter-spacing: 0.5px;">
-                IFNE = <span style="display: inline-block; vertical-align: middle; text-align: center; margin: 0 8px;">
-                    <span style="display: block; border-bottom: 2px solid #0071AD; padding-bottom: 2px; color: #0071AD;">Financiamiento Estable Disponible (FED)</span>
-                    <span style="display: block; padding-top: 2px; color: #ea580c;">Financiamiento Estable Requerido (FER)</span>
-                </span> &ge; 1.00
+    <div class="liq-chart-card-body" style="padding: 20px;">
+        <div style="text-align: center; margin-bottom: 20px; padding: 18px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 11.5px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 10px;">Fórmula Normativa Oficial</div>
+            <div style="font-size: 22px; font-weight: 800; color: #003F6B; letter-spacing: 0.3px;">
+                IFNE = <span style="display: inline-block; vertical-align: middle; text-align: center; margin: 0 10px;">
+                    <span style="display: block; border-bottom: 2px solid #0071AD; padding-bottom: 3px; color: #0071AD; font-size: 18px;">Financiamiento Estable Disponible (FED)</span>
+                    <span style="display: block; padding-top: 3px; color: #003F6B; font-size: 18px;">Financiamiento Estable Requerido (FER)</span>
+                </span> &ge; 1,00
             </div>
         </div>
 
         <div class="row">
-            <div class="col-md-6 col-xs-12">
-                <div style="background: #E6F1F8; border: 1px solid #B7D8DF; border-radius: 8px; padding: 18px; height: 100%;">
-                    <h5 style="margin: 0 0 10px 0; font-weight: 700; color: #005A8C; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+            <div class="col-md-6 col-xs-12" style="margin-bottom: 12px;">
+                <div style="background: #f8fbfe; border: 1px solid #d4e6f2; border-left: 4px solid #0071AD; border-radius: 10px; padding: 16px 18px; height: 100%;">
+                    <h5 style="margin: 0 0 8px 0; font-weight: 700; color: #003F6B; font-size: 14px; display: flex; align-items: center; gap: 8px;">
                         <i class="fa fa-arrow-down" style="color: #0071AD;"></i> Financiamiento Estable Disponible (FED)
                     </h5>
-                    <p style="margin: 0; font-size: 12.5px; color: #334155; line-height: 1.6; text-align: justify;">
+                    <p style="margin: 0; font-size: 12.5px; color: #334155; line-height: 1.6;">
                         Corresponde a la <strong>suma ponderada del monto de las fuentes de fondeo</strong> que se esperan sean confiables en un horizonte de tiempo de un año bajo condiciones continuas de tensión específicas de la entidad o en un escenario para todo el mercado financiero.
                     </p>
                 </div>
             </div>
-            <div class="col-md-6 col-xs-12">
-                <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 18px; height: 100%;">
-                    <h5 style="margin: 0 0 10px 0; font-weight: 700; color: #9a3412; font-size: 14px; display: flex; align-items: center; gap: 8px;">
-                        <i class="fa fa-arrow-up" style="color: #ea580c;"></i> Financiamiento Estable Requerido (FER)
+            <div class="col-md-6 col-xs-12" style="margin-bottom: 12px;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #6DB5CB; border-radius: 10px; padding: 16px 18px; height: 100%;">
+                    <h5 style="margin: 0 0 8px 0; font-weight: 700; color: #003F6B; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa fa-arrow-up" style="color: #6DB5CB;"></i> Financiamiento Estable Requerido (FER)
                     </h5>
-                    <p style="margin: 0; font-size: 12.5px; color: #334155; line-height: 1.6; text-align: justify;">
+                    <p style="margin: 0; font-size: 12.5px; color: #334155; line-height: 1.6;">
                         Corresponde a la <strong>suma ponderada del monto de los activos líquidos e ilíquidos</strong> y los compromisos fuera de balance que requieren fondeo continuo en un horizonte de tiempo de un año.
                     </p>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="panel-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 12px 20px;">
-        <span style="font-size: 12px; color: #64748b;">
-            <i class="fa fa-info-circle" style="color: #0071AD; margin-right: 4px;"></i> 
+
+        <div style="margin-top: 8px; padding: 11px 16px; background: #f8fafc; border-radius: 8px; border: 1px solid #eef2f6; font-size: 12px; color: #64748b;">
+            <i class="fa fa-info-circle" style="color: #0071AD; margin-right: 6px;"></i>
             La Superintendencia General de Entidades Financieras (SUGEF) emitirá mediante directriz las especificaciones correspondientes para el cómputo y ponderaciones de este indicador.
-        </span>
+        </div>
     </div>
 </div>

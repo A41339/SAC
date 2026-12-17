@@ -1,7 +1,7 @@
 @model FGA.Model.InformeEjecutivoViewModel
 @{
     Layout = null;
-    var nombreEntidad = Model != null ? Model.NombreEntidad : "COOPENAE R.L.";
+    var nombreEntidad = (Model != null && !string.IsNullOrWhiteSpace(Model.NombreEntidad)) ? Model.NombreEntidad : (Session["NomEntidad"]?.ToString() ?? "Entidad Cooperativa");
     var periodoActual = Model != null ? Model.PeriodoCorte : DateTime.Now.ToString("MM/yyyy");
     var fechaGeneracion = Model != null ? Model.FechaGeneracion : DateTime.Now.ToString("dd 'de' MMMM, yyyy", new System.Globalization.CultureInfo("es-ES"));
 }
@@ -30,7 +30,7 @@
                         Informe Ejecutivo de Suficiencia & Cumplimiento
                     </h2>
                     <p style="margin: 4px 0 0 0; font-size: 13px; color: #64748b;">
-                        Sistema de An&aacute;lisis y Regulaci&oacute;n Financiera SUGEF &mdash; FGC En L&iacute;nea
+                        Sistema de An&aacute;lisis Cooperativo (SAC) &mdash; Fondo de Fortalecimiento Cooperativo (FFC)
                     </p>
                 </div>
             </div>
@@ -73,10 +73,10 @@
             <div class="col-xs-6 col-sm-3" style="margin-bottom: 12px;">
                 <div class="metric-box">
                     <div style="font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 6px;">
-                        <span class="metric-indicator-dot dot-success"></span>Suficiencia Patrimonial
+                        <span class="metric-indicator-dot @(Model.SuficienciaPatrimonial >= 10.0m ? "dot-success" : "dot-danger")"></span>Suficiencia Patrimonial
                     </div>
                     <div style="font-size: 24px; font-weight: 800; color: #0f172a;">@Model.SuficienciaPatrimonial.ToString("N2")%</div>
-                    <div style="font-size: 11px; color: #059669; font-weight: 600; margin-top: 4px;">Requerido m&iacute;nimo: 10.00%</div>
+                    <div style="font-size: 11px; color: @(Model.SuficienciaPatrimonial >= 10.0m ? "#0071AD" : "#D95B26"); font-weight: 600; margin-top: 4px;">Requerido m&iacute;nimo: 10.00%</div>
                 </div>
             </div>
             <div class="col-xs-6 col-sm-3" style="margin-bottom: 12px;">
@@ -85,7 +85,7 @@
                         <span class="metric-indicator-dot @(Model.Morosidad90Dias <= 3.0m ? "dot-success" : "dot-warning")"></span>Morosidad > 90 d&iacute;as
                     </div>
                     <div style="font-size: 24px; font-weight: 800; color: #0f172a;">@Model.Morosidad90Dias.ToString("N2")%</div>
-                    <div style="font-size: 11px; color: #059669; font-weight: 600; margin-top: 4px;">L&iacute;mite m&aacute;ximo: 3.00%</div>
+                    <div style="font-size: 11px; color: @(Model.Morosidad90Dias <= 3.0m ? "#0071AD" : "#D95B26"); font-weight: 600; margin-top: 4px;">L&iacute;mite m&aacute;ximo: 3.00%</div>
                 </div>
             </div>
             <div class="col-xs-6 col-sm-3" style="margin-bottom: 12px;">
@@ -94,7 +94,7 @@
                         <span class="metric-indicator-dot @(Model.CoberturaProvisiones >= 100.0m ? "dot-success" : (Model.CoberturaProvisiones >= 80.0m ? "dot-warning" : "dot-danger"))"></span>Cobertura de Provisiones
                     </div>
                     <div style="font-size: 24px; font-weight: 800; color: #0f172a;">@Model.CoberturaProvisiones.ToString("N2")%</div>
-                    <div style="font-size: 11px; color: @(Model.CoberturaProvisiones >= 100.0m ? "#059669" : "#dc2626"); font-weight: 600; margin-top: 4px;">Requerimiento: 100.00%</div>
+                    <div style="font-size: 11px; color: @(Model.CoberturaProvisiones >= 100.0m ? "#0071AD" : "#D95B26"); font-weight: 600; margin-top: 4px;">Requerimiento: 100.00%</div>
                 </div>
             </div>
             <div class="col-xs-6 col-sm-3" style="margin-bottom: 12px;">
@@ -103,7 +103,7 @@
                         <span class="metric-indicator-dot @(Model.EficienciaOperativa <= 85.0m ? "dot-success" : "dot-warning")"></span>Eficiencia Operativa
                     </div>
                     <div style="font-size: 24px; font-weight: 800; color: #0f172a;">@Model.EficienciaOperativa.ToString("N2")%</div>
-                    <div style="font-size: 11px; color: #d97706; font-weight: 600; margin-top: 4px;">Meta objetivo: &lt; 85.00%</div>
+                    <div style="font-size: 11px; color: @(Model.EficienciaOperativa <= 85.0m ? "#0071AD" : "#D95B26"); font-weight: 600; margin-top: 4px;">Meta objetivo: &lt; 85.00%</div>
                 </div>
             </div>
         </div>
@@ -229,7 +229,7 @@
         <div class="table-responsive" style="margin-bottom: 28px;">
             <table class="table table-bordered table-striped" style="font-size: 13px; margin: 0; border-color: #e2e8f0;">
                 <thead>
-                    <tr style="background: #f8fafc; color: #003F6B;">
+                    <tr style="background: #f1f5f9; color: #003F6B;">
                         <th style="width: 16%; font-weight: 700; border-bottom: 2.5px solid #0071AD;">Pilar Evaluado</th>
                         <th style="width: 20%; font-weight: 700; border-bottom: 2.5px solid #0071AD;">Indicador Normativo</th>
                         <th style="width: 12%; font-weight: 700; text-align: center; border-bottom: 2.5px solid #0071AD;">Valor Entidad</th>
@@ -290,7 +290,7 @@
                             item.Semaforo = actualUmbral.Estado;
                         }
 
-                        var semColor = item.Semaforo == "Verde" ? "#059669" : (item.Semaforo == "Amarillo" ? "#d97706" : "#dc2626");
+                        var semColor = item.Semaforo == "Verde" ? "#0071AD" : (item.Semaforo == "Amarillo" ? "#D95B26" : "#9A3412");
                         var badgeClass = item.Semaforo.ToLower() == "verde" ? "success" : (item.Semaforo.ToLower() == "amarillo" ? "warning" : "danger");
                         <tr>
                             <td style="vertical-align: middle;"><strong>@item.NombrePilar</strong></td>
@@ -355,13 +355,13 @@
                                                 </div>
                                                 @foreach (var u in umbralesList)
                                                 {
-                                                    var uColor = u.Estado == "Verde" ? "#059669" : (u.Estado == "Amarillo" ? "#d97706" : "#dc2626");
+                                                    var uColor = u.Estado == "Verde" ? "#0071AD" : (u.Estado == "Amarillo" ? "#D95B26" : "#9A3412");
                                                     var uBadge = u.Estado == "Verde" ? "success" : (u.Estado == "Amarillo" ? "warning" : "danger");
-                                                    var actualBadgeBg = u.Estado == "Verde" ? "#047857" : (u.Estado == "Amarillo" ? "#b45309" : "#b91c1c");
+                                                    var actualBadgeBg = u.Estado == "Verde" ? "#003F6B" : (u.Estado == "Amarillo" ? "#D95B26" : "#9A3412");
                                                     var rowBg = u.EsActual 
-                                                        ? (u.Estado == "Verde" ? "background-color: #ecfdf5; border-left: 3px solid #10b981;" 
-                                                          : (u.Estado == "Amarillo" ? "background-color: #fffbeb; border-left: 3px solid #f59e0b;" 
-                                                          : "background-color: #fef2f2; border-left: 3px solid #ef4444;"))
+                                                        ? (u.Estado == "Verde" ? "background-color: #E6F1F8; border-left: 3px solid #0071AD;" 
+                                                          : (u.Estado == "Amarillo" ? "background-color: #FFF5F0; border-left: 3px solid #FE7235;" 
+                                                          : "background-color: #FDECE4; border-left: 3px solid #D95B26;"))
                                                         : "background-color: #ffffff; border-left: 3px solid transparent;";
                                                     var rowStyle = rowBg + (u.EsActual ? " font-weight: 700;" : "");
                                                     <div style="padding: 5px 8px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 11px; @rowStyle">
@@ -389,31 +389,31 @@
                                             @if (item.Clave == "C")
                                             {
                                                 <a href="https://www.sugef.fi.cr/normativa/normativa_vigente/SUGEF%203-06%20(v75%2026%20junio%202026).pdf" target="_blank" rel="noopener noreferrer" style="color: #0071AD; text-decoration: underline; font-weight: 600;">
-                                                    Acuerdo SUGEF 3-06 (Suficiencia Patrimonial) <i class="fa fa-file-pdf-o text-danger" style="font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
+                                                    Acuerdo SUGEF 3-06 (Suficiencia Patrimonial) <i class="fa fa-file-pdf-o" style="color: #D95B26; font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
                                                 </a>
                                             }
                                             else if (item.Clave == "A")
                                             {
                                                 <a href="https://www.sugef.fi.cr/normativa/normativa_transversal/documentos/CONASSIF%2014-21%20(v12%2026%20de%20mayo%20de%202025).pdf" target="_blank" rel="noopener noreferrer" style="color: #0071AD; text-decoration: underline; font-weight: 600;">
-                                                    Acuerdo CONASSIF 14-21 (Estimaciones Crediticias) <i class="fa fa-file-pdf-o text-danger" style="font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
+                                                    Acuerdo CONASSIF 14-21 (Estimaciones Crediticias) <i class="fa fa-file-pdf-o" style="color: #D95B26; font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
                                                 </a>
                                             }
                                             else if (item.Clave == "M")
                                             {
                                                 <a href="https://www.sugef.fi.cr/normativa/normativa_vigente/SUGEF%202-10%20(v29%201%C2%B0%20de%20enero%20de%202024).pdf" target="_blank" rel="noopener noreferrer" style="color: #0071AD; text-decoration: underline; font-weight: 600;">
-                                                    Acuerdo SUGEF 2-10 (Administración Integral de Riesgos) <i class="fa fa-file-pdf-o text-danger" style="font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
+                                                    Acuerdo SUGEF 2-10 (Administración Integral de Riesgos) <i class="fa fa-file-pdf-o" style="color: #D95B26; font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
                                                 </a>
                                             }
                                             else if (item.Clave == "E")
                                             {
                                                 <a href="https://www.sugef.fi.cr/normativa/normativa_vigente/SUGEF%2024-22%20(v2%201%C2%B0%20de%20enero%20de%202023).pdf" target="_blank" rel="noopener noreferrer" style="color: #0071AD; text-decoration: underline; font-weight: 600;">
-                                                    Acuerdo SUGEF 24-22 (Calificación de Entidades Supervisadas) <i class="fa fa-file-pdf-o text-danger" style="font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
+                                                    Acuerdo SUGEF 24-22 (Calificación de Entidades Supervisadas) <i class="fa fa-file-pdf-o" style="color: #D95B26; font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
                                                 </a>
                                             }
                                             else if (item.Clave == "L")
                                             {
                                                 <a href="https://www.sugef.fi.cr/normativa/normativa_vigente/SUGEF%2017-13%20(v18%201%C2%B0%20SET2024).pdf" target="_blank" rel="noopener noreferrer" style="color: #0071AD; text-decoration: underline; font-weight: 600;">
-                                                    Acuerdo SUGEF 17-13 (Gestión del Riesgo de Liquidez y Cobertura) <i class="fa fa-file-pdf-o text-danger" style="font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
+                                                    Acuerdo SUGEF 17-13 (Gestión del Riesgo de Liquidez y Cobertura) <i class="fa fa-file-pdf-o" style="color: #D95B26; font-size: 10px; margin-left: 2px;"></i> <i class="fa fa-external-link" style="font-size: 9px;"></i>
                                                 </a>
                                             }
                                         </div>

@@ -76,7 +76,9 @@ namespace FGA.Controllers
             todas.Nombre = "TODAS";
             lista.Add(todas);
 
-            ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", "-1");
+            string entSel = Session["IdEntidad"]?.ToString();
+            if (string.IsNullOrWhiteSpace(entSel)) entSel = "-1";
+            ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", entSel);
             return View();
         }
 
@@ -120,7 +122,7 @@ namespace FGA.Controllers
             {
                 var tak = inf.GetInformes(Session["IdEntidad"].ToString(), Utility.Utilitarios.ConvertirAFecha(Session["Periodo"].ToString()));
                 var result = from c in tak
-                             select new string[] { "<img width=\"24\" height=\"24\" alt=\"Pdf\" src=\"/ffc/Content/Images/Pdf.png\" style=\"vertical-align: middle;\"> " +
+                             select new string[] { "<img width=\"24\" height=\"24\" alt=\"Pdf\" src=\"" + Env.GetSiteRoot() + "/Content/Images/Pdf.png\" style=\"vertical-align: middle;\"> " +
                                                   "Reporte " + c.IdInforme.Nombre.ToLower(),
                                                   c.Periodo.ToShortDateString(),
                                                  "<div class=\"btn btn-default btn-file\"><i class=\"fa fa-paperclip\"></i><a data-toggle=\"tooltip\" target=\"_blank\" data-placement=\"top\" title=\"Consultar\" href=\"" + Env.GetSiteRoot() + "/uploads/FFC/informe/" + c.Archivo + "\"> Ver adjuntos</a></div>",

@@ -139,22 +139,22 @@ namespace FGA.Utility
         #region Paleta de Colores Institucional FFC
         public static class Colores
         {
-            public const string AzulCorporativo = "#2F5597";
-            public const string AzulSecundario = "#1e3a8a";
-            public const string AzulOscuro = "#143750";
-            public const string AzulClaro = "#0284c7";
-            public const string AzulFondo = "#f0f9ff";
+            public const string AzulCorporativo = "#0071AD";
+            public const string AzulSecundario = "#005A8C";
+            public const string AzulOscuro = "#003F6B";
+            public const string AzulClaro = "#6DB5CB";
+            public const string AzulFondo = "#E6F1F8";
             public const string VerdeExito = "#10b981";
             public const string VerdeOscuro = "#059669";
             public const string VerdeFondo = "#ecfdf5";
-            public const string NaranjaInstitucional = "#ea580c";
-            public const string NaranjaFondo = "#fff7ed";
-            public const string NaranjaBorde = "#fed7aa";
-            public const string AmbarAlerta = "#f59e0b";
-            public const string RojoPeligro = "#dc2626";
-            public const string Purpura = "#8b5cf6";
-            public const string Cian = "#06b6d4";
-            public const string GrisAuxiliar = "#959595";
+            public const string NaranjaInstitucional = "#FE7235";
+            public const string NaranjaFondo = "#FFF5F0";
+            public const string NaranjaBorde = "#FCD5C5";
+            public const string AmbarAlerta = "#D95B26";
+            public const string RojoPeligro = "#D95B26";
+            public const string Purpura = "#003F6B";
+            public const string Cian = "#6DB5CB";
+            public const string GrisAuxiliar = "#94A3B8";
             public const string GrisPrincipal = "#565656";
             public const string GrisBorde = "#cbd5e1";
             public const string GrisTexto = "#64748b";

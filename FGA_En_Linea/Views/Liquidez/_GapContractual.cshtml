@@ -8,7 +8,7 @@
     Func<decimal, string> fmtMillones = (val) =>
     {
         string formatted = Math.Abs(val).ToString("N0");
-        return val < 0 ? "(-₡" + formatted + " MM)" : "(₡" + formatted + " MM)";
+        return val < 0 ? "-₡" + formatted + " MM" : "₡" + formatted + " MM";
     };
 
     Func<decimal, string> fmtCell = (val) =>
@@ -20,52 +20,67 @@
 <input type="hidden" id="txtIdEntidadGap" value="@Model.IdEntidad" />
 <input type="hidden" id="txtFechaCorteGap" value="@(string.IsNullOrEmpty(gap.PeriodoCorte) ? Model.Periodo2 : gap.PeriodoCorte)" />
 
+<div class="ffc-entity-bar">
+    <div class="ffc-entity-bar-left">
+        <img class="img-logo-entidad ffc-entity-logo" src="@(Session["Logo"] ?? Url.Content("~/Content/images/FFC.jpg"))" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/FFC.jpg")';" />
+        <span class="ffc-entity-title">GAP Contractual por Bandas &mdash; @Model.NombreEntidad</span>
+        <span class="ffc-entity-meta">&bull; Corte: <strong>@Model.Periodo2Header (@(string.IsNullOrEmpty(gap.PeriodoCorte) ? Model.Periodo2 : gap.PeriodoCorte))</strong> &bull; 7 bandas temporales</span>
+    </div>
+    <div class="ffc-entity-bar-right">
+        <span class="ffc-entity-meta">Cifras en millones de colones (₡ MM)</span>
+    </div>
+</div>
+
 <!-- =====================================================================================
-     1. 4 TARJETAS RESUMEN DE INDICADORES CLAVE (Gobernado por barra de filtros superior unificada)
+     1. CINTA KPI EJECUTIVA UNIFICADA (.ffc-kpi-ribbon)
      ===================================================================================== -->
-<div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 22px; background: #ffffff;">
-    <div class="box-body" style="padding: 16px 20px;">
-        <div class="row" style="margin: 0;">
-            <!-- KPI 1: GAP acumulado 30 días -->
-            <div class="col-md-3 col-sm-6 col-xs-12" style="border-right: 1px solid #f1f5f9; padding: 6px 16px;">
-                <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">GAP acumulado 30 días</div>
-                <div id="kpiGap30d" class="font-mono" style="font-size: 22px; font-weight: 800; color: @(gap.GapAcumulado30d < 0 ? "#b91c1c" : "#0071AD");">
-                    @fmtMillones(gap.GapAcumulado30d)
-                </div>
-            </div>
+<div class="ffc-kpi-ribbon cols-4">
+    <!-- KPI 1: GAP acumulado 30 días -->
+    <div class="ffc-kpi-cell">
+        <div class="ffc-kpi-label"><span>GAP acumulado 30 días</span><i class="fa fa-calendar-check-o"></i></div>
+        <div id="kpiGap30d" class="ffc-kpi-value @(gap.GapAcumulado30d < 0 ? "is-coral" : "")">@fmtMillones(gap.GapAcumulado30d)</div>
+        <div class="ffc-kpi-sub">
+            <span class="ffc-dot @(gap.GapAcumulado30d < 0 ? "coral" : "blue")"></span>
+            @(gap.GapAcumulado30d < 0 ? "Brecha negativa a 30d" : "Superávit a 30d")
+        </div>
+    </div>
 
-            <!-- KPI 2: GAP acumulado 90 días -->
-            <div class="col-md-3 col-sm-6 col-xs-12" style="border-right: 1px solid #f1f5f9; padding: 6px 16px;">
-                <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">GAP acumulado 90 días</div>
-                <div id="kpiGap90d" class="font-mono" style="font-size: 22px; font-weight: 800; color: @(gap.GapAcumulado90d < 0 ? "#b91c1c" : "#0071AD");">
-                    @fmtMillones(gap.GapAcumulado90d)
-                </div>
-            </div>
+    <!-- KPI 2: GAP acumulado 90 días -->
+    <div class="ffc-kpi-cell">
+        <div class="ffc-kpi-label"><span>GAP acumulado 90 días</span><i class="fa fa-calendar"></i></div>
+        <div id="kpiGap90d" class="ffc-kpi-value @(gap.GapAcumulado90d < 0 ? "is-coral" : "")">@fmtMillones(gap.GapAcumulado90d)</div>
+        <div class="ffc-kpi-sub">
+            <span class="ffc-dot @(gap.GapAcumulado90d < 0 ? "coral" : "sky")"></span>
+            @(gap.GapAcumulado90d < 0 ? "Brecha negativa a 90d" : "Superávit a 90d")
+        </div>
+    </div>
 
-            <!-- KPI 3: Máxima brecha (Banda y Acumulada) -->
-            <div class="col-md-3 col-sm-6 col-xs-12" style="border-right: 1px solid #f1f5f9; padding: 6px 16px;">
-                <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">Máxima brecha</div>
-                <div style="display: flex; flex-direction: column; gap: 3px;">
-                    <div style="font-size: 14px; font-weight: 700; color: #334155;">
-                        Banda <span id="kpiMaxBrechaBanda" class="font-mono" style="color: @(gap.MaximaBrechaBanda < 0 ? "#b91c1c" : "#0071AD");">@fmtMillones(gap.MaximaBrechaBanda)</span>
-                    </div>
-                    <div style="font-size: 14px; font-weight: 700; color: #334155;">
-                        Acumulada <span id="kpiMaxBrechaAcum" class="font-mono" style="color: @(gap.MaximaBrechaAcumulada < 0 ? "#b91c1c" : "#0071AD");">@fmtMillones(gap.MaximaBrechaAcumulada)</span>
-                    </div>
-                </div>
+    <!-- KPI 3: Máxima brecha (Banda y Acumulada) -->
+    <div class="ffc-kpi-cell">
+        <div class="ffc-kpi-label"><span>Máxima brecha</span><i class="fa fa-exchange"></i></div>
+        <div class="ffc-kpi-dual">
+            <div class="ffc-kpi-dual-row">
+                <span class="k">Por banda</span>
+                <span id="kpiMaxBrechaBanda" class="v @(gap.MaximaBrechaBanda < 0 ? "is-coral" : "")">@fmtMillones(gap.MaximaBrechaBanda)</span>
             </div>
+            <div class="ffc-kpi-dual-row">
+                <span class="k">Acumulada</span>
+                <span id="kpiMaxBrechaAcum" class="v @(gap.MaximaBrechaAcumulada < 0 ? "is-coral" : "")">@fmtMillones(gap.MaximaBrechaAcumulada)</span>
+            </div>
+        </div>
+    </div>
 
-            <!-- KPI 4: Banda crítica (Banda y Acumulada) -->
-            <div class="col-md-3 col-sm-6 col-xs-12" style="padding: 6px 16px;">
-                <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">Banda crítica</div>
-                <div style="display: flex; flex-direction: column; gap: 3px;">
-                    <div id="kpiBandaCriticaBanda" style="font-size: 14px; font-weight: 700; color: #003F6B;">
-                        @(string.IsNullOrEmpty(gap.BandaCriticaBanda) ? "1 a 30 días" : gap.BandaCriticaBanda)
-                    </div>
-                    <div id="kpiBandaCriticaAcum" style="font-size: 14px; font-weight: 700; color: #ea580c;">
-                        @(string.IsNullOrEmpty(gap.BandaCriticaAcumulada) ? "de 271 a 360 días" : gap.BandaCriticaAcumulada)
-                    </div>
-                </div>
+    <!-- KPI 4: Banda crítica (Banda y Acumulada) -->
+    <div class="ffc-kpi-cell">
+        <div class="ffc-kpi-label"><span>Banda crítica</span><i class="fa fa-clock-o"></i></div>
+        <div class="ffc-kpi-dual">
+            <div class="ffc-kpi-dual-row">
+                <span class="k">Por banda</span>
+                <span id="kpiBandaCriticaBanda" class="v">@(string.IsNullOrEmpty(gap.BandaCriticaBanda) ? "N/D" : gap.BandaCriticaBanda)</span>
+            </div>
+            <div class="ffc-kpi-dual-row">
+                <span class="k">Acumulada</span>
+                <span id="kpiBandaCriticaAcum" class="v is-blue">@(string.IsNullOrEmpty(gap.BandaCriticaAcumulada) ? "N/D" : gap.BandaCriticaAcumulada)</span>
             </div>
         </div>
     </div>
@@ -123,13 +138,11 @@
     }
 </style>
 
-<div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 22px;">
-    <div class="box-header with-border" style="padding: 12px 18px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-        <div>
-            <h3 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 15px;">
-                <i class="fa fa-bar-chart" style="color: #0071AD; margin-right: 8px;"></i> Entradas y salidas contractuales por banda
-            </h3>
-            <p style="margin: 2px 0 0 0; font-size: 12px; color: #64748b;">Comparación de flujos contractuales. Datos en millones de colones.</p>
+<div class="liq-chart-card">
+    <div class="liq-chart-card-header">
+        <div class="liq-chart-title-wrap">
+            <h3 class="liq-chart-title">Entradas y salidas contractuales por banda</h3>
+            <p class="liq-chart-subtitle">Comparación de flujos contractuales &bull; Datos en millones de colones</p>
         </div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span id="chipGapMas360" class="gap-longterm-chip" onclick="cambiarVistaBandasGap('todas')" title="Clic para incluir la banda (+) 360 días en el gráfico" style="display: none;"></span>
@@ -142,24 +155,22 @@
             </button>
         </div>
     </div>
-    <div class="box-body" style="padding: 10px 10px 14px 10px;">
-        <div id="chartGapContractualBarras" style="height: 380px; width: 100%;"></div>
+    <div class="liq-chart-card-body">
+        <div id="chartGapContractualBarras" style="height: 360px; width: 100%;"></div>
     </div>
 </div>
 
 <!-- =====================================================================================
-     4. DRILL-DOWN: COMPOSICIÓN DE ENTRADAS Y SALIDAS (Requerimiento imagen 11 e imagen 12)
+     4. DRILL-DOWN: COMPOSICIÓN DE ENTRADAS Y SALIDAS
      ===================================================================================== -->
-<div class="row" id="seccionDrilldownGap" style="margin-bottom: 22px;">
-    <!-- Gráfico Drilldown: Composición de entradas de efectivo (imagen 11) -->
+<div class="row" id="seccionDrilldownGap" style="margin-bottom: 4px;">
+    <!-- Gráfico Drilldown: Composición de entradas de efectivo -->
     <div class="col-md-6 col-sm-12">
-        <div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div class="box-header with-border" style="padding: 10px 14px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px;">
-                <div style="min-width: 0; flex: 1 1 auto;">
-                    <h4 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 13.5px; display: block; margin: 0;">
-                        <i class="fa fa-arrow-down" style="color: #0071AD; margin-right: 6px;"></i> Composición de entradas de efectivo
-                    </h4>
-                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Vencimiento de inversiones y recuperación de cartera</div>
+        <div class="liq-chart-card">
+            <div class="liq-chart-card-header" style="flex-wrap: nowrap;">
+                <div class="liq-chart-title-wrap" style="flex: 1 1 auto;">
+                    <h4 class="liq-chart-title">Composición de entradas de efectivo</h4>
+                    <p class="liq-chart-subtitle">Vencimiento de inversiones y recuperación de cartera</p>
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                     <div class="gap-view-toggle" role="group" aria-label="Modo composición entradas">
@@ -171,21 +182,19 @@
                     </button>
                 </div>
             </div>
-            <div class="box-body" style="padding: 10px 14px 12px 14px;">
-                <div id="chartComposicionEntradas" style="height: 380px; width: 100%;"></div>
+            <div class="liq-chart-card-body">
+                <div id="chartComposicionEntradas" style="height: 360px; width: 100%;"></div>
             </div>
         </div>
     </div>
 
-    <!-- Gráfico Drilldown: Composición de las salidas contractuales (imagen 12) -->
+    <!-- Gráfico Drilldown: Composición de las salidas contractuales -->
     <div class="col-md-6 col-sm-12">
-        <div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
-            <div class="box-header with-border" style="padding: 10px 14px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 8px;">
-                <div style="min-width: 0; flex: 1 1 auto;">
-                    <h4 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 13.5px; display: block; margin: 0;">
-                        <i class="fa fa-arrow-up" style="color: #ea580c; margin-right: 6px;"></i> Composición de las salidas contractuales
-                    </h4>
-                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Otras cuentas por pagar, obligaciones y CDPs</div>
+        <div class="liq-chart-card">
+            <div class="liq-chart-card-header" style="flex-wrap: nowrap;">
+                <div class="liq-chart-title-wrap" style="border-left-color: #6DB5CB; flex: 1 1 auto;">
+                    <h4 class="liq-chart-title">Composición de las salidas contractuales</h4>
+                    <p class="liq-chart-subtitle">Otras cuentas por pagar, obligaciones y CDPs</p>
                 </div>
                 <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                     <div class="gap-view-toggle" role="group" aria-label="Modo composición salidas">
@@ -197,40 +206,44 @@
                     </button>
                 </div>
             </div>
-            <div class="box-body" style="padding: 10px 14px 12px 14px;">
-                <div id="chartComposicionSalidas" style="height: 380px; width: 100%;"></div>
+            <div class="liq-chart-card-body">
+                <div id="chartComposicionSalidas" style="height: 360px; width: 100%;"></div>
             </div>
         </div>
     </div>
 </div>
 
 <!-- =====================================================================================
-     5. DETALLE TABULAR DE ENTRADAS, SALIDAS Y BRECHAS (Requerimiento imagen 6 y Excel Gap)
+     5. DETALLE TABULAR DE ENTRADAS, SALIDAS Y BRECHAS (Patrón Colapsable Estándar Liquidez)
      ===================================================================================== -->
-<div class="box box-default" style="border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 25px;">
-    <div class="box-header with-border" style="padding: 12px 20px; background-color: #f8fafc; border-top-left-radius: 8px; border-top-right-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
-        <h4 class="box-title" style="font-weight: 700; color: #003F6B; font-size: 14px;">
-            <i class="fa fa-table" style="color: #0071AD; margin-right: 8px;"></i> Desglose Tabular del GAP Contractual
-        </h4>
-        <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-default btn-xs" onclick="copiarTablaPortapapeles('tblGapContractualDetalle');" style="border-radius: 4px; color: #475569; font-weight: 600;">
-                <i class="fa fa-copy" style="margin-right: 4px;"></i> Copiar
+<div class="liq-chart-card liq-collapse-card is-collapsed" style="margin-bottom: 6px;">
+    <div class="liq-chart-card-header liq-collapse-header" data-toggle="collapse" data-target="#collapseTblGapContractual" title="Clic para desplegar u ocultar el detalle tabular del GAP">
+        <div class="liq-chart-title-wrap" style="flex: 1 1 auto;">
+            <h4 class="liq-chart-title">
+                Desglose Tabular del GAP Contractual
+                <span class="liq-expand-hint"><i class="fa fa-table"></i> Clic para desplegar</span>
+            </h4>
+            <p class="liq-chart-subtitle">Flujos proyectados por banda temporal (Millones de colones)</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <button type="button" class="btn btn-default btn-xs" onclick="event.stopPropagation(); copiarTablaPortapapeles('tblGapContractualDetalle');" style="border-radius: 6px; border-color: #cbd5e1; color: #003F6B; font-weight: 600; padding: 6px 10px; display: inline-flex; align-items: center; gap: 5px; background: #ffffff;" title="Copiar toda la tabla estructurada para pegar en Excel">
+                <i class="fa fa-clipboard" style="color: #0071AD;"></i> Copiar a Excel
             </button>
-            <button type="button" class="btn btn-default btn-xs" data-toggle="collapse" data-target="#collapseTblGapContractual" style="border-radius: 4px; color: #475569; font-weight: 600;">
-                <i class="fa fa-chevron-up" id="iconCollapseGap"></i> <span id="textCollapseGap">Ocultar Detalle</span>
+            <button type="button" class="liq-collapse-btn" aria-expanded="false">
+                <i class="fa fa-chevron-down" id="iconCollapseGap"></i> <span id="textCollapseGap">Ver Detalle Tabular</span>
             </button>
         </div>
     </div>
-    <div id="collapseTblGapContractual" class="collapse in">
-        <div class="box-body" style="padding: 0;">
+    <div id="collapseTblGapContractual" class="panel-collapse collapse">
+        <div style="padding: 0;">
             <div class="table-responsive" style="margin-bottom: 0;">
-                <table id="tblGapContractualDetalle" class="table table-bordered table-striped tabla-liquidez-azul" style="margin-bottom: 0; font-size: 12px; width: 100%;">
+                <table id="tblGapContractualDetalle" class="table tabla-liquidez-azul" style="margin-bottom: 0; font-size: 12px; width: 100%;">
                     <thead>
                         <tr>
-                            <th class="col-sticky-first" style="min-width: 250px; text-align: left; background-color: #0071AD; color: #ffffff;">Concepto / Partida Contable</th>
+                            <th class="text-left col-sticky-first" style="min-width: 250px; text-align: left !important;">Concepto / Partida Contable</th>
                             @for (int b = 0; b < nBandas; b++)
                             {
-                                <th style="min-width: 110px; text-align: right; background-color: #0071AD; color: #ffffff;">@bandas[b]</th>
+                                <th class="text-right" style="min-width: 110px; text-align: right !important; white-space: nowrap;">@bandas[b]</th>
                             }
                         </tr>
                     </thead>
@@ -281,14 +294,14 @@
                         </tr>
 
                         <!-- 3. Salidas contractuales (Total) -->
-                        <tr style="background-color: #fff7ed; font-weight: 700; border-top: 1px solid #fed7aa;">
-                            <td class="text-left col-sticky-first" style="color: #c2410c;">
-                                <i class="fa fa-arrow-circle-up" style="color: #ea580c; margin-right: 6px;"></i> Salidas contractuales
+                        <tr style="background-color: #f1f5f9; font-weight: 700; border-top: 1px solid #cbd5e1;">
+                            <td class="text-left col-sticky-first" style="color: #003F6B;">
+                                <i class="fa fa-arrow-circle-up" style="color: #6DB5CB; margin-right: 6px;"></i> Salidas contractuales
                             </td>
                             @for (int b = 0; b < nBandas; b++)
                             {
                                 decimal sal = (b < gap.Salidas.Count) ? gap.Salidas[b] : 0m;
-                                <td class="text-right font-mono" style="color: #c2410c;">@fmtCell(sal)</td>
+                                <td class="text-right font-mono" style="color: #003F6B;">@fmtCell(sal)</td>
                             }
                         </tr>
                         <tr>
@@ -357,11 +370,13 @@
 </div>
 
 <script>
-    $('#collapseTblGapContractual').on('show.bs.collapse', function () {
-        $('#iconCollapseGap').removeClass('fa-chevron-down').addClass('fa-chevron-up');
-        $('#textCollapseGap').text('Ocultar Detalle');
-    }).on('hide.bs.collapse', function () {
-        $('#iconCollapseGap').removeClass('fa-chevron-up').addClass('fa-chevron-down');
-        $('#textCollapseGap').text('Ver Detalle');
+    $(document).ready(function () {
+        $('#collapseTblGapContractual').on('show.bs.collapse', function () {
+            $('#iconCollapseGap').removeClass('fa-chevron-down').addClass('fa-chevron-up');
+            $('#textCollapseGap').text('Ocultar Detalle');
+        }).on('hide.bs.collapse', function () {
+            $('#iconCollapseGap').removeClass('fa-chevron-up').addClass('fa-chevron-down');
+            $('#textCollapseGap').text('Ver Detalle Tabular');
+        });
     });
 </script>

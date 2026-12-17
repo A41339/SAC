@@ -31,24 +31,38 @@ namespace FGA.Controllers
 
         }
 
-        public ActionResult Buscar(String Entidades, DateTime PeriodoI, DateTime PeriodoF, DateTime PeriodoIC, DateTime PeriodoFC)
+        public ActionResult Buscar(String Entidades, string PeriodoI, string PeriodoF, string PeriodoIC, string PeriodoFC)
         {
             Modelo_Matris m = new Modelo_Matris();
 
             try
-            {             
-                Session["IdEntidad"] = Entidades;
-                Session["Periodo1"] = PeriodoI.ToShortDateString();
-                Session["Periodo2"] = PeriodoF.ToShortDateString();
-                Session["PeriodoIC"] = PeriodoIC.ToShortDateString();
-                Session["PeriodoFC"] = PeriodoFC.ToShortDateString();
-                Load();
-                m = GetGraph();
+            {
+                if (!string.IsNullOrWhiteSpace(Entidades))
+                    Session["IdEntidad"] = Entidades;
 
-                if (PeriodoFC < PeriodoIC.AddMonths(12))
+                Load();
+
+                DateTime p2Actual = GetSessionDate("Periodo2", DateTime.Today.AddMonths(-1));
+                DateTime p1Actual = GetSessionDate("Periodo1", p2Actual.AddYears(-1));
+                DateTime dtPeriodoF = Utilitarios.ConvertirAFechaSegura(PeriodoF, p2Actual);
+                DateTime dtPeriodoI = Utilitarios.ConvertirAFechaSegura(PeriodoI, p1Actual);
+                DateTime dtPeriodoIC = Utilitarios.ConvertirAFechaSegura(PeriodoIC, dtPeriodoI.AddMonths(-24));
+                DateTime dtPeriodoFC = Utilitarios.ConvertirAFechaSegura(PeriodoFC, dtPeriodoI.AddMonths(-12));
+
+                Session["Periodo1"] = dtPeriodoI.ToShortDateString();
+                Session["Periodo2"] = dtPeriodoF.ToShortDateString();
+                Session["PeriodoIC"] = dtPeriodoIC.ToShortDateString();
+                Session["PeriodoFC"] = dtPeriodoFC.ToShortDateString();
+
+                if (dtPeriodoFC < dtPeriodoIC.AddMonths(12))
                 {
-                    m.validarFechas = "(*) La fechas deben tener mínimo 12 meses de diferencia";
-                    Session["PeriodoIC"] = PeriodoFC.AddMonths(-12).ToShortDateString();
+                    Session["PeriodoIC"] = dtPeriodoFC.AddMonths(-12).ToShortDateString();
+                    m = GetGraph();
+                    m.validarFechas = "(*) Las fechas deben tener mínimo 12 meses de diferencia";
+                }
+                else
+                {
+                    m = GetGraph();
                 }
             }
             catch (Exception)
@@ -58,14 +72,22 @@ namespace FGA.Controllers
             return View("Index", m);
         }
 
-        public ActionResult BuscarProbabilidad(String Entidades, DateTime PeriodoI, DateTime PeriodoF)
+        public ActionResult BuscarProbabilidad(String Entidades, string PeriodoI, string PeriodoF)
         {
             try
             {
-                Session["IdEntidad"] = Entidades;
-                Session["Periodo1"] = PeriodoI.ToShortDateString();
-                Session["Periodo2"] = PeriodoF.ToShortDateString();
+                if (!string.IsNullOrWhiteSpace(Entidades))
+                    Session["IdEntidad"] = Entidades;
+
                 Load();
+
+                DateTime p2Actual = GetSessionDate("Periodo2", DateTime.Today.AddMonths(-1));
+                DateTime p1Actual = GetSessionDate("Periodo1", p2Actual.AddYears(-1));
+                DateTime dtPeriodoF = Utilitarios.ConvertirAFechaSegura(PeriodoF, p2Actual);
+                DateTime dtPeriodoI = Utilitarios.ConvertirAFechaSegura(PeriodoI, p1Actual);
+
+                Session["Periodo1"] = dtPeriodoI.ToShortDateString();
+                Session["Periodo2"] = dtPeriodoF.ToShortDateString();
             }
             catch (Exception)
             {

@@ -389,70 +389,51 @@
                         </button>
                     </div>
 
-                    <!-- 5 KPI Cards ejecutivos -->
+                    <!-- Cinta KPI Ejecutiva Unificada (5 columnas) -->
                     if (hasTak)
                     {
-                        <div class="pm-kpi-grid">
-                            <div class="pm-kpi-card">
-                                <div class="pm-kpi-top">
-                                    <span class="pm-kpi-label">Cartera total (@finPeriodoLabel)</span>
-                                    <span class="pm-kpi-icon"><i class="fa fa-briefcase"></i></span>
-                                </div>
-                                <div class="pm-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finCartera)</div>
-                                <div class="pm-kpi-foot">
+                        <div class="ffc-kpi-ribbon cols-5">
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Cartera total (@finPeriodoLabel)</span><i class="fa fa-briefcase"></i></div>
+                                <div class="ffc-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finCartera)</div>
+                                <div class="ffc-kpi-sub" style="justify-content: space-between; width: 100%;">
                                     <span>Base @basePeriodoLabel: @FGA.Utility.Utilitarios.ConvertirAString(baseCartera)</span>
-                                    <span class="pm-delta-pill @(deltaCarteraPct >= 0 ? "up-good" : "up-warn")">
-                                        @(deltaCarteraPct >= 0 ? "+" : "")@deltaCarteraPct.ToString("N2")%
-                                    </span>
+                                    <span class="pm-delta-pill @(deltaCarteraPct >= 0 ? "up-good" : "up-warn")">@(deltaCarteraPct >= 0 ? "+" : "")@deltaCarteraPct.ToString("N2")%</span>
                                 </div>
                             </div>
 
-                            <div class="pm-kpi-card kpi-navy">
-                                <div class="pm-kpi-top">
-                                    <span class="pm-kpi-label">Cartera en mora (@finPeriodoLabel)</span>
-                                    <span class="pm-kpi-icon"><i class="fa fa-exclamation-circle"></i></span>
-                                </div>
-                                <div class="pm-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finMora)</div>
-                                <div class="pm-kpi-foot">
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Cartera en mora (@finPeriodoLabel)</span><i class="fa fa-exclamation-circle"></i></div>
+                                <div class="ffc-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finMora)</div>
+                                <div class="ffc-kpi-sub" style="justify-content: space-between; width: 100%;">
                                     <span>Base @basePeriodoLabel: @FGA.Utility.Utilitarios.ConvertirAString(baseMora)</span>
-                                    <span class="pm-delta-pill @(deltaMoraPct <= 0 ? "up-good" : "up-warn")">
-                                        @(deltaMoraPct >= 0 ? "+" : "")@deltaMoraPct.ToString("N2")%
-                                    </span>
+                                    <span class="pm-delta-pill @(deltaMoraPct <= 0 ? "up-good" : "up-warn")">@(deltaMoraPct >= 0 ? "+" : "")@deltaMoraPct.ToString("N2")%</span>
                                 </div>
                             </div>
 
-                            <div class="pm-kpi-card kpi-orange">
-                                <div class="pm-kpi-top">
-                                    <span class="pm-kpi-label">Mora / Cartera total</span>
-                                    <span class="pm-kpi-icon"><i class="fa fa-percent"></i></span>
-                                </div>
-                                <div class="pm-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finPMora)%</div>
-                                <div class="pm-kpi-foot">
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Mora / Cartera total</span><i class="fa fa-percent"></i></div>
+                                <div class="ffc-kpi-value @(deltaPMora > 0 ? "is-coral" : "is-blue")">@FGA.Utility.Utilitarios.ConvertirAString(finPMora)%</div>
+                                <div class="ffc-kpi-sub" style="justify-content: space-between; width: 100%;">
                                     <span>Base: @FGA.Utility.Utilitarios.ConvertirAString(basePMora)%</span>
-                                    <span class="pm-delta-pill @(deltaPMora <= 0 ? "up-good" : "up-warn")">
-                                        @(deltaPMora >= 0 ? "+" : "")@deltaPMora.ToString("N2") pp
-                                    </span>
+                                    <span class="pm-delta-pill @(deltaPMora <= 0 ? "up-good" : "up-warn")">@(deltaPMora >= 0 ? "+" : "")@deltaPMora.ToString("N2") pp</span>
                                 </div>
                             </div>
 
-                            <div class="pm-kpi-card kpi-amber">
-                                <div class="pm-kpi-top">
-                                    <span class="pm-kpi-label">Vencida &gt; 30 d&iacute;as</span>
-                                    <span class="pm-kpi-icon"><i class="fa fa-clock-o"></i></span>
-                                </div>
-                                <div class="pm-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finVenc30)%</div>
-                                <div class="pm-kpi-foot">
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Vencida &gt; 30 d&iacute;as</span><i class="fa fa-clock-o"></i></div>
+                                <div class="ffc-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finVenc30)%</div>
+                                <div class="ffc-kpi-sub">
+                                    <span class="ffc-dot sky"></span>
                                     <span>Vencida &gt; 1 d&iacute;a: <strong>@FGA.Utility.Utilitarios.ConvertirAString(finVenc1)%</strong></span>
                                 </div>
                             </div>
 
-                            <div class="pm-kpi-card kpi-green">
-                                <div class="pm-kpi-top">
-                                    <span class="pm-kpi-label">Estimaci&oacute;n nivel mora</span>
-                                    <span class="pm-kpi-icon"><i class="fa fa-shield"></i></span>
-                                </div>
-                                <div class="pm-kpi-value">@FGA.Utility.Utilitarios.ConvertirAString(finEstimacion)</div>
-                                <div class="pm-kpi-foot">
+                            <div class="ffc-kpi-cell">
+                                <div class="ffc-kpi-label"><span>Estimaci&oacute;n nivel mora</span><i class="fa fa-shield"></i></div>
+                                <div class="ffc-kpi-value is-blue">@FGA.Utility.Utilitarios.ConvertirAString(finEstimacion)</div>
+                                <div class="ffc-kpi-sub">
+                                    <span class="ffc-dot blue"></span>
                                     <span>Estimaci&oacute;n / Mora: <strong>@FGA.Utility.Utilitarios.ConvertirAString(finCobMora)%</strong></span>
                                 </div>
                             </div>

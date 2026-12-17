@@ -4,6 +4,10 @@
     ViewBag.Title = "Balance General - " + Model.NombreEntidad;
 }
 
+<style type="text/css">
+    @@page { size: landscape; margin: 8mm; }
+</style>
+
 <section class="content-header" style="padding: 20px 20px 14px 20px;">
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
         <div>
@@ -23,7 +27,7 @@
     </ol>
 </section>
 
-<section class="content" style="padding: 0 20px 24px 20px;">
+<section class="content ffc-print-active-tab-page" style="padding: 0 20px 24px 20px;">
 
     <!-- Barra de Herramientas y Filtros (Estándar FGA en Línea) -->
     <div class="report-toolbar-card">
@@ -60,56 +64,26 @@
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Mensual" })"
                            onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarBalance', true);"
                            class="pill-item @(Model.TipoComparacion.Equals("Mensual", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                            Mensual
+                            Mes
                         </a>
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Trimestral" })"
                            onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarBalance', true);"
                            class="pill-item @(Model.TipoComparacion.Equals("Trimestral", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                            Trimestral
+                            Trimestre
                         </a>
                         <a href="@Url.Action("Balance", "InformeFinanciero", new { Entidades = Model.EntidadId, Periodo = Model.PeriodoReferencia.ToString("MM/yyyy"), TipoComparacion = "Interanual" })"
                            onclick="if(window.setSearchButtonLoading) window.setSearchButtonLoading('#btnGenerarBalance', true);"
                            class="pill-item @(Model.TipoComparacion.Equals("Interanual", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                            Interanual
+                            Anual
                         </a>
-                    </div>
-                </div>
-
-                <div class="toolbar-divider"></div>
-
-                <!-- Grupo 4: Toggle Vista: Resumido / Detallado -->
-                <div class="filter-param-item">
-                    <label class="filter-param-label"><i class="fa fa-eye"></i> Vista:</label>
-                    <div class="balance-view-toggle" id="balanceViewToggle">
-                        <button type="button" class="balance-view-toggle-btn active" id="btnViewDetail" onclick="setBalanceView('detail')">
-                            <i class="fa fa-list" style="margin-right: 4px;"></i> Detallada
-                        </button>
-                        <button type="button" class="balance-view-toggle-btn" id="btnViewCompact" onclick="setBalanceView('compact')">
-                            <i class="fa fa-compress" style="margin-right: 4px;"></i> Resumida
-                        </button>
                     </div>
                 </div>
             </div>
 
             <input type="hidden" name="TipoComparacion" value="@Model.TipoComparacion" />
 
-            <!-- Acciones y Estado de Cuadre -->
+            <!-- Acciones -->
             <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
-                @if (Model.EstaBalanceCuadrado)
-                {
-                    <div class="status-indicator-pill status-pill-cuadrado" title="@Model.MensajeCuadre">
-                        <i class="fa fa-check-circle" style="color: #10b981; font-size: 13px;"></i>
-                        <span>Balance Cuadrado</span>
-                    </div>
-                }
-                else
-                {
-                    <div class="status-indicator-pill status-pill-descuadrado" title="@Model.MensajeCuadre">
-                        <i class="fa fa-exclamation-triangle" style="color: #c2410c; font-size: 13px;"></i>
-                        <span>Descuadre Contable</span>
-                    </div>
-                }
-
                 <!-- Botón Descargar con Menú desplegable -->
                 <div class="btn-group">
                     <button type="button" class="btn btn-report-download dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -122,7 +96,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="javascript:window.print();" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
+                            <a href="javascript:void(0);" onclick="return ffcPrintActiveTab({ prepareCharts: window.ffcEnsureBalanceComposicionCharts });" style="padding: 8px 16px; font-size: 12.5px; font-weight: 500; color: #1e293b;">
                                 <i class="fa fa-print text-primary" style="margin-right: 8px;"></i> Imprimir / Guardar PDF
                             </a>
                         </li>
@@ -149,12 +123,12 @@
                 </li>
                 <li>
                     <a href="#tab_analisis" data-toggle="tab">
-                        <i class="fa fa-line-chart" style="color: #059669; margin-right: 7px;"></i> An&aacute;lisis
+                        <i class="fa fa-line-chart" style="color: #0071AD; margin-right: 7px;"></i> An&aacute;lisis
                     </a>
                 </li>
                 <li>
                     <a href="#tab_composicion" data-toggle="tab">
-                        <i class="fa fa-pie-chart" style="color: #d97706; margin-right: 7px;"></i> Composici&oacute;n
+                        <i class="fa fa-pie-chart" style="color: #0071AD; margin-right: 7px;"></i> Composici&oacute;n
                     </a>
                 </li>
             </ul>
@@ -388,7 +362,7 @@
         <!-- ======================================================== -->
         <!-- CEJILLA 2: ANÁLISIS (ESTRUCTURA REPORT_BALANCE_ANALISIS) -->
         <!-- ======================================================== -->
-        <div class="tab-pane" id="tab_analisis">
+        <div class="tab-pane" id="tab_analisis" data-print-orientation="landscape">
             <div class="report-paper-container">
 
                 <div class="report-header-banner">
@@ -565,10 +539,29 @@
         <!-- ======================================================== -->
         <!-- CEJILLA 3: COMPOSICIÓN (DASHBOARD EJECUTIVO 6 TARJETAS)  -->
         <!-- ======================================================== -->
-        <div class="tab-pane" id="tab_composicion">
+        <div class="tab-pane" id="tab_composicion" data-print-orientation="landscape">
             @{
                 var comp = Model.DatosComposicion ?? new FGA.Model.ComposicionBalanceDTO();
             }
+
+            <!-- Membrete Formal Solo Impresión -->
+            <div class="report-header-banner ffc-print-only-banner">
+                <div style="min-width: 150px;">
+                    @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                    {
+                        <img src="@Model.LogoUrl" alt="Logo Entidad" class="report-header-logo" onerror="this.style.display='none';" />
+                    }
+                </div>
+                <div class="report-header-titles">
+                    <h1>COMPOSICI&Oacute;N DEL BALANCE GENERAL</h1>
+                    <p class="entity-name">@Model.NombreEntidad.ToUpper()</p>
+                    <p class="report-subtitle">@Model.ComparacionTitulo &bull; Cifras expresadas en millones de colones</p>
+                </div>
+                <div class="report-header-meta">
+                    <div><strong>Corte:</strong> @Model.PeriodoReferencia.ToString("MM/yyyy")</div>
+                    <div><strong>Moneda:</strong> CRC (Millones)</div>
+                </div>
+            </div>
 
             <!-- Fila 1: Composición Pasivo/Patrimonio y Composición del Activo -->
             <div class="row">
@@ -753,52 +746,6 @@
 <script src="@Url.Content("~/Scripts/highcharts/highcharts-more.js?v=11.4.8")"></script>
 <script type="text/javascript">
     document.addEventListener("DOMContentLoaded", function () {
-        // Configuración Global de Highcharts conforme al Estándar Gráfico FGA
-        if (typeof Highcharts !== 'undefined') {
-            Highcharts.setOptions({
-                chart: {
-                    style: {
-                        fontFamily: '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif'
-                    }
-                },
-                plotOptions: {
-                    series: {
-                        borderWidth: 0,
-                        dataLabels: {
-                            style: {
-                                textOutline: 'none'
-                            }
-                        }
-                    },
-                    column: {
-                        borderWidth: 0,
-                        borderRadius: 3,
-                        minPointLength: 8,
-                        maxPointWidth: 48
-                    },
-                    pie: {
-                        borderWidth: 0
-                    },
-                    waterfall: {
-                        borderWidth: 0,
-                        minPointLength: 18,
-                        pointWidth: 46,
-                        connectorColor: '#cbd5e1',
-                        connectorWidth: 1.5
-                    }
-                },
-                xAxis: {
-                    lineColor: '#e2e8f0',
-                    tickColor: '#e2e8f0',
-                    gridLineColor: '#f8fafc'
-                },
-                yAxis: {
-                    gridLineColor: '#f1f5f9',
-                    lineColor: '#e2e8f0'
-                }
-            });
-        }
-
         function capitalizeLabel(str) {
             if (!str) return '';
             str = str.trim();
@@ -887,8 +834,15 @@
                         var s = this.series && this.series[0];
                         var centerEl = document.getElementById('donutCenterActivoBalance');
                         if (s && s.center && centerEl) {
-                            centerEl.style.left = (this.plotLeft + s.center[0]) + 'px';
-                            centerEl.style.top = (this.plotTop + s.center[1]) + 'px';
+                            var cx = this.plotLeft + s.center[0];
+                            var cy = this.plotTop + s.center[1];
+                            if (this.chartWidth > 0 && this.chartHeight > 0) {
+                                centerEl.style.left = ((cx / this.chartWidth) * 100).toFixed(3) + '%';
+                                centerEl.style.top = ((cy / this.chartHeight) * 100).toFixed(3) + '%';
+                            } else {
+                                centerEl.style.left = cx + 'px';
+                                centerEl.style.top = cy + 'px';
+                            }
                         }
                     }
                 }
@@ -1022,6 +976,8 @@
             xAxis: { categories: catComparaciones, labels: { style: { fontSize: '10.5px', color: '#475569' } }, lineColor: '#e2e8f0' },
             yAxis: {
                 title: { text: null },
+                maxPadding: 0.16,
+                minPadding: 0.16,
                 labels: { format: '{value:,.0f}' },
                 gridLineColor: '#f1f5f9'
             },
@@ -1040,8 +996,9 @@
                 ],
                 dataLabels: {
                     enabled: true,
+                    inside: false,
                     crop: false,
-                    overflow: 'none',
+                    overflow: 'allow',
                     formatter: function() {
                         var prefix = this.y > 0 ? '+' : '';
                         return prefix + Highcharts.numberFormat(this.y, 0, ',', '.');
@@ -1059,6 +1016,8 @@
             xAxis: { categories: catComparaciones, labels: { style: { fontSize: '10.5px', color: '#475569' } }, lineColor: '#e2e8f0' },
             yAxis: {
                 title: { text: null },
+                maxPadding: 0.16,
+                minPadding: 0.16,
                 labels: { format: '{value:,.0f}' },
                 gridLineColor: '#f1f5f9'
             },
@@ -1077,8 +1036,9 @@
                 ],
                 dataLabels: {
                     enabled: true,
+                    inside: false,
                     crop: false,
-                    overflow: 'none',
+                    overflow: 'allow',
                     formatter: function() {
                         var prefix = this.y > 0 ? '+' : '';
                         return prefix + Highcharts.numberFormat(this.y, 0, ',', '.');
@@ -1089,6 +1049,7 @@
             credits: { enabled: false }
         });
         } // Fin de renderComposicionCharts
+        window.ffcEnsureBalanceComposicionCharts = renderComposicionCharts;
 
         // Renderizado diferido al activar la pestaña Composición (no bloquea la carga de la tabla de Balance)
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
@@ -1118,9 +1079,9 @@
             }, 800);
         }
 
-        // --- Inicializar modo de vista y estado de secciones colapsadas ---
-        var savedViewMode = sessionStorage.getItem('balanceViewMode') || 'detail';
-        setBalanceView(savedViewMode);
+        // --- Asegurar vista completa y restaurar estado de secciones colapsadas ---
+        try { sessionStorage.removeItem('balanceViewMode'); } catch (e) { }
+        $('.tr-balance-detail-row').removeClass('tr-compact-hidden');
         restoreSectionState();
     });
 
@@ -1188,21 +1149,6 @@
                 }
             }
         });
-    }
-
-    // --- Modo Vista Resumida / Detallada ---
-    function setBalanceView(mode) {
-        sessionStorage.setItem('balanceViewMode', mode);
-
-        if (mode === 'compact') {
-            $('.tr-balance-detail-row').addClass('tr-compact-hidden');
-            $('#btnViewDetail').removeClass('active');
-            $('#btnViewCompact').addClass('active');
-        } else {
-            $('.tr-balance-detail-row').removeClass('tr-compact-hidden');
-            $('#btnViewDetail').addClass('active');
-            $('#btnViewCompact').removeClass('active');
-        }
     }
 
 </script>

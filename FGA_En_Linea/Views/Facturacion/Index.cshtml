@@ -548,7 +548,7 @@
     function exportarReporteComoImagen() {
         var activePane = $('.tab-pane.active');
         if (!activePane || activePane.length === 0) {
-            alert('No hay reporte activo para generar imagen.');
+            window.mostrarToastAdvertencia('No hay reporte activo para generar imagen.');
             return;
         }
 
@@ -560,7 +560,7 @@
         var nombreArchivo = 'Facturacion_' + tipoReporte + '_' + entidad + '_' + anio + '_T' + trimestre + '.png';
 
         if (typeof html2canvas === 'undefined') {
-            alert('El módulo de captura de imagen se está cargando, por favor intente de nuevo.');
+            window.mostrarToastInfo('El módulo de captura de imagen se está cargando, por favor intente de nuevo.');
             return;
         }
 
@@ -578,7 +578,7 @@
             document.body.removeChild(link);
         }).catch(function (error) {
             console.error('Error al capturar imagen del reporte:', error);
-            alert('No fue posible generar la imagen del reporte.');
+            window.mostrarToastError('No fue posible generar la imagen del reporte.');
         });
     }
 </script>

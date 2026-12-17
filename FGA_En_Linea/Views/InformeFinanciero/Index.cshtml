@@ -87,15 +87,15 @@
                         <div class="pill-group">
                             <button type="button" class="pill-item @(Model.TipoComparacion.Equals("Mensual", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                     onclick="cambiarComparativo('Mensual')">
-                                Mensual
+                                Mes
                             </button>
                             <button type="button" class="pill-item @(Model.TipoComparacion.Equals("Trimestral", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                     onclick="cambiarComparativo('Trimestral')">
-                                Trimestral
+                                Trimestre
                             </button>
                             <button type="button" class="pill-item @(Model.TipoComparacion.Equals("Interanual", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                     onclick="cambiarComparativo('Interanual')">
-                                Interanual
+                                Anual
                             </button>
                         </div>
                     </div>
@@ -109,23 +109,8 @@
                     </div>
                 </div>
 
-                <!-- Grupo 6: Estado de Cuadre y Reportes -->
+                <!-- Grupo 6: Reportes -->
                 <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
-                    @if (Model.EstaCuadrada)
-                    {
-                        <div class="status-indicator-pill status-pill-cuadrado" title="@Model.MensajeCuadre">
-                            <i class="fa fa-check-circle" style="color: #10b981; font-size: 13px;"></i>
-                            <span>Balanza Cuadrada</span>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="status-indicator-pill status-pill-descuadrado" title="@Model.MensajeCuadre">
-                            <i class="fa fa-exclamation-triangle" style="color: #c2410c; font-size: 13px;"></i>
-                            <span>Descuadre Contable</span>
-                        </div>
-                    }
-
                     <!-- Dropdown Descargar -->
                     <div class="btn-group">
                         <button type="button" class="btn btn-report-download dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -180,6 +165,20 @@
                 <div><strong>Corte:</strong> @Model.PeriodoReferencia.ToString("MM/yyyy")</div>
                 <div><strong>Modalidad:</strong> @Model.Modalidad</div>
                 <div><strong>Moneda:</strong> CRC (Millones)</div>
+                <div style="margin-top: 4px;">
+                    @if (Model.EstaCuadrada)
+                    {
+                        <span class="badge-cuadrado-ffc" title="@Model.MensajeCuadre">
+                            <i class="fa fa-check-circle"></i> Balanza Cuadrada
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge-descuadre-ffc" title="@Model.MensajeCuadre">
+                            <i class="fa fa-exclamation-triangle"></i> Descuadre Contable
+                        </span>
+                    }
+                </div>
             </div>
         </div>
 

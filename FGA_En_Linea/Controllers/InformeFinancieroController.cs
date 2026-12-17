@@ -1260,7 +1260,7 @@ namespace FGA.Controllers
             else
             {
                 var entObj = ent.Get(idEntidad);
-                model.NombreEntidad = entObj != null ? entObj.Nombre : "COOPENAE R.L.";
+                model.NombreEntidad = entObj != null && !string.IsNullOrWhiteSpace(entObj.Nombre) ? entObj.Nombre : (Session["NomEntidad"]?.ToString() ?? "Entidad Cooperativa");
             }
 
             // 0. Fuente Primaria: sp.FGA_Consultar_Dashboard (Mismos indicadores e IDs exactos del Dashboard de Inicio)

@@ -37,8 +37,17 @@ namespace FGA.Services
 
             try
             {
-                var idEntidad = string.IsNullOrEmpty(entidadId) ? (session["IdEntidad"] != null ? session["IdEntidad"].ToString() : "2") : entidadId;
-                session["IdEntidad"] = idEntidad;
+                var idEntidad = !string.IsNullOrWhiteSpace(entidadId)
+                    ? entidadId.Trim()
+                    : (session != null && session["IdEntidad"] != null && !string.IsNullOrWhiteSpace(session["IdEntidad"].ToString())
+                        ? session["IdEntidad"].ToString().Trim()
+                        : ((session?["AllEntidades"] as FGA.Models.Entidad[])?.FirstOrDefault(o => o != null && o.Activo == true && o.Id != Utility.Utilitarios.entidadAdministradora)?.Id
+                           ?? entClient?.GetAll()?.FirstOrDefault(o => o != null && o.Activo == true && o.Id != Utility.Utilitarios.entidadAdministradora)?.Id
+                           ?? ""));
+                if (session != null && !string.IsNullOrWhiteSpace(idEntidad))
+                {
+                    session["IdEntidad"] = idEntidad;
+                }
 
                 var modalidad = string.IsNullOrEmpty(modalidadSel) ? (session["Modalidad"] != null ? session["Modalidad"].ToString() : "Acumulado") : modalidadSel;
                 session["Modalidad"] = modalidad;
@@ -97,7 +106,7 @@ namespace FGA.Services
                         }
                         else
                         {
-                            resolvedName = "COOPENAE R.L.";
+                            resolvedName = "Entidad Cooperativa";
                         }
                     }
                 }

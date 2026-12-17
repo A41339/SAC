@@ -51,60 +51,50 @@
 <section class="content" style="padding: 16px 24px 30px 24px;">
     <div class="alertas-main-wrapper">
 
-        <!-- RESUMEN DE MÉTRICAS CLAVE (KPIs) -->
-        <div class="alertas-kpi-grid">
+        <!-- RESUMEN DE MÉTRICAS CLAVE (Cinta KPI Unificada con Filtro Rápido) -->
+        @{
+            bool soloNoLeidasAct = ViewBag.SoloNoLeidas != null && (bool)ViewBag.SoloNoLeidas;
+            string tipoSel = Convert.ToString(ViewBag.TipoAlertaSeleccionado ?? FGAConstants.Alertas.SeveridadTodas);
+            bool isTodasAct = !soloNoLeidasAct && (string.IsNullOrEmpty(tipoSel) || tipoSel == FGAConstants.Alertas.SeveridadTodas);
+            bool isCritAct = !soloNoLeidasAct && tipoSel == FGAConstants.Alertas.SeveridadCritica;
+            bool isAdvAct = !soloNoLeidasAct && tipoSel == FGAConstants.Alertas.SeveridadAdvertencia;
+        }
+        <div class="ffc-kpi-ribbon cols-4 is-selectable" style="margin-bottom: 16px;">
             <!-- Total Vigentes -->
-            <div class="alertas-kpi-card kpi-card-total" onclick="filtrarRapido('TODAS', false);" title="Click para ver todas las alertas">
-                <div class="kpi-content-box">
-                    <span class="kpi-tag-label">Total Vigentes</span>
-                    <span class="kpi-number-display" id="kpiTotalAlertas">@ViewBag.TotalAlertas</span>
-                    <span class="kpi-subtext">Desviaciones detectadas</span>
-                </div>
-                <div class="kpi-icon-badge icon-bg-blue">
-                    <i class="fa fa-database"></i>
-                </div>
+            <div class="ffc-kpi-cell @(isTodasAct ? "is-active" : "")" onclick="filtrarRapido('TODAS', false);" title="Click para ver todas las alertas">
+                <div class="ffc-kpi-label"><span>Total Vigentes</span><i class="fa fa-database"></i></div>
+                <div class="ffc-kpi-value" id="kpiTotalAlertas">@ViewBag.TotalAlertas</div>
+                <div class="ffc-kpi-sub"><span class="ffc-dot blue"></span> Desviaciones detectadas</div>
             </div>
 
             <!-- No Leídas -->
-            <div class="alertas-kpi-card kpi-card-unread" onclick="filtrarRapido('TODAS', true);" title="Click para filtrar solo las no leídas">
-                <div class="kpi-content-box">
-                    <span class="kpi-tag-label">
+            <div class="ffc-kpi-cell @(soloNoLeidasAct ? "is-active" : "")" onclick="filtrarRapido('TODAS', true);" title="Click para filtrar solo las no leídas">
+                <div class="ffc-kpi-label">
+                    <span style="display: inline-flex; align-items: center; gap: 5px;">
                         Alertas No Leídas
                         @if (Convert.ToInt32(ViewBag.TotalNoLeidas ?? 0) > 0)
                         {
                             <span class="pulse-dot-wrapper"><span class="pulse-ring"></span><span class="pulse-dot"></span></span>
                         }
                     </span>
-                    <span class="kpi-number-display" style="color: #ea580c;" id="kpiNoLeidas">@ViewBag.TotalNoLeidas</span>
-                    <span class="kpi-subtext">Pendientes de atención</span>
-                </div>
-                <div class="kpi-icon-badge icon-bg-red">
                     <i class="fa fa-envelope-open-o"></i>
                 </div>
+                <div class="ffc-kpi-value is-coral" id="kpiNoLeidas">@ViewBag.TotalNoLeidas</div>
+                <div class="ffc-kpi-sub"><span class="ffc-dot coral"></span> Pendientes de atención</div>
             </div>
 
             <!-- Variaciones Críticas -->
-            <div class="alertas-kpi-card kpi-card-criticas" onclick="filtrarRapido('CRITICA', false);" title="Click para filtrar alertas críticas">
-                <div class="kpi-content-box">
-                    <span class="kpi-tag-label">Variaciones Críticas</span>
-                    <span class="kpi-number-display" style="color: #ea580c;" id="kpiCriticas">@ViewBag.TotalCriticas</span>
-                    <span class="kpi-subtext">Superan umbral de monto</span>
-                </div>
-                <div class="kpi-icon-badge icon-bg-orange">
-                    <i class="fa fa-bolt"></i>
-                </div>
+            <div class="ffc-kpi-cell @(isCritAct ? "is-active" : "")" onclick="filtrarRapido('CRITICA', false);" title="Click para filtrar alertas críticas">
+                <div class="ffc-kpi-label"><span>Variaciones Críticas</span><i class="fa fa-bolt"></i></div>
+                <div class="ffc-kpi-value is-coral" id="kpiCriticas">@ViewBag.TotalCriticas</div>
+                <div class="ffc-kpi-sub"><span class="ffc-dot coral"></span> Superan umbral de monto</div>
             </div>
 
             <!-- Advertencias Moderadas -->
-            <div class="alertas-kpi-card kpi-card-advertencias" onclick="filtrarRapido('ADVERTENCIA', false);" title="Click para filtrar advertencias">
-                <div class="kpi-content-box">
-                    <span class="kpi-tag-label">Advertencias</span>
-                    <span class="kpi-number-display" style="color: #0071AD;" id="kpiAdvertencias">@ViewBag.TotalAdvertencias</span>
-                    <span class="kpi-subtext">Fluctuación porcentual atípica</span>
-                </div>
-                <div class="kpi-icon-badge icon-bg-cyan">
-                    <i class="fa fa-info-circle"></i>
-                </div>
+            <div class="ffc-kpi-cell @(isAdvAct ? "is-active" : "")" onclick="filtrarRapido('ADVERTENCIA', false);" title="Click para filtrar advertencias">
+                <div class="ffc-kpi-label"><span>Advertencias</span><i class="fa fa-info-circle"></i></div>
+                <div class="ffc-kpi-value is-blue" id="kpiAdvertencias">@ViewBag.TotalAdvertencias</div>
+                <div class="ffc-kpi-sub"><span class="ffc-dot sky"></span> Fluctuación porcentual atípica</div>
             </div>
         </div>
 
@@ -742,7 +732,7 @@
                 if (window.mostrarToast) {
                     window.mostrarToast('Por favor seleccione una cooperativa o entidad en el filtro superior para configurar sus parámetros específicos.', 'info', 'Seleccione una Entidad', 4500);
                 } else {
-                    alert('Por favor seleccione una cooperativa en el filtro superior para configurar sus parámetros.');
+                    window.mostrarToastAdvertencia('Por favor seleccione una cooperativa en el filtro superior para configurar sus parámetros.');
                 }
                 $('#selectEntidad').focus();
                 return;
@@ -843,12 +833,12 @@
 
         if (activo) {
             if (isNaN(umbralPorc) || umbralPorc <= 0) {
-                alert('Por favor ingrese un porcentaje de variación mínimo válido mayor a 0%.');
+                window.mostrarToastAdvertencia('Por favor ingrese un porcentaje de variación mínimo válido mayor a 0%.');
                 $('#txtCfgUmbralPorc').focus();
                 return;
             }
             if (isNaN(umbralMonto) || umbralMonto < 0) {
-                alert('Por favor ingrese un monto mínimo de variación válido.');
+                window.mostrarToastAdvertencia('Por favor ingrese un monto mínimo de variación válido.');
                 $('#txtCfgUmbralMonto').focus();
                 return;
             }
@@ -873,7 +863,7 @@
                 if (window.mostrarToast) {
                     window.mostrarToast(msg, 'success', 'Parámetros Actualizados', 4000);
                 } else {
-                    alert(msg);
+                    window.mostrarToastExito(msg);
                 }
 
                 // Actualizar chips de la barra de resumen en tiempo real
@@ -901,12 +891,12 @@
                 if (window.mostrarToast) {
                     window.mostrarToast(msg || 'Error al guardar los parámetros.', 'error', 'Error');
                 } else {
-                    alert(msg || 'Error al guardar los parámetros.');
+                    window.mostrarToastError(msg || 'Error al guardar los parámetros.');
                 }
             }
         }).fail(function() {
             $btn.prop('disabled', false).html('<i class="fa fa-floppy-o"></i> Guardar Parámetros de Entidad');
-            alert('Error de comunicación con el servidor al guardar la configuración.');
+            window.mostrarToastError('Error de comunicación con el servidor al guardar la configuración.');
         });
     }
 
@@ -984,7 +974,7 @@
         }
 
         if (!cuenta) {
-            alert('Por favor busque y seleccione una cuenta contable del catálogo.');
+            window.mostrarToastAdvertencia('Por favor busque y seleccione una cuenta contable del catálogo.');
             $('#txtBuscarCuentaCatalogo').focus();
             return;
         }
@@ -1014,36 +1004,36 @@
                 $('#txtJustificacionCuenta').val('');
                 cargarCuentasMonitoreadas(currentConfigEntidadId);
             } else {
-                alert(msg || 'Error al registrar la cuenta.');
+                window.mostrarToastError(msg || 'Error al registrar la cuenta.');
             }
         }).fail(function() {
             $btn.prop('disabled', false).html('<i class="fa fa-plus"></i> Agregar Cuenta');
-            alert('Error de comunicación con el servidor al registrar la cuenta.');
+            window.mostrarToastError('Error de comunicación con el servidor al registrar la cuenta.');
         });
     }
 
     function eliminarCuentaMonitoreada(id, cuenta) {
-        if (!confirm('¿Confirma que desea remover la cuenta ' + cuenta + ' de la lista de monitoreo de esta entidad?')) {
-            return;
-        }
-
-        $.post('@Url.Action("EliminarCuentaMonitoreada", "Alertas")', {
-            id: id,
-            entidadId: currentConfigEntidadId
-        }, function(res) {
-            var isOk = res && (res.success === true || res.Success === true);
-            var msg = (res && (res.message || res.Message));
-            if (isOk) {
-                if (window.mostrarToast) {
-                    window.mostrarToast('Cuenta contable removida exitosamente.', 'success', 'Eliminada');
-                }
-                cargarCuentasMonitoreadas(currentConfigEntidadId);
-            } else {
-                alert(msg || 'No se pudo remover la cuenta.');
-            }
-        }).fail(function() {
-            alert('Error al remover la cuenta contable.');
-        });
+        window.confirmarAccionFFC(
+            '¿Confirma que desea remover la cuenta ' + cuenta + ' de la lista de monitoreo de esta entidad?',
+            function () {
+                $.post('@Url.Action("EliminarCuentaMonitoreada", "Alertas")', {
+                    id: id,
+                    entidadId: currentConfigEntidadId
+                }, function (res) {
+                    var isOk = res && (res.success === true || res.Success === true);
+                    var msg = (res && (res.message || res.Message));
+                    if (isOk) {
+                        window.mostrarToastExito('Cuenta contable removida exitosamente.', 'Eliminada');
+                        cargarCuentasMonitoreadas(currentConfigEntidadId);
+                    } else {
+                        window.mostrarToastError(msg || 'No se pudo remover la cuenta.');
+                    }
+                }).fail(function () {
+                    window.mostrarToastError('Error al remover la cuenta contable.');
+                });
+            },
+            { titulo: 'Remover cuenta monitoreada', textoConfirmar: 'Remover', peligroso: true }
+        );
     }
 
     function limpiarCuentaSeleccionada() {
@@ -1123,26 +1113,28 @@
         });
 
         // Marcar todas como leídas
-        $('#btnMarcarTodas').on('click', function() {
-            if (confirm('¿Desea marcar todas las alertas de la entidad seleccionada como atendidas y leídas?')) {
-                var $btn = $(this);
-                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Procesando...');
+        $('#btnMarcarTodas').on('click', function () {
+            var $btn = $(this);
+            window.confirmarAccionFFC(
+                '¿Desea marcar todas las alertas de la entidad seleccionada como atendidas y leídas?',
+                function () {
+                    $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Procesando...');
 
-                $.post('@Url.Action("MarcarTodasLeidas", "Alertas")', function(res) {
-                    if (res && res.success) {
-                        if (window.mostrarToastExito) {
+                    $.post('@Url.Action("MarcarTodasLeidas", "Alertas")', function (res) {
+                        if (res && res.success) {
                             window.mostrarToastExito('Todas las alertas fueron marcadas como leídas.', 'Correcto');
+                            setTimeout(function () {
+                                location.reload();
+                            }, 500);
+                        } else {
+                            $btn.prop('disabled', false).html('<i class="fa fa-check-circle-o"></i> Marcar Todas Leídas');
                         }
-                        setTimeout(function() {
-                            location.reload();
-                        }, 500);
-                    } else {
+                    }).fail(function () {
                         $btn.prop('disabled', false).html('<i class="fa fa-check-circle-o"></i> Marcar Todas Leídas');
-                    }
-                }).fail(function() {
-                    $btn.prop('disabled', false).html('<i class="fa fa-check-circle-o"></i> Marcar Todas Leídas');
-                });
-            }
+                    });
+                },
+                { titulo: 'Marcar alertas como leídas', textoConfirmar: 'Marcar leídas' }
+            );
         });
 
         // Reevaluar cuentas contables del período
@@ -1189,7 +1181,7 @@
                 if (window.mostrarToast) {
                     window.mostrarToast('No hay alertas visibles para exportar con los filtros seleccionados.', 'warning', 'Exportación de Alertas');
                 } else {
-                    alert('No hay alertas visibles para exportar.');
+                    window.mostrarToastAdvertencia('No hay alertas visibles para exportar.');
                 }
                 return;
             }

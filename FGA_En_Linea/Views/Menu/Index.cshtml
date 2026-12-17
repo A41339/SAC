@@ -2,7 +2,8 @@
     ViewBag.Title = "Mantenimiento del Menú";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
+
+
 
 <section class="content-header">
     <div class="menu-header-banner">
@@ -520,9 +521,12 @@
 
         $('#btnRecargarArbol').on('click', function () {
             if (hayCambiosPendientes()) {
-                if (!confirm("Tiene cambios sin guardar en el orden del menú. ¿Desea descartarlos y recargar la estructura original?")) {
-                    return;
-                }
+                window.confirmarAccionFFC(
+                    'Tiene cambios sin guardar en el orden del menú. ¿Desea descartarlos y recargar la estructura original?',
+                    function () { cargarJerarquia(true); },
+                    { titulo: 'Descartar cambios', textoConfirmar: 'Descartar y recargar', peligroso: true }
+                );
+                return;
             }
             cargarJerarquia(true);
         });
@@ -607,12 +611,12 @@
                         filtrarArbol(q);
                     }
                 } else {
-                    alert(res.message || 'Error al cargar la jerarquía de menús.');
+                    window.mostrarToastError(res.message || 'Error al cargar la jerarquía de menús.');
                 }
             },
             error: function (xhr, status, err) {
                 $('#treeLoading').hide();
-                alert('Error al consultar el servidor: ' + err);
+                window.mostrarToastError('Error al consultar el servidor: ' + err);
             }
         });
     }
@@ -938,7 +942,7 @@
         });
 
         if (listaFinal.length === 0) {
-            alert('No se encontraron elementos de menú para guardar.');
+            window.mostrarToastAdvertencia('No se encontraron elementos de menú para guardar.');
             return;
         }
 
@@ -958,12 +962,12 @@
                     cargarJerarquia(true);
                 } else {
                     btn.prop('disabled', false).html('<i class="fa fa-save"></i> Guardar Cambios');
-                    alert(res.message || 'Ocurrió un error al guardar la jerarquía.');
+                    window.mostrarToastError(res.message || 'Ocurrió un error al guardar la jerarquía.');
                 }
             },
             error: function (xhr, status, err) {
                 btn.prop('disabled', false).html('<i class="fa fa-save"></i> Guardar Cambios');
-                alert('Error de comunicación con el servidor: ' + err);
+                window.mostrarToastError('Error de comunicación con el servidor: ' + err);
             }
         });
     }
@@ -1100,17 +1104,17 @@
 
                             $('#modalEditarMenu').modal('show');
                         } else {
-                            alert(res.message || 'No fue posible consultar la opción de menú.');
+                            window.mostrarToastError(res.message || 'No fue posible consultar la opción de menú.');
                         }
                     },
                     error: function () {
-                        alert('Error al consultar datos de la opción.');
+                        window.mostrarToastError('Error al consultar datos de la opción.');
                     }
                 });
             },
             error: function () {
                 selectModal.prop('disabled', false);
-                alert('Error al consultar lista de módulos padres.');
+                window.mostrarToastError('Error al consultar lista de módulos padres.');
             }
         });
     }

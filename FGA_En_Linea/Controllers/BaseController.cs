@@ -59,13 +59,17 @@ namespace FGA.Controllers
                         Session["IdEntidad"] = lista[0].Id;
 
                     string idAdminEnt = Session["IdEntidad"].ToString().Trim();
-                    var matchedEnt = lista.FirstOrDefault(o => o.Id != null && o.Id.Trim() == idAdminEnt);
+                    var matchedEnt = lista.FirstOrDefault(o => o.Id != null && (o.Id.Trim() == idAdminEnt || (int.TryParse(o.Id.Trim(), out int idA) && int.TryParse(idAdminEnt, out int idB) && idA == idB)));
                     if (matchedEnt != null)
                     {
                         idAdminEnt = matchedEnt.Id;
                         Session["IdEntidad"] = idAdminEnt;
                     }
 
+                    if (ModelState.ContainsKey("Entidades"))
+                    {
+                        ModelState.Remove("Entidades");
+                    }
                     ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", idAdminEnt);
                     string nomEnt = rawLista.FirstOrDefault(o => o.Id != null && o.Id.Trim() == idAdminEnt)?.Nombre ?? (ent.Get(idAdminEnt)?.Nombre ?? "");
                     string fallbackLogoAdmin = MicrosoftHelper.MSHelper.GetSiteRoot() + "/Content/images/" + nomEnt + ".jpg";
@@ -101,25 +105,20 @@ namespace FGA.Controllers
                 if (Session["Periodo2"] is null)
                     Session["Periodo2"] = fechaCierre.AddMonths(-1).ToShortDateString();
 
-                if (Session["Periodo3"] != null && Session["Periodo2"] != null)
-                {
-                    try
-                    {
-                        DateTime f3 = GetSessionDate("Periodo3", fechaCierre);
-                        DateTime f2 = GetSessionDate("Periodo2", fechaCierre.AddMonths(-1));
-                        if (f3 > f2)
-                        {
-                            Session["Periodo2"] = f3.ToShortDateString();
-                        }
-                    }
-                    catch { }
-                }
-
                 DateTime p2 = GetSessionDate("Periodo2", fechaCierre.AddMonths(-1));
                 string tipoComp = GetSessionString("TipoComparacion", FGAConstants.Alertas.ComparacionInteranual);
                 Session["TipoComparacion"] = tipoComp;
 
-                if (Session["Periodo1"] is null || (tipoComp.Equals(FGAConstants.Alertas.ComparacionInteranual, StringComparison.OrdinalIgnoreCase) && GetSessionDate("Periodo1", p2.AddYears(-1)) >= p2.AddMonths(-2)))
+                bool esBusquedaExplicita = Request != null && (
+                    string.Equals(Request.HttpMethod, "POST", StringComparison.OrdinalIgnoreCase) ||
+                    !string.IsNullOrWhiteSpace(Request["Periodo1"]) ||
+                    !string.IsNullOrWhiteSpace(Request["Periodo2"]) ||
+                    !string.IsNullOrWhiteSpace(Request["PeriodoI"]) ||
+                    !string.IsNullOrWhiteSpace(Request["PeriodoF"]) ||
+                    !string.IsNullOrWhiteSpace(Request["periodo1"]) ||
+                    !string.IsNullOrWhiteSpace(Request["periodo2"]));
+
+                if (Session["Periodo1"] is null || (!esBusquedaExplicita && tipoComp.Equals(FGAConstants.Alertas.ComparacionInteranual, StringComparison.OrdinalIgnoreCase) && GetSessionDate("Periodo1", p2.AddYears(-1)) >= p2.AddMonths(-2)))
                 {
                     Session["Periodo1"] = p2.AddYears(-1).ToShortDateString();
                 }
@@ -635,7 +634,7 @@ namespace FGA.Controllers
             {
                 string idForzada = (!string.IsNullOrEmpty(idEntidadUsuario) && idEntidadUsuario != FGAConstants.Entidades.Todas && idEntidadUsuario != FGAConstants.Entidades.Administradora)
                     ? idEntidadUsuario
-                    : (Session?[FGAConstants.Sesion.IdEntidad]?.ToString() ?? "2");
+                    : GetDefaultEntidadId();
 
                 if (Session != null)
                 {
@@ -659,13 +658,44 @@ namespace FGA.Controllers
         }
 
         /// <summary>
+        /// Indica si el usuario autenticado pertenece a FFC (entidad administradora "0").
+        /// </summary>
+        protected bool IsUsuarioFFC()
+        {
+            try
+            {
+                Usuario objUser = Session?[FGAConstants.Sesion.CurrentUserObj] as Usuario;
+                if (objUser == null)
+                {
+                    string uid = Env.GetUserInfo(FGAConstants.Sesion.UserId);
+                    if (!string.IsNullOrEmpty(uid))
+                    {
+                        objUser = usr.Get(uid);
+                        if (Session != null) Session[FGAConstants.Sesion.CurrentUserObj] = objUser;
+                    }
+                }
+
+                if (objUser != null && !string.IsNullOrWhiteSpace(objUser.Entidad_Usuario_Id))
+                {
+                    return objUser.Entidad_Usuario_Id.Trim() == Utility.Utilitarios.entidadAdministradora;
+                }
+
+                return IsCurrentUserAdmin;
+            }
+            catch
+            {
+                return IsCurrentUserAdmin;
+            }
+        }
+
+        /// <summary>
         /// Retorna la lista activa de entidades/cooperativas para combos y filtros, con almacenamiento en caché en memoria
         /// </summary>
         protected List<Entidad> GetEntidadesCombo()
         {
             try
             {
-                var cached = System.Web.HttpContext.Current?.Cache["CatEntidadesCombo"] as List<Entidad>;
+                var cached = System.Web.HttpContext.Current?.Cache["CatEntidadesComboActivas"] as List<Entidad>;
                 if (cached != null && cached.Count > 0)
                 {
                     return cached;
@@ -675,7 +705,7 @@ namespace FGA.Controllers
                 try
                 {
                     var entidades = (entClient.GetAll() ?? new Entidad[0])
-                        .Where(e => e != null && !string.IsNullOrWhiteSpace(e.Nombre) &&
+                        .Where(e => e != null && e.Activo == true && !string.IsNullOrWhiteSpace(e.Nombre) &&
                                     e.Id != FGAConstants.Entidades.Todas &&
                                     e.Id != FGAConstants.Entidades.Administradora &&
                                     e.Id != FGAConstants.Entidades.Comodin &&
@@ -686,7 +716,7 @@ namespace FGA.Controllers
 
                     if (entidades.Count > 0 && System.Web.HttpContext.Current != null)
                     {
-                        System.Web.HttpContext.Current.Cache.Insert("CatEntidadesCombo", entidades, null, DateTime.Now.AddMinutes(15), System.Web.Caching.Cache.NoSlidingExpiration);
+                        System.Web.HttpContext.Current.Cache.Insert("CatEntidadesComboActivas", entidades, null, DateTime.Now.AddMinutes(15), System.Web.Caching.Cache.NoSlidingExpiration);
                     }
                     return entidades;
                 }
@@ -715,6 +745,11 @@ namespace FGA.Controllers
                     Session[FGAConstants.Sesion.CurrentUserObj] = ObjUser;
                 }
 
+                if (ModelState.ContainsKey("Entidades"))
+                {
+                    ModelState.Remove("Entidades");
+                }
+
                 if (IsCurrentUserAdmin || (ObjUser != null && ObjUser.Entidad_Usuario_Id == FGAConstants.Entidades.Administradora))
                 {
                     var lista = new List<Entidad>(GetEntidadesCombo());
@@ -727,10 +762,11 @@ namespace FGA.Controllers
                         });
                     }
                     string selEntId = (!string.IsNullOrWhiteSpace(selectedId) ? selectedId : Session[FGAConstants.Sesion.IdEntidad]?.ToString())?.Trim();
-                    var matchedCombo = lista.FirstOrDefault(o => o.Id != null && o.Id.Trim() == selEntId);
+                    var matchedCombo = lista.FirstOrDefault(o => o.Id != null && (o.Id.Trim() == selEntId || (int.TryParse(o.Id.Trim(), out int v1) && int.TryParse(selEntId, out int v2) && v1 == v2)));
                     if (matchedCombo != null)
                     {
                         selEntId = matchedCombo.Id;
+                        Session[FGAConstants.Sesion.IdEntidad] = selEntId;
                     }
                     ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", selEntId);
                 }
@@ -742,7 +778,7 @@ namespace FGA.Controllers
                     {
                         lista = ent.GetAll().Where(o => o.Id == ObjUser.Entidad_Usuario_Id).ToList();
                     }
-                    ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", selectedId ?? ObjUser.Entidad_Usuario_Id);
+                    ViewBag.Entidades = new SelectList(lista, "Id", "Nombre", ObjUser.Entidad_Usuario_Id);
                 }
             }
             catch
@@ -792,6 +828,103 @@ namespace FGA.Controllers
             var list = GetParametrosSistema();
             var item = list.FirstOrDefault(p => string.Equals(p.Llave, llave, StringComparison.OrdinalIgnoreCase));
             return item != null && !string.IsNullOrEmpty(item.Valor) ? item.Valor : fallback;
+        }
+
+        /// <summary>
+        /// URL base configurable para imágenes de secciones institucionales.
+        /// </summary>
+        public static string GetUrlBaseSecciones()
+        {
+            return GetValorParametro("UrlBaseSecciones", "https://www.ffc.co.cr/img/secciones").TrimEnd('/');
+        }
+
+        /// <summary>
+        /// Lista de correos de analistas FFC configurable desde la tabla Parametros.
+        /// </summary>
+        public static string GetCorreosAnalistasTexto()
+        {
+            return GetValorParametro("CorreosAnalistasFFC", "csalazar@ffc.co.cr; vzumbado@ffc.co.cr");
+        }
+
+        /// <summary>
+        /// Bloque HTML con los contactos de analistas de riesgo FFC configurado desde Parametros.
+        /// </summary>
+        public static string GetCorreosAnalistasHtml(bool conEstiloInline = false)
+        {
+            string raw = GetCorreosAnalistasTexto();
+            if (string.IsNullOrWhiteSpace(raw))
+                return string.Empty;
+
+            var partes = raw.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries)
+                            .Select(s => s.Trim())
+                            .Where(s => !string.IsNullOrWhiteSpace(s))
+                            .ToList();
+
+            var lineas = new List<string>();
+            foreach (var p in partes)
+            {
+                string email = p;
+                string etiqueta = p;
+                int lt = p.IndexOf('<');
+                int gt = p.IndexOf('>');
+                if (lt >= 0 && gt > lt)
+                {
+                    etiqueta = p.Substring(0, lt).Trim();
+                    email = p.Substring(lt + 1, gt - lt - 1).Trim();
+                }
+                else if (email.Equals("csalazar@ffc.co.cr", StringComparison.OrdinalIgnoreCase))
+                {
+                    etiqueta = "Cinthya Salazar";
+                }
+                else if (email.Equals("vzumbado@ffc.co.cr", StringComparison.OrdinalIgnoreCase))
+                {
+                    etiqueta = "Viviana Zumbado";
+                }
+
+                string linkStyle = conEstiloInline ? " style='color: #31859C; font-weight: 600; text-decoration: none;'" : string.Empty;
+                string prefix = conEstiloInline ? "&bull; " : string.Empty;
+                if (!string.IsNullOrWhiteSpace(etiqueta) && !etiqueta.Equals(email, StringComparison.OrdinalIgnoreCase))
+                    lineas.Add(string.Format("{0}{1} <a href='mailto:{2}'{3}>{2}</a>", prefix, etiqueta, email, linkStyle));
+                else
+                    lineas.Add(string.Format("{0}<a href='mailto:{1}'{2}>{1}</a>", prefix, email, linkStyle));
+            }
+            return string.Join("<br/>", lineas);
+        }
+
+        /// <summary>
+        /// Fecha de respaldo dinámica (primer día del mes anterior) cuando no existe fecha de cierre en BD.
+        /// </summary>
+        public static DateTime GetUltimoMesCerradoFallback()
+        {
+            return new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-1);
+        }
+
+        /// <summary>
+        /// Resuelve dinámicamente el ID de entidad por defecto desde sesión, perfil o catálogo activo (sin IDs quemados).
+        /// </summary>
+        protected string GetDefaultEntidadId()
+        {
+            string sId = Session?[FGAConstants.Sesion.IdEntidad]?.ToString()?.Trim();
+            if (!string.IsNullOrWhiteSpace(sId) && sId != "0")
+                return sId;
+
+            string uEnt = Env.GetUserInfo("identidad")?.Trim();
+            if (FGAConstants.Entidades.EsEntidadEspecifica(uEnt))
+                return uEnt;
+
+            var primera = GetEntidadesCombo().FirstOrDefault(e => e != null && FGAConstants.Entidades.EsEntidadEspecifica(e.Id));
+            if (primera != null && !string.IsNullOrWhiteSpace(primera.Id))
+                return primera.Id.Trim();
+
+            return FGAConstants.Alertas.EntidadDefecto;
+        }
+
+        /// <summary>
+        /// Obtiene el ID de entidad solicitado o resuelve el activo por defecto de la sesión/catálogo.
+        /// </summary>
+        protected string GetCurrentEntidadOrDefault(string requestedEntidad = null)
+        {
+            return !string.IsNullOrWhiteSpace(requestedEntidad) ? requestedEntidad.Trim() : GetDefaultEntidadId();
         }
 
         /// <summary>

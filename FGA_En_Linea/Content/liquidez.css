@@ -1,368 +1,623 @@
 /* ==========================================================================
    FFC / SAC - SUBMÓDULO DE LIQUIDEZ (HUB, CONTRACTUAL, ESTRÉS, ICL, BRECHAS)
-   Extraído de Views/Liquidez/*.cshtml para caché estático y homologación FFC
+   Diseño ejecutivo homologado al estándar Balance General / Composición FFC
    ========================================================================== */
 
 /* --- 1. Hub de Liquidez --- */
 .liquidez-hub-card {
-        text-decoration: none !important;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 26px 28px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        position: relative;
-        overflow: hidden;
-    }
-    .liquidez-hub-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12) !important;
-    }
-    .liquidez-hub-card.card-contractual:hover {
-        border-color: #38bdf8 !important;
-    }
-    .liquidez-hub-card.card-estres:hover {
-        border-color: #fb923c !important;
-    }
-    .hub-feature-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 11.5px;
-        font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 6px;
-        transition: all 0.15s ease;
-    }
-    .hub-feature-pill-blue {
-        background: #E6F1F8;
-        color: var(--ffc-primary-hover, #005A8C);
-        border: 1px solid #B7D8DF;
-    }
-    .hub-feature-pill-orange {
-        background: #fff7ed;
-        color: #c2410c;
-        border: 1px solid #fed7aa;
-    }
-    .hub-action-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-weight: 700;
-        font-size: 13px;
-        transition: gap 0.2s ease;
-    }
-    .liquidez-hub-card:hover .hub-action-btn {
-        gap: 10px;
-    }
+    text-decoration: none !important;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+.liquidez-hub-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(0, 63, 107, 0.10) !important;
+}
+.liquidez-hub-card.card-contractual:hover {
+    border-color: #6DB5CB !important;
+}
+.liquidez-hub-card.card-estres:hover {
+    border-color: #6DB5CB !important;
+}
+.hub-feature-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+.hub-feature-pill-blue {
+    background: #f1f7fb;
+    color: #003F6B;
+    border: 1px solid #d4e6f2;
+}
+.hub-feature-pill-orange {
+    background: #FFF5F0;
+    color: #C24E1E;
+    border: 1px solid #FCD5C5;
+}
+.hub-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    transition: gap 0.2s ease;
+}
+.liquidez-hub-card:hover .hub-action-btn {
+    gap: 10px;
+}
 
-/* --- 2. Liquidez Contractual y Tablas Base --- */
+/* --- 2. Pestañas Modernas Limpias (Sin caja gruesa, igual a Balance General) --- */
+.liquidez-page .nav-tabs,
+.liquidez-estres-page .nav-tabs {
+    border-bottom: 2px solid #e2e8f0 !important;
+    margin-bottom: 18px !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.liquidez-page .nav-tabs > li,
+.liquidez-estres-page .nav-tabs > li {
+    margin-bottom: -2px !important;
+}
 .sub-tab-link {
-        font-weight: 700;
-        font-size: 13px;
-        color: #475569;
-        border-radius: 8px 8px 0 0;
-        padding: 10px 20px;
-        transition: all 0.2s ease;
-    }
-    .sub-tab-link:hover {
-        color: #0071AD;
-        background: #f8fafc;
-    }
-    .liquidez-page .nav-tabs > li.active > a, .liquidez-page .nav-tabs > li.active > a:focus, .liquidez-page .nav-tabs > li.active > a:hover {
-        color: #0071AD !important;
-        border-top: none !important;
-        border-left: none !important;
-        border-right: none !important;
-        border-bottom: 3px solid #0071AD !important;
-        font-weight: 800 !important;
-        background: #ffffff !important;
-    }
-    .header-back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--ffc-primary, #0071AD);
-        text-decoration: none !important;
-        margin-bottom: 6px;
-        transition: color 0.15s ease;
-    }
-    .header-back-link:hover {
-        color: var(--ffc-primary-hover, #005A8C);
-        text-decoration: underline !important;
-    }
-
-    /* Estilos forzados de cabecera azul corporativa (var(--ffc-primary, #0071AD)) para tablas de Liquidez */
-    table.tabla-liquidez-azul thead,
-    table.tabla-liquidez-azul thead tr,
-    table.tabla-liquidez-azul thead th,
-    .modern-data-table.tabla-liquidez-azul thead tr,
-    .modern-data-table.tabla-liquidez-azul thead th {
-        background: var(--ffc-primary, #0071AD) !important;
-        background-color: var(--ffc-primary, #0071AD) !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-bottom: 2px solid var(--ffc-primary-dark, #003F6B) !important;
-        font-weight: 700 !important;
-        vertical-align: middle !important;
-        text-shadow: none !important;
-    }
-
-    /* 1. Badges ejecutivos en pestañas */
-    .tab-badge-pill {
-        font-size: 10px !important;
-        font-weight: 700 !important;
-        padding: 2px 7px !important;
-        border-radius: 10px !important;
-        margin-left: 6px !important;
-        vertical-align: middle !important;
-        display: inline-block !important;
-    }
-    .tab-badge-pill.pill-blue { background: var(--ffc-primary-soft, #E6F1F8); color: var(--ffc-primary-dark, #003F6B); border: 1px solid var(--ffc-primary-border, #B7D8DF); }
-    .tab-badge-pill.pill-green { background: var(--ffc-primary-soft, #E6F1F8); color: var(--ffc-primary-dark, #003F6B); border: 1px solid var(--ffc-primary-border, #B7D8DF); }
-    .tab-badge-pill.pill-orange { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-    .tab-badge-pill.pill-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .tab-badge-pill.pill-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-
-    /* 2. Soporte responsivo de tablas y primera columna anclada (sin cortes verticales) */
-    .table-sticky-container {
-        width: 100%;
-        overflow-x: auto;
-        overflow-y: visible !important;
-        max-height: none !important;
-        position: relative;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-    }
-    .table-sticky-container th.col-sticky-first,
-    .table-sticky-container td.col-sticky-first {
-        position: sticky;
-        left: 0;
-        background-color: #ffffff;
-        z-index: 10;
-        box-shadow: 2px 0 5px rgba(0,0,0,0.06);
-    }
-    .table-sticky-container thead th.col-sticky-first {
-        z-index: 30;
-        background-color: var(--ffc-primary, #0071AD) !important;
-    }
-
-    /* 3. Micro-Heatmap en celdas numéricas */
-    .cell-heatmap-neg {
-        background-color: #fff7ed !important;
-        color: #c2410c !important;
-        font-weight: 700 !important;
-    }
-    .cell-heatmap-pos {
-        background-color: var(--ffc-primary-soft, #E6F1F8) !important;
-        color: var(--ffc-primary-dark, #003F6B) !important;
-        font-weight: 700 !important;
-    }
-
-    /* 4. Botón expandir gráfico */
-    .btn-chart-expand {
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: var(--ffc-primary-dark, #003F6B);
-        border-radius: 6px;
-        padding: 6px 14px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        position: relative;
-        z-index: 5;
-        letter-spacing: 0.2px;
-        margin: 2px 0 2px 6px;
-    }
-    .btn-chart-expand:hover {
-        background: var(--ffc-primary-soft, #E6F1F8);
-        color: var(--ffc-primary-hover, #005A8C);
-        border-color: var(--ffc-primary-mid, #6DB5CB);
-        box-shadow: 0 2px 4px rgba(0, 63, 107, 0.08);
-    }
-
-    .highcharts-container, svg.highcharts-root {
-        overflow: visible !important;
-    }
-
-    @media print {
-        .main-header, .main-sidebar, .breadcrumb, .header-back-link, .modern-filter-card, .no-print, .nav-tabs, footer {
-            display: none !important;
-        }
-        .content-wrapper, .content, body {
-            background: #ffffff !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-        .modern-table-card {
-            box-shadow: none !important;
-            border: none !important;
-            padding: 0 !important;
-        }
-        .tab-content > .tab-pane {
-            display: block !important;
-            visibility: visible !important;
-            page-break-after: always;
-        }
-        .tab-content > .tab-pane:last-child {
-            page-break-after: auto;
-        }
-    }
-
-/* --- 3. Escenarios de Estrés (acento institucional naranja FFC #FE7235 en pestañas activas) --- */
-.liquidez-estres-page .sub-tab-link:hover { color: var(--ffc-orange, #FE7235); background: #fff7ed; }
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    color: #64748b !important;
+    border: none !important;
+    border-bottom: 2.5px solid transparent !important;
+    border-radius: 8px 8px 0 0 !important;
+    padding: 10px 18px !important;
+    margin-right: 2px !important;
+    background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+}
+.sub-tab-link:hover,
+.sub-tab-link:focus {
+    color: #003F6B !important;
+    background: #f8fafc !important;
+    border: none !important;
+    border-bottom: 2.5px solid #B7D8DF !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+.liquidez-page .nav-tabs > li.active > a,
+.liquidez-page .nav-tabs > li.active > a:focus,
+.liquidez-page .nav-tabs > li.active > a:hover,
 .liquidez-estres-page .nav-tabs > li.active > a,
 .liquidez-estres-page .nav-tabs > li.active > a:focus,
 .liquidez-estres-page .nav-tabs > li.active > a:hover {
-    color: #c2410c !important;
+    color: #0071AD !important;
+    border: none !important;
+    border-bottom: 2.5px solid #0071AD !important;
+    font-weight: 700 !important;
+    background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.header-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ffc-primary, #0071AD);
+    text-decoration: none !important;
+    margin-bottom: 6px;
+    transition: color 0.15s ease;
+}
+.header-back-link:hover {
+    color: var(--ffc-primary-hover, #005A8C);
+    text-decoration: underline !important;
+}
+
+/* --- 3. Tarjetas Ejecutivas de Gráficos (Estilo Balance -> Composición) --- */
+.liq-chart-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+.liq-chart-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 20px 10px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+}
+.liq-chart-title-wrap {
+    border-left: 3.5px solid #0071AD;
+    padding-left: 11px;
+    min-width: 0;
+}
+.liq-chart-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #003F6B;
+    line-height: 1.3;
+}
+.liq-chart-subtitle {
+    margin: 2px 0 0 0;
+    font-size: 11.5px;
+    color: #64748b;
+    line-height: 1.3;
+}
+.liq-chart-card-body {
+    padding: 4px 14px 12px 14px;
+    background: #ffffff;
+}
+
+/* --- 4. Tablas Ejecutivas Claras (Estilo Balance General, sin barra azul pesada) --- */
+table.tabla-liquidez-azul,
+.liquidez-page table.tabla-liquidez-azul {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    width: 100% !important;
+    table-layout: auto !important;
+}
+table.tabla-liquidez-azul thead,
+table.tabla-liquidez-azul thead tr,
+table.tabla-liquidez-azul > thead > tr > th,
+table.tabla-liquidez-azul > thead > tr > th:not([colspan]),
+.liquidez-page table.tabla-liquidez-azul > thead > tr > th,
+.liquidez-page table.tabla-liquidez-azul > thead > tr > th:not([colspan]),
+.liquidez-page table.modern-data-table.tabla-liquidez-azul > thead > tr > th,
+.liquidez-page table.modern-data-table.tabla-liquidez-azul > thead > tr > th:not([colspan]) {
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    color: #003F6B !important;
+    border: none !important;
+    border-bottom: 2.5px solid #0071AD !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.15px !important;
+    padding: 11px 14px !important;
+    vertical-align: middle !important;
+    text-shadow: none !important;
+}
+.liquidez-page table.tabla-liquidez-azul > thead > tr > th.text-left,
+table.tabla-liquidez-azul > thead > tr > th.text-left {
+    text-align: left !important;
+}
+.liquidez-page table.tabla-liquidez-azul > thead > tr > th.text-right,
+table.tabla-liquidez-azul > thead > tr > th.text-right {
+    text-align: right !important;
+}
+.liquidez-page table.tabla-liquidez-azul > thead > tr > th.text-center,
+table.tabla-liquidez-azul > thead > tr > th.text-center {
+    text-align: center !important;
+}
+table.tabla-liquidez-azul tbody tr {
+    transition: background-color 0.12s ease;
+}
+table.tabla-liquidez-azul tbody tr:hover > td,
+.liquidez-page table.modern-data-table.tabla-liquidez-azul tbody tr:hover > td {
+    background-color: #f8fbfe !important;
+}
+table.tabla-liquidez-azul > tbody > tr > td,
+.liquidez-page table.modern-data-table.tabla-liquidez-azul > tbody > tr > td {
     border-top: none !important;
     border-left: none !important;
     border-right: none !important;
-    border-bottom: 3px solid var(--ffc-orange, #FE7235) !important;
+    border-bottom: 1px solid #eef2f6 !important;
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
+    padding-right: 14px !important;
+    vertical-align: middle !important;
+}
+table.tabla-liquidez-azul > tbody > tr > td:not([style*="padding-left"]),
+.liquidez-page table.modern-data-table.tabla-liquidez-azul > tbody > tr > td:not([style*="padding-left"]) {
+    padding-left: 14px !important;
+}
+.liq-code-pill {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #003F6B;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 2px 7px;
+}
+table.tabla-liquidez-azul > tbody > tr.liq-row-total > td,
+.liquidez-page table.modern-data-table.tabla-liquidez-azul > tbody > tr.liq-row-total > td {
+    background-color: #f8fafc !important;
+    font-weight: 700 !important;
+    color: #003F6B !important;
+    border-top: 1px solid #cbd5e1 !important;
+    border-bottom: 1.5px solid #cbd5e1 !important;
+}
+table.tabla-liquidez-azul > tbody > tr.liq-row-total-primary > td,
+.liquidez-page table.modern-data-table.tabla-liquidez-azul > tbody > tr.liq-row-total-primary > td {
+    background-color: #eef6fb !important;
     font-weight: 800 !important;
-    background: #ffffff !important;
+    color: #003F6B !important;
+    border-top: 1px solid #B7D8DF !important;
+    border-bottom: 1.5px solid #B7D8DF !important;
+}
+table.tabla-liquidez-azul > tbody > tr:first-child.liq-row-total-primary > td,
+.liquidez-page table.modern-data-table.tabla-liquidez-azul > tbody > tr:first-child.liq-row-total-primary > td {
+    border-top: none !important;
+}
+table.tabla-liquidez-azul > tbody > tr.liq-row-total > td:first-child,
+table.tabla-liquidez-azul > tbody > tr.liq-row-total-primary > td:first-child {
+    box-shadow: inset 3px 0 0 #0071AD;
 }
 
-/* --- 4. ICL Normativo --- */
+/* Badges ejecutivos */
+.tab-badge-pill {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    padding: 2px 7px !important;
+    border-radius: 10px !important;
+    margin-left: 6px !important;
+    vertical-align: middle !important;
+    display: inline-block !important;
+}
+.tab-badge-pill.pill-blue { background: var(--ffc-primary-soft, #E6F1F8); color: var(--ffc-primary-dark, #003F6B); border: 1px solid var(--ffc-primary-border, #B7D8DF); }
+.tab-badge-pill.pill-green { background: var(--ffc-primary-soft, #E6F1F8); color: var(--ffc-primary-dark, #003F6B); border: 1px solid var(--ffc-primary-border, #B7D8DF); }
+.tab-badge-pill.pill-orange { background: #FFF5F0; color: #C24E1E; border: 1px solid #FCD5C5; }
+.tab-badge-pill.pill-red { background: #FFF5F0; color: #C24E1E; border: 1px solid #FCD5C5; }
+.tab-badge-pill.pill-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+/* Soporte responsivo de tablas y primera columna anclada */
+.table-sticky-container {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible !important;
+    max-height: none !important;
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+}
+.table-sticky-container th.col-sticky-first,
+.table-sticky-container td.col-sticky-first {
+    position: sticky;
+    left: 0;
+    background-color: #ffffff;
+    z-index: 10;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
+}
+.table-sticky-container thead th.col-sticky-first {
+    z-index: 30;
+    background-color: #f1f5f9 !important;
+}
+
+/* Micro-Heatmap en celdas numéricas */
+.cell-heatmap-neg {
+    background-color: #FFF5F0 !important;
+    color: #C24E1E !important;
+    font-weight: 700 !important;
+}
+.cell-heatmap-pos {
+    background-color: var(--ffc-primary-soft, #E6F1F8) !important;
+    color: var(--ffc-primary-dark, #003F6B) !important;
+    font-weight: 700 !important;
+}
+
+/* Botón expandir gráfico */
+.btn-chart-expand {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--ffc-primary-dark, #003F6B);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    position: relative;
+    z-index: 5;
+    letter-spacing: 0.2px;
+    margin: 2px 0 2px 6px;
+}
+.btn-chart-expand:hover {
+    background: var(--ffc-primary-soft, #E6F1F8);
+    color: var(--ffc-primary-hover, #005A8C);
+    border-color: var(--ffc-primary-mid, #6DB5CB);
+    box-shadow: 0 2px 4px rgba(0, 63, 107, 0.08);
+}
+
+.highcharts-container, svg.highcharts-root {
+    overflow: visible !important;
+}
+
+/* --- 5. Tarjetas KPI Ejecutivas (ICL y GAP Contractual) --- */
+.icl-kpi-card,
+.liquidez-page .icl-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0071AD !important;
+    border-radius: 12px;
+    padding: 15px 18px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 106px;
+    position: relative;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.icl-kpi-card:hover,
+.liquidez-page .icl-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 63, 107, 0.08) !important;
+}
+.icl-kpi-card.kpi-accent-sky,
+.liquidez-page .icl-kpi-card.kpi-accent-sky {
+    border-left: 4px solid #6DB5CB !important;
+}
+.icl-kpi-card.kpi-accent-navy,
+.liquidez-page .icl-kpi-card.kpi-accent-navy {
+    border-left: 4px solid #003F6B !important;
+}
+.icl-kpi-card.kpi-accent-coral,
+.liquidez-page .icl-kpi-card.kpi-accent-coral {
+    border-left: 4px solid #FE7235 !important;
+}
+.icl-kpi-card .kpi-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.icl-kpi-card .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+.icl-kpi-card .kpi-icon-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #eef6fb;
+    color: #0071AD;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+.icl-kpi-card.kpi-accent-coral .kpi-icon-circle {
+    background: #FFF5F0;
+    color: #D95B26;
+}
+.icl-kpi-card .kpi-number {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ffc-primary-dark, #003F6B);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Toggle Moneda ICL (Estilo segmented pill limpio) */
 .btn-moneda-pill {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        padding: 6px 18px !important;
-        font-size: 12.5px !important;
-        font-family: inherit !important;
-        font-weight: 600 !important;
-        border-radius: 8px !important;
-        border: 1px solid transparent !important;
-        cursor: pointer !important;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        outline: none !important;
-        line-height: 1.4 !important;
-        margin: 0 !important;
-    }
-    .btn-moneda-pill.inactivo {
-        background: #ffffff !important;
-        color: #475569 !important;
-        border-color: #cbd5e1 !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
-    }
-    .btn-moneda-pill.inactivo:hover {
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        border-color: #94a3b8 !important;
-    }
-    .btn-moneda-pill.activo {
-        background: #0071AD !important;
-        color: #ffffff !important;
-        border-color: #005a8c !important;
-        font-weight: 700 !important;
-        box-shadow: 0 3px 8px rgba(0, 113, 173, 0.35) !important;
-    }
-    .icl-kpi-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 16px 20px;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        min-height: 96px;
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .icl-kpi-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
-    }
-    .icl-kpi-card .kpi-label {
-        font-size: 11.5px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-    }
-    .icl-kpi-card .kpi-number {
-        font-size: 26px;
-        font-weight: 800;
-        color: var(--ffc-primary-dark, #003F6B);
-        line-height: 1.15;
-        font-variant-numeric: tabular-nums;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 6px 15px !important;
+    font-size: 12px !important;
+    font-family: inherit !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+    outline: none !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+}
+.btn-moneda-pill.inactivo {
+    background: transparent !important;
+    color: #475569 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+.btn-moneda-pill.inactivo:hover {
+    background: rgba(255, 255, 255, 0.7) !important;
+    color: #003F6B !important;
+}
+.btn-moneda-pill.activo {
+    background: #ffffff !important;
+    color: #0071AD !important;
+    border-color: #d4e6f2 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 1px 4px rgba(0, 63, 107, 0.12) !important;
+}
 
-/* --- 5. Brechas de Liquidez --- */
+/* --- 6. Brechas de Liquidez --- */
 .btn-escenario-pill {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        padding: 6px 14px !important;
-        font-size: 12px !important;
-        font-family: inherit !important;
-        font-weight: 600 !important;
-        border-radius: 6px !important;
-        border: 1px solid transparent !important;
-        cursor: pointer !important;
-        transition: all 0.2s ease !important;
-        outline: none !important;
-        text-decoration: none !important;
-        line-height: 1.4 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 5px 13px !important;
+    font-size: 12px !important;
+    font-family: inherit !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+    outline: none !important;
+    text-decoration: none !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+}
+.btn-escenario-pill.inactivo {
+    background: transparent !important;
+    color: #475569 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+.btn-escenario-pill.inactivo:hover {
+    background: rgba(255, 255, 255, 0.75) !important;
+    color: #003F6B !important;
+}
+.btn-escenario-pill.activo-base {
+    background: var(--ffc-primary, #0071AD) !important;
+    color: #ffffff !important;
+    border-color: var(--ffc-primary-dark, #003F6B) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 4px rgba(0, 63, 107, 0.22) !important;
+}
+.btn-escenario-pill.activo-mod {
+    background: #6DB5CB !important;
+    color: #ffffff !important;
+    border-color: #549cb3 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 4px rgba(109, 181, 203, 0.3) !important;
+}
+.btn-escenario-pill.activo-sev {
+    background: #FE7235 !important;
+    color: #ffffff !important;
+    border-color: #D95B26 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 4px rgba(254, 114, 53, 0.3) !important;
+}
+
+/* --- 7. Supuestos de Sensibilización y Encabezados Desplegables --- */
+.liq-collapse-card {
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.liq-collapse-card.is-collapsed {
+    border-color: #c9dfee;
+}
+.liq-collapse-card.is-collapsed:hover {
+    border-color: #6DB5CB;
+    box-shadow: 0 4px 12px rgba(0, 113, 173, 0.09);
+}
+.liq-collapse-header {
+    cursor: pointer;
+    transition: background-color 0.16s ease;
+}
+.liq-collapse-card.is-collapsed .liq-collapse-header {
+    background-color: #f8fbfe;
+    border-bottom: none;
+}
+.liq-collapse-card.is-collapsed .liq-collapse-header:hover {
+    background-color: #eef6fb;
+}
+.liq-collapse-header:hover {
+    background-color: #f8fbfe;
+}
+.liq-expand-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #E6F1F8;
+    color: #0071AD;
+    border: 1px solid #B7D8DF;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-left: 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.liq-collapse-card:not(.is-collapsed) .liq-expand-hint {
+    display: none;
+}
+.liq-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #eef6fb;
+    color: #003F6B;
+    border: 1px solid #B7D8DF;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+}
+.liq-collapse-btn:hover,
+.liq-collapse-btn:focus {
+    background: #0071AD;
+    color: #ffffff;
+    border-color: #0071AD;
+    outline: none;
+}
+.liq-collapse-btn[aria-expanded="false"] {
+    background: #0071AD;
+    color: #ffffff;
+    border-color: #0071AD;
+    box-shadow: 0 2px 6px rgba(0, 113, 173, 0.24);
+}
+.liq-collapse-btn[aria-expanded="false"]:hover,
+.liq-collapse-card.is-collapsed:hover .liq-collapse-btn[aria-expanded="false"] {
+    background: #005A8C;
+    border-color: #005A8C;
+}
+
+.input-base-editable {
+    border: 1.5px solid var(--ffc-primary, #0071AD) !important;
+    background-color: #ffffff !important;
+    color: var(--ffc-primary-dark, #003F6B) !important;
+    font-weight: 700 !important;
+    box-shadow: inset 0 1px 2px rgba(0, 63, 107, 0.06) !important;
+    transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+.input-base-editable:focus {
+    border-color: var(--ffc-primary, #0071AD) !important;
+    box-shadow: 0 0 0 3px rgba(0, 113, 173, 0.16) !important;
+    outline: none !important;
+}
+
+@media print {
+    .main-header, .main-sidebar, .breadcrumb, .header-back-link, .modern-filter-card, .no-print, .nav-tabs, footer {
+        display: none !important;
+    }
+    .content-wrapper, .content, body {
+        background: #ffffff !important;
+        padding: 0 !important;
         margin: 0 !important;
     }
-    .btn-escenario-pill.inactivo {
-        background: #ffffff !important;
-        color: #1e293b !important;
-        border-color: #cbd5e1 !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important;
+    .modern-table-card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
     }
-    .btn-escenario-pill.inactivo:hover {
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
-        border-color: #94a3b8 !important;
+    .tab-content > .tab-pane {
+        display: block !important;
+        visibility: visible !important;
+        page-break-after: always;
     }
-    .btn-escenario-pill.activo-base {
-        background: var(--ffc-primary, #0071AD) !important;
-        color: #ffffff !important;
-        border-color: var(--ffc-primary-dark, #003F6B) !important;
-        font-weight: 700 !important;
-        box-shadow: 0 2px 4px rgba(43,87,154,0.3) !important;
+    .tab-content > .tab-pane:last-child {
+        page-break-after: auto;
     }
-    .btn-escenario-pill.activo-mod {
-        background: #475569 !important;
-        color: #ffffff !important;
-        border-color: #334155 !important;
-        font-weight: 700 !important;
-        box-shadow: 0 2px 4px rgba(71,85,105,0.3) !important;
-    }
-    .btn-escenario-pill.activo-sev {
-        background: #ea580c !important;
-        color: #ffffff !important;
-        border-color: #c2410c !important;
-        font-weight: 700 !important;
-        box-shadow: 0 2px 4px rgba(234,88,12,0.3) !important;
-    }
-
-/* --- 6. Supuestos de Sensibilización --- */
-.input-base-editable {
-        border: 1.5px solid var(--ffc-primary, #0071AD) !important;
-        background-color: #ffffff !important;
-        color: var(--ffc-primary-dark, #003F6B) !important;
-        font-weight: 700 !important;
-        box-shadow: inset 0 1px 2px rgba(43,87,154,0.08) !important;
-        transition: border-color 0.2s, box-shadow 0.2s !important;
-    }
-    .input-base-editable:focus {
-        border-color: var(--ffc-primary, #0071AD) !important;
-        box-shadow: 0 0 5px rgba(0, 113, 173,0.35) !important;
-        outline: none !important;
-    }
+}

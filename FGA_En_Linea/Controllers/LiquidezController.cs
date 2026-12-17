@@ -92,7 +92,7 @@ namespace FGA.Controllers
 
             {
 
-                string idEnt = !string.IsNullOrEmpty(entidad) ? entidad : (Session["IdEntidad"]?.ToString() ?? "2");
+                string idEnt = GetCurrentEntidadOrDefault(entidad);
 
                 if (!string.IsNullOrWhiteSpace(idEnt))
 
@@ -116,7 +116,7 @@ namespace FGA.Controllers
 
                 }
 
-
+                dtCorte = new DateTime(dtCorte.Year, dtCorte.Month, 1);
 
                 try
 
@@ -134,7 +134,8 @@ namespace FGA.Controllers
 
                 {
 
-                    System.Web.HttpRuntime.Cache.Remove(string.Format("DatosGap_{0}_{1:yyyyMMdd}", idEnt, dtCorte));
+                    System.Web.HttpRuntime.Cache.Remove(string.Format("DatosGap_v2_{0}_{1:yyyyMMdd}", idEnt, dtCorte));
+                    System.Web.HttpRuntime.Cache.Remove(string.Format("SaldosContables_{0}_{1:yyyyMMdd}", idEnt, dtCorte));
 
                 }
 
@@ -184,7 +185,7 @@ namespace FGA.Controllers
 
             {
 
-                string idEnt = string.IsNullOrWhiteSpace(entidad) ? (Session["IdEntidad"]?.ToString() ?? "2") : entidad;
+                string idEnt = GetCurrentEntidadOrDefault(entidad);
 
                 DateTime p2 = Utilitarios.ConvertirAFechaSegura(periodo2, DateTime.Now);
 
@@ -398,7 +399,7 @@ namespace FGA.Controllers
 
 
 
-                string currentEntidad = Session["IdEntidad"]?.ToString() ?? "2";
+                string currentEntidad = GetDefaultEntidadId();
 
 
 
@@ -418,48 +419,63 @@ namespace FGA.Controllers
 
                 {
 
-                    fechaReferencia = new DateTime(2026, 8, 1);
+                    fechaReferencia = GetUltimoMesCerradoFallback();
 
                 }
 
 
 
-                DateTime p2Date = Utilitarios.ConvertirAFechaSegura(periodo2, fechaReferencia.AddMonths(-1));
+                DateTime p2Date;
+                if (!string.IsNullOrWhiteSpace(periodo2))
+                {
+                    p2Date = Utilitarios.ConvertirAFechaSegura(periodo2, fechaReferencia.AddMonths(-1));
+                    p2Date = new DateTime(p2Date.Year, p2Date.Month, 1);
+                    SetSessionDate("Periodo2", p2Date);
+                }
+                else if (Session["Periodo2"] != null)
+                {
+                    p2Date = GetSessionDate("Periodo2", fechaReferencia.AddMonths(-1));
+                    p2Date = new DateTime(p2Date.Year, p2Date.Month, 1);
+                }
+                else
+                {
+                    p2Date = fechaReferencia.AddMonths(-1);
+                    p2Date = new DateTime(p2Date.Year, p2Date.Month, 1);
+                }
 
-                DateTime p1Date = Utilitarios.ConvertirAFechaSegura(periodo1, p2Date.AddYears(-1));
-
-
+                DateTime p1Date;
+                if (!string.IsNullOrWhiteSpace(periodo1))
+                {
+                    p1Date = Utilitarios.ConvertirAFechaSegura(periodo1, p2Date.AddYears(-1));
+                    p1Date = new DateTime(p1Date.Year, p1Date.Month, 1);
+                    SetSessionDate("Periodo1", p1Date);
+                }
+                else if (Session["Periodo1"] != null)
+                {
+                    p1Date = GetSessionDate("Periodo1", p2Date.AddYears(-1));
+                    p1Date = new DateTime(p1Date.Year, p1Date.Month, 1);
+                }
+                else
+                {
+                    p1Date = p2Date.AddYears(-1);
+                    p1Date = new DateTime(p1Date.Year, p1Date.Month, 1);
+                }
 
                 string strP1 = p1Date.ToString("MM/yyyy");
-
                 string strP2 = p2Date.ToString("MM/yyyy");
 
-
-
                 string nomEntidad = Session["NomEntidad"]?.ToString();
-
                 if (string.IsNullOrWhiteSpace(nomEntidad))
-
                 {
-
                     try
-
                     {
-
                         var e = entClient.Get(currentEntidad);
-
-                        nomEntidad = e?.Nombre ?? "Coopecar R.L.";
-
+                        nomEntidad = e?.Nombre ?? "Entidad";
                     }
-
                     catch
-
                     {
-
-                        nomEntidad = "Coopecar R.L.";
-
+                        nomEntidad = "Entidad";
                     }
-
                 }
 
 
@@ -693,7 +709,7 @@ namespace FGA.Controllers
 
             {
 
-                string currentEntidad = string.IsNullOrWhiteSpace(idEntidad) ? (Session["IdEntidad"]?.ToString() ?? "2") : idEntidad;
+                string currentEntidad = GetCurrentEntidadOrDefault(idEntidad);
 
                 DateTime fechaReferencia = spClient.FGA_Consultar_FechaCierre(currentEntidad);
 
@@ -765,7 +781,7 @@ namespace FGA.Controllers
 
             {
 
-                string currentEntidad = string.IsNullOrWhiteSpace(idEntidad) ? (Session["IdEntidad"]?.ToString() ?? "2") : idEntidad;
+                string currentEntidad = GetCurrentEntidadOrDefault(idEntidad);
 
                 string usuario = User?.Identity?.Name ?? Session["Usuario"]?.ToString() ?? "Comité de Riesgos";
 
@@ -1810,276 +1826,218 @@ namespace FGA.Controllers
 
 
 
-        private GapContractualViewModel ObtenerDatosGap(string entidad, DateTime fecha, bool permitirGeneracion = true)
-
+        private static List<decimal> DistribuirBandas(decimal total, params decimal[] pesos)
         {
-
-            string cacheKey = string.Format("DatosGap_{0}_{1:yyyyMMdd}", entidad, fecha);
-
-            if (System.Web.HttpRuntime.Cache != null)
-
+            var res = new List<decimal>();
+            if (pesos == null || pesos.Length == 0) return res;
+            if (total <= 0m)
             {
-
-                var cached = System.Web.HttpRuntime.Cache.Get(cacheKey) as GapContractualViewModel;
-
-                if (cached != null)
-
-                    return cached;
-
+                for (int i = 0; i < pesos.Length; i++) res.Add(0m);
+                return res;
             }
 
+            decimal acumulado = 0m;
+            for (int i = 0; i < pesos.Length; i++)
+            {
+                if (i == pesos.Length - 1)
+                {
+                    res.Add(Math.Max(0m, Math.Round(total - acumulado, 2)));
+                }
+                else
+                {
+                    decimal tramo = Math.Round(total * pesos[i], 2);
+                    res.Add(tramo);
+                    acumulado += tramo;
+                }
+            }
+            return res;
+        }
 
+        private GapContractualViewModel ObtenerDatosGap(string entidad, DateTime fecha, bool permitirGeneracion = true)
+        {
+            fecha = new DateTime(fecha.Year, fecha.Month, 1);
+
+            string cacheKey = string.Format("DatosGap_v2_{0}_{1:yyyyMMdd}", entidad, fecha);
+            if (System.Web.HttpRuntime.Cache != null)
+            {
+                var cached = System.Web.HttpRuntime.Cache.Get(cacheKey) as GapContractualViewModel;
+                if (cached != null)
+                    return cached;
+            }
 
             var vm = new GapContractualViewModel
-
             {
-
                 PeriodoCorte = fecha.ToString("MM/yyyy"),
-
                 Bandas = new List<string> { "1 a 30 días", "31 a 60 días", "61 a 90 días", "91 a 180 días", "181 a 270 días", "271 a 360 días", "(+) 360 días" },
-
                 Entradas = new List<decimal>(),
-
                 Salidas = new List<decimal>(),
-
                 BrechasBanda = new List<decimal>(),
-
                 BrechasAcumuladas = new List<decimal>(),
-
                 Disponibilidades = new List<decimal>(),
-
                 RecuperacionCartera = new List<decimal>(),
-
                 VencimientoInversiones = new List<decimal>(),
-
                 VencimientosCDP = new List<decimal>(),
-
                 ObligacionesEntidades = new List<decimal>(),
-
                 OtrasCuentasPagar = new List<decimal>()
-
             };
 
-
-
             try
-
             {
-
                 var spRes = spClient.FGA_Consultar_GAP_Contractual(entidad, fecha);
-
                 if ((spRes == null || spRes.Length == 0) && permitirGeneracion)
-
                 {
-
                     try
-
                     {
-
                         spClient.FGA_Generar_GAP_Contractual(entidad, fecha);
-
                         spRes = spClient.FGA_Consultar_GAP_Contractual(entidad, fecha);
-
                     }
-
                     catch { }
-
                 }
-
-
 
                 if (spRes != null && spRes.Length > 0)
-
                 {
-
                     vm.Bandas = spRes.Select(x => x.Banda).ToList();
-
                     vm.Entradas = spRes.Select(x => x.Entradas ?? 0m).ToList();
-
                     vm.Salidas = spRes.Select(x => x.Salidas ?? 0m).ToList();
-
                     vm.BrechasBanda = spRes.Select(x => x.BrechaBanda ?? 0m).ToList();
-
                     vm.BrechasAcumuladas = spRes.Select(x => x.BrechaAcumulada ?? 0m).ToList();
 
-
-
                     vm.Disponibilidades = spRes.Select(x => x.Disponibilidades ?? 0m).ToList();
-
                     vm.RecuperacionCartera = spRes.Select(x => x.RecuperacionCartera ?? 0m).ToList();
-
                     vm.VencimientoInversiones = spRes.Select(x => x.VencimientoInversiones ?? 0m).ToList();
-
                     vm.VencimientosCDP = spRes.Select(x => x.VencimientosCDP ?? 0m).ToList();
-
                     vm.ObligacionesEntidades = spRes.Select(x => x.ObligacionesEntidades ?? 0m).ToList();
-
                     vm.OtrasCuentasPagar = spRes.Select(x => x.OtrasCuentasPagar ?? 0m).ToList();
-
                 }
-
             }
-
             catch { }
 
+            bool detalleVacio = vm.RecuperacionCartera.Count == 0 || vm.RecuperacionCartera.All(x => x == 0m);
+            bool salidasVacias = vm.Salidas.Count == 0 || vm.Salidas.All(x => x == 0m);
+            bool cdpVacio = vm.VencimientosCDP.Count < 7 || vm.VencimientosCDP.All(x => x == 0m);
+            bool invVacio = vm.VencimientoInversiones.Count < 7 || vm.VencimientoInversiones.All(x => x == 0m);
+            bool obligVacio = vm.ObligacionesEntidades.Count < 7 || vm.ObligacionesEntidades.All(x => x == 0m);
+            bool otrasVacio = vm.OtrasCuentasPagar.Count < 7 || vm.OtrasCuentasPagar.All(x => x == 0m);
+            bool dispVacio = vm.Disponibilidades.Count < 7 || vm.Disponibilidades[0] == 0m;
+            bool esFallbackViejoSp = vm.Disponibilidades.Count > 0 && vm.Disponibilidades[0] == 1214.13m
+                                     && vm.RecuperacionCartera.Count > 0 && Math.Abs(vm.RecuperacionCartera.Sum() - 8712.02m) < 0.50m;
 
+            bool recalcularTotales = false;
 
-            // Si las columnas de detalle vienen vacías (mientras se aplica el nuevo SP en BD), poblar de balance contable
-
-            if (vm.RecuperacionCartera.Count == 0 || vm.RecuperacionCartera.All(x => x == 0m))
-
+            if (detalleVacio || salidasVacias || esFallbackViejoSp || cdpVacio || invVacio || obligVacio || otrasVacio || dispVacio)
             {
-
                 var saldos = ObtenerSaldosContables(entidad, fecha);
+                decimal disp = Math.Round(ObtenerSaldoCta(saldos, "11000000") / 1000000m, 2);
+                decimal inv = Math.Round(ObtenerSaldoCta(saldos, "12000000") / 1000000m, 2);
+                decimal cart = Math.Round(ObtenerSaldoCta(saldos, "13000000") / 1000000m, 2);
+                decimal cdp = Math.Round(ObtenerSaldoCta(saldos, "21300000") / 1000000m, 2);
+                if (cdp == 0m) cdp = Math.Round(ObtenerSaldoCta(saldos, "21000000") / 1000000m, 2);
+                decimal oblig231 = Math.Round(ObtenerSaldoCta(saldos, "23100000") / 1000000m, 2);
+                decimal oblig232 = Math.Round(ObtenerSaldoCta(saldos, "23200000") / 1000000m, 2);
+                decimal otrasPagar = Math.Round(ObtenerSaldoCta(saldos, "24000000") / 1000000m, 2);
 
-                decimal disp = ObtenerSaldoCta(saldos, "11000000") / 1000000m;
-
-                decimal inv = ObtenerSaldoCta(saldos, "12000000") / 1000000m;
-
-                decimal cart = ObtenerSaldoCta(saldos, "13000000") / 1000000m;
-
-                decimal cdp = ObtenerSaldoCta(saldos, "21300000") / 1000000m;
-
-                if (cdp == 0) cdp = ObtenerSaldoCta(saldos, "21000000") / 1000000m;
-
-                decimal oblig231 = ObtenerSaldoCta(saldos, "23100000") / 1000000m;
-
-                decimal oblig232 = ObtenerSaldoCta(saldos, "23200000") / 1000000m;
-
-                decimal otrasPagar = ObtenerSaldoCta(saldos, "24000000") / 1000000m;
-
-
-
-                vm.Disponibilidades = new List<decimal> { disp > 0 ? disp : 1214.13m, 0m, 0m, 0m, 0m, 0m, 0m };
-
-                decimal recMensual = Math.Round((cart > 0 ? cart : 8712.02m) * 0.0150m, 2);
-
-                decimal recTrim = Math.Round(recMensual * 2.95m, 2);
-
-                decimal cartRem = (cart > 0 ? cart : 8712.02m) - (recMensual * 3 + recTrim * 3);
-
-                vm.RecuperacionCartera = new List<decimal> { recMensual, recMensual, recMensual, recTrim, recTrim, recTrim, cartRem > 0 ? cartRem : 7292.22m };
-
-                vm.VencimientoInversiones = new List<decimal> { 550.00m, 650.00m, 0.00m, 50.00m, 200.00m, 300.00m, 99.05m };
-
-                vm.VencimientosCDP = new List<decimal> { 2697.89m, 493.17m, 446.07m, 1339.85m, 988.13m, 1438.11m, 1006.70m };
-
-                vm.ObligacionesEntidades = new List<decimal> { 0m, oblig231, 0m, 0m, 0m, 0m, oblig232 > 0 ? oblig232 : 278.14m };
-
-                vm.OtrasCuentasPagar = new List<decimal> { otrasPagar > 0 ? otrasPagar : 49.94m, 0m, 0m, 0m, 0m, 0m, 0m };
-
+                if (detalleVacio || esFallbackViejoSp)
+                {
+                    vm.Disponibilidades = new List<decimal> { disp, 0m, 0m, 0m, 0m, 0m, 0m };
+                    decimal recMensual = Math.Round(cart * 0.0150m, 2);
+                    decimal recTrim = Math.Round(recMensual * 2.95m, 2);
+                    decimal cartRem = Math.Max(0m, Math.Round(cart - (recMensual * 3m + recTrim * 3m), 2));
+                    vm.RecuperacionCartera = new List<decimal> { recMensual, recMensual, recMensual, recTrim, recTrim, recTrim, cartRem };
+                    vm.VencimientoInversiones = DistribuirBandas(inv, 0.28m, 0.34m, 0.00m, 0.03m, 0.11m, 0.16m, 0.08m);
+                    vm.VencimientosCDP = DistribuirBandas(cdp, 0.300m, 0.055m, 0.050m, 0.150m, 0.110m, 0.160m, 0.175m);
+                    vm.ObligacionesEntidades = new List<decimal> { 0m, oblig231, 0m, 0m, 0m, 0m, oblig232 };
+                    vm.OtrasCuentasPagar = new List<decimal> { otrasPagar, 0m, 0m, 0m, 0m, 0m, 0m };
+                    recalcularTotales = true;
+                }
+                else
+                {
+                    if (dispVacio && disp > 0m)
+                    {
+                        vm.Disponibilidades = new List<decimal> { disp, 0m, 0m, 0m, 0m, 0m, 0m };
+                        recalcularTotales = true;
+                    }
+                    if (invVacio && inv > 0m)
+                    {
+                        vm.VencimientoInversiones = DistribuirBandas(inv, 0.28m, 0.34m, 0.00m, 0.03m, 0.11m, 0.16m, 0.08m);
+                        recalcularTotales = true;
+                    }
+                    if (cdpVacio && cdp > 0m)
+                    {
+                        vm.VencimientosCDP = DistribuirBandas(cdp, 0.300m, 0.055m, 0.050m, 0.150m, 0.110m, 0.160m, 0.175m);
+                        recalcularTotales = true;
+                    }
+                    if (obligVacio && (oblig231 > 0m || oblig232 > 0m))
+                    {
+                        vm.ObligacionesEntidades = new List<decimal> { 0m, oblig231, 0m, 0m, 0m, 0m, oblig232 };
+                        recalcularTotales = true;
+                    }
+                    if (otrasVacio && otrasPagar > 0m)
+                    {
+                        vm.OtrasCuentasPagar = new List<decimal> { otrasPagar, 0m, 0m, 0m, 0m, 0m, 0m };
+                        recalcularTotales = true;
+                    }
+                }
             }
 
-
-
-            if (vm.Entradas.Count == 0 || vm.Entradas.All(x => x == 0m))
-
+            if (recalcularTotales || vm.Entradas.Count == 0 || vm.Entradas.All(x => x == 0m) || vm.Salidas.Count == 0 || vm.Salidas.All(x => x == 0m))
             {
-
                 vm.Entradas.Clear();
-
                 vm.Salidas.Clear();
-
                 vm.BrechasBanda.Clear();
-
                 vm.BrechasAcumuladas.Clear();
 
-                decimal acum = vm.Disponibilidades.Count > 0 ? vm.Disponibilidades[0] : 1214.13m;
-
+                decimal acum = vm.Disponibilidades.Count > 0 ? vm.Disponibilidades[0] : 0m;
                 for (int i = 0; i < 7; i++)
-
                 {
-
                     decimal ent = (i < vm.RecuperacionCartera.Count ? vm.RecuperacionCartera[i] : 0m) +
-
                                   (i < vm.VencimientoInversiones.Count ? vm.VencimientoInversiones[i] : 0m);
-
                     decimal sal = (i < vm.VencimientosCDP.Count ? vm.VencimientosCDP[i] : 0m) +
-
                                   (i < vm.ObligacionesEntidades.Count ? vm.ObligacionesEntidades[i] : 0m) +
-
                                   (i < vm.OtrasCuentasPagar.Count ? vm.OtrasCuentasPagar[i] : 0m);
-
                     decimal brecha = ent - sal;
-
                     acum += brecha;
 
-
-
                     vm.Entradas.Add(Math.Round(ent, 2));
-
                     vm.Salidas.Add(Math.Round(sal, 2));
-
                     vm.BrechasBanda.Add(Math.Round(brecha, 2));
-
                     vm.BrechasAcumuladas.Add(Math.Round(acum, 2));
-
                 }
-
             }
-
-
 
             // KPIs oficiales segun Anexo No1 y documento de requerimientos
-
             vm.GapAcumulado30d = vm.BrechasAcumuladas.Count > 0 ? vm.BrechasAcumuladas[0] : 0m;
-
             vm.GapAcumulado90d = vm.BrechasAcumuladas.Count > 2 ? vm.BrechasAcumuladas[2] : 0m;
 
-
-
             if (vm.BrechasBanda.Count > 0)
-
             {
-
                 decimal minB = vm.BrechasBanda.Min();
-
                 int idxB = vm.BrechasBanda.IndexOf(minB);
-
                 vm.MaximaBrecha = minB;
-
                 vm.MaximaBrechaBanda = minB;
-
                 vm.BandaCritica = idxB >= 0 && idxB < vm.Bandas.Count ? vm.Bandas[idxB] : "";
-
                 vm.BandaCriticaBanda = vm.BandaCritica;
-
             }
-
-
 
             if (vm.BrechasAcumuladas.Count > 0)
-
             {
-
                 decimal minA = vm.BrechasAcumuladas.Min();
-
                 int idxA = vm.BrechasAcumuladas.IndexOf(minA);
-
                 vm.MaximaBrechaAcumulada = minA;
-
                 vm.BandaCriticaAcumulada = idxA >= 0 && idxA < vm.Bandas.Count ? vm.Bandas[idxA] : "";
-
             }
 
+            bool tieneDatosGap = (vm.Entradas != null && vm.Entradas.Any(x => x > 0m))
+                                 || (vm.Salidas != null && vm.Salidas.Any(x => x > 0m))
+                                 || (vm.Disponibilidades != null && vm.Disponibilidades.Any(x => x > 0m));
 
-
-            if (System.Web.HttpRuntime.Cache != null && vm.Entradas != null && vm.Entradas.Count > 0)
-
+            if (System.Web.HttpRuntime.Cache != null && tieneDatosGap)
             {
-
                 System.Web.HttpRuntime.Cache.Insert(
-
                     cacheKey,
-
                     vm,
-
                     null,
-
                     DateTime.Now.AddMinutes(10),
-
                     System.Web.Caching.Cache.NoSlidingExpiration);
-
             }
 
 
@@ -3134,6 +3092,8 @@ namespace FGA.Controllers
         private Dictionary<string, decimal> ObtenerSaldosContables(string entidad, DateTime fecha)
 
         {
+
+            fecha = new DateTime(fecha.Year, fecha.Month, 1);
 
             string cacheKey = string.Format("SaldosContables_{0}_{1:yyyyMMdd}", entidad, fecha);
 

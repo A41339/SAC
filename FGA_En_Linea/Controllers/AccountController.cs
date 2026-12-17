@@ -62,8 +62,7 @@ namespace FGA.Controllers
                         <br/><br/>
                         Para conocer más de nosotros le invitamos a visitar nuestro sitio web <a href='https://www.ffc.co.cr/' style='color: #31859C; font-weight: 600; text-decoration: none;'>ffc.co.cr</a>, llamar al 2257-1111 o puede contactar a las analistas de riesgo:
                         <br/><br/>
-                        &bull; Cinthya Salazar <a href='mailto:csalazar@ffc.co.cr' style='color: #31859C; font-weight: 600; text-decoration: none;'>csalazar@ffc.co.cr</a><br/>
-                        &bull; Viviana Zumbado <a href='mailto:vzumbado@ffc.co.cr' style='color: #31859C; font-weight: 600; text-decoration: none;'>vzumbado@ffc.co.cr</a>
+                        " + BaseController.GetCorreosAnalistasHtml(true) + @"
                         <br/>
                         <div style='background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #31859C; border-radius: 8px; padding: 18px 22px; margin: 22px 0;'>
                             <div style='font-size: 14.5px; margin-bottom: 9px; color: #475569;'>

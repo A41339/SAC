@@ -1,7 +1,5 @@
 @model FGA.Model.Modelo_Evaluacion
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <div class="justify-content-center">
     <div id="navWizard" style="height:100%">
         <ul id="navWizardSteps" class="nav nav-tabs" role="tablist">
@@ -781,7 +779,7 @@
                     $('#solicitarPlanNombreEntidad').text(nomEnt);
                     $('#solicitarPlanTagEntidad').text(nomEnt);
 
-                    var ffcEmails = (res.correoFFC && res.correoFFC.trim() !== '') ? res.correoFFC.trim() : 'csalazar@ffc.co.cr; vzumbado@ffc.co.cr';
+                    var ffcEmails = (res.correoFFC && res.correoFFC.trim() !== '') ? res.correoFFC.trim() : '@Html.Raw(HttpUtility.JavaScriptStringEncode(FGA.Controllers.BaseController.GetCorreosAnalistasTexto()))';
                     $('#solicitarPlanCorreoFFCContainer').html(formatearChipsCorreos(ffcEmails, 'fa-envelope-o'));
 
                     var entEmails = (res.contactoEntidad && res.contactoEntidad.trim() !== '') ? res.contactoEntidad.trim() : '';
@@ -807,7 +805,7 @@
                 if ($btn.length) {
                     $btn.prop('disabled', false).html(originalHtml);
                 }
-                alert('No fue posible consultar el estado del Plan de Remediación. Por favor intente nuevamente.');
+                window.mostrarToastError('No fue posible consultar el estado del Plan de Remediación. Por favor intente nuevamente.');
             }
         });
     }
